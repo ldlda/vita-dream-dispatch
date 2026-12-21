@@ -1,0 +1,104 @@
+{
+  "bridge": "dispatch_bridge.py",
+  "upstream": "https://dream.vita.day/api/mcp",
+  "timestampUtc": "2026-12-21T10:32:04Z",
+  "tests": {
+    "initialize": {
+      "ok": true,
+      "latencyMs": 65.13,
+      "serverInfo": {
+        "name": "vita-dream-dispatch-bridge",
+        "title": "Vita Dream Dispatch Bridge",
+        "version": "0.1.0"
+      }
+    },
+    "prompts_list": {
+      "ok": true,
+      "latencyMs": 0.07,
+      "promptsCount": 0,
+      "upstreamBaselineMs": 40000
+    },
+    "tools_list": {
+      "ok": true,
+      "latencyMs": 86.83,
+      "totalTools": 18,
+      "flatOperationsCount": 16,
+      "compiledWorkflows": [
+        "workflow_cinematic_color_grade",
+        "workflow_short_film_preprod"
+      ]
+    },
+    "workflow_dry_run_pass": {
+      "ok": true,
+      "latencyMs": 0.25,
+      "result": {
+        "workflowId": "cinematic_color_grade",
+        "name": "Cinematic Video Color Grading",
+        "dryRun": true,
+        "creditGuard": "passed",
+        "estimatedCredits": 4200,
+        "maxCredits": 5000,
+        "inputs": {
+          "sourceVideoRef": "artifact:demo_clip_01",
+          "colorGradingStyle": "Teal & Orange Kodak 2383"
+        },
+        "stepCount": 2,
+        "steps": [
+          {
+            "step": 1,
+            "id": "ask_grade_inputs",
+            "type": "Ask",
+            "label": "Collect source video ref and target color grading style",
+            "dispatchOp": null,
+            "contractHash": null,
+            "estCredits": 0
+          },
+          {
+            "step": 2,
+            "id": "video_adaptive_grade",
+            "type": "Video",
+            "label": "Apply adaptive cinematic color grade",
+            "dispatchOp": "generate_video",
+            "contractHash": "f335055ed51f45d4718ebba5041f7f6bc9b3060fb9212b0d42e74524eb57f490",
+            "estCredits": 4200
+          }
+        ],
+        "headlessFallback": {
+          "panel": "progress",
+          "webUrl": "https://dream.vita.day/brands/default/gallery",
+          "summary": "Render progress panel requested (requestId=pending). Poll with check_render_status in headless mode.",
+          "headlessAction": "check_render_status"
+        }
+      }
+    },
+    "workflow_credit_guard_block": {
+      "ok": true,
+      "latencyMs": 0.08,
+      "result": {
+        "workflowId": "cinematic_color_grade",
+        "status": "blocked_by_credit_guard",
+        "estimatedCredits": 4200,
+        "maxCredits": 1000,
+        "creditsSaved": 4200
+      }
+    },
+    "live_list_gallery_artifacts": {
+      "ok": true,
+      "latencyMs": 66.55,
+      "bridgeMeta": {
+        "status": 200,
+        "latencyMs": 66.3,
+        "attempts": 1,
+        "cfRay": "a6d638835f4662dc-SIN"
+      },
+      "headlessFallback": {
+        "panel": "gallery",
+        "webUrl": "https://dream.vita.day/brands/default/gallery",
+        "summary": "Gallery view requested. Browse or select saved artifacts via web URL or list_gallery_artifacts.",
+        "headlessAction": "open_web_url"
+      },
+      "artifactCount": 0,
+      "sampleArtifactIds": []
+    }
+  }
+}

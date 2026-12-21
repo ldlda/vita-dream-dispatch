@@ -1,0 +1,131 @@
+{
+  "id": "short_film_preprod",
+  "name": "Short film pre-production (9:16)",
+  "description": "13-step vertical 9:16 short film pre-production pipeline: script breakdown, character/scene concepts, per-shot keyframes, animated video clips, and voice-over.",
+  "aspectRatio": "9:16",
+  "estimatedCredits": 1365,
+  "inputs": {
+    "concept": {
+      "type": "string",
+      "required": true,
+      "minLength": 5,
+      "description": "Story premise, genre, and visual tone for the 9:16 short film."
+    },
+    "characterRef": {
+      "type": "string",
+      "required": false,
+      "description": "Optional Vita Dream media reference (artifact:<id>, asset:<id>, or upload:<handle>) for lead character consistency."
+    },
+    "shotCount": {
+      "type": "integer",
+      "required": false,
+      "default": 4,
+      "minimum": 1,
+      "maximum": 8,
+      "description": "Number of storyboard shots to render and animate."
+    },
+    "voiceStyle": {
+      "type": "string",
+      "required": false,
+      "default": "cinematic narrator",
+      "description": "Voice-over delivery style and pacing."
+    }
+  },
+  "steps": [
+    {
+      "id": "ask_concept",
+      "type": "Ask",
+      "label": "Collect story concept and visual tone",
+      "bindsInput": "concept",
+      "dispatchOp": null,
+      "estCredits": 0
+    },
+    {
+      "id": "ask_refs",
+      "type": "Ask",
+      "label": "Collect optional character reference",
+      "bindsInput": "characterRef",
+      "dispatchOp": null,
+      "estCredits": 0
+    },
+    {
+      "id": "write_treatment",
+      "type": "Write",
+      "label": "Expand concept into 9:16 beat sheet",
+      "dispatchOp": null,
+      "estCredits": 0
+    },
+    {
+      "id": "write_shotlist",
+      "type": "Write",
+      "label": "Break treatment into numbered shot list",
+      "dispatchOp": null,
+      "estCredits": 0
+    },
+    {
+      "id": "image_styleframe",
+      "type": "Image",
+      "label": "Render master 9:16 look-dev styleframe",
+      "dispatchOp": "generate_image",
+      "estCredits": 45
+    },
+    {
+      "id": "image_character_sheet",
+      "type": "Image",
+      "label": "Render character consistency sheet",
+      "dispatchOp": "generate_image",
+      "estCredits": 45
+    },
+    {
+      "id": "repeat_keyframes",
+      "type": "Repeat",
+      "label": "Render per-shot 9:16 keyframe stills",
+      "countFrom": "shotCount",
+      "dispatchOp": "generate_image",
+      "estCredits": 180
+    },
+    {
+      "id": "write_motion_prompts",
+      "type": "Write",
+      "label": "Author camera and motion direction per shot",
+      "dispatchOp": null,
+      "estCredits": 0
+    },
+    {
+      "id": "repeat_clips",
+      "type": "Repeat",
+      "label": "Animate keyframes into 9:16 video clips",
+      "countFrom": "shotCount",
+      "dispatchOp": "generate_video",
+      "estCredits": 960
+    },
+    {
+      "id": "write_narration",
+      "type": "Write",
+      "label": "Write timed voice-over script",
+      "dispatchOp": null,
+      "estCredits": 0
+    },
+    {
+      "id": "voice_narration",
+      "type": "Voice",
+      "label": "Synthesize narration voice-over (MP3)",
+      "dispatchOp": "generate_speech",
+      "estCredits": 35
+    },
+    {
+      "id": "image_poster",
+      "type": "Image",
+      "label": "Render 9:16 key art poster",
+      "dispatchOp": "generate_image",
+      "estCredits": 45
+    },
+    {
+      "id": "finalize_bundle",
+      "type": "Finalize",
+      "label": "Finalize pre-production deliverables to brand library",
+      "dispatchOp": "finalize",
+      "estCredits": 55
+    }
+  ]
+}
