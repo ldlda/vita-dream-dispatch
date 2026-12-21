@@ -162,6 +162,48 @@ export default function App() {
                 instead of handing over an all-or-nothing account grant.
               </li>
             </ul>
+
+            <h2>Beyond the user: the LLM, the business, and the skeptic</h2>
+            <dl className="mechanism-list">
+              <div className="mechanism-row">
+                <dt>The LLM&apos;s view — stop making agents solve puzzles</dt>
+                <dd>
+                  For an agent-first protocol, Dispatch is surprisingly hostile to LLMs. Before it
+                  can do anything, a model has to pull a <code>57.2 KB</code> catalog via{' '}
+                  <code>search_operations</code>, copy a 64-character SHA-256{' '}
+                  <code>contractHash</code> verbatim without a single slip, mint an{' '}
+                  <code>idempotencyKey</code>, and then stop dead whenever a file upload or
+                  gallery check demands <code>open_panel</code>. Even the official docs
+                  (<code>/docs/reference/capabilities-and-models</code>) mark Music and Transcribe
+                  as unsupported while <code>operations.json</code> exposes both{' '}
+                  <code>generate_music</code> and <code>transcribe_audio</code>. Every extra
+                  indirection burns context and craters reliability on smaller, faster models.
+                </dd>
+              </div>
+              <div className="mechanism-row">
+                <dt>The business case — credit velocity needs safe automation</dt>
+                <dd>
+                  Vita Dream monetizes credits. One marketer clicking through an iframe inside
+                  Claude.ai burns a handful of renders a day; a published workflow compiled into a
+                  headless MCP tool and wired into Shopify, a CMS, Slack, or an agency pipeline
+                  drives orders-of-magnitude higher credit volume — <em>if</em> security and
+                  finance teams can hand out per-workflow, spend-capped tokens instead of a
+                  blanket grant over the entire brand pool.
+                </dd>
+              </div>
+              <div className="mechanism-row">
+                <dt>The skeptic&apos;s question — should chat-MCP work this way at all?</dt>
+                <dd>
+                  If a human has to upload files, watch progress bars, browse a gallery, and click
+                  Approve inside a <code>195 KB</code> embedded UI, why are they inside Claude.ai
+                  instead of <code>dream.vita.day</code>? Rebuilding a cramped version of Dream
+                  inside another company&apos;s chat window is the worst of both worlds: clunkier
+                  than the web app for humans, and unusable by headless agents. Dispatch only
+                  earns its keep when it does what the web app cannot — reliable, headless
+                  execution of vetted creative pipelines from wherever work already happens.
+                </dd>
+              </div>
+            </dl>
           </section>
 
           {/* The One Memorable Interactive Centerpiece */}
