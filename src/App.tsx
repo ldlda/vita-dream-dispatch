@@ -102,6 +102,66 @@ export default function App() {
               manage members, billing, or settings down to a scoped, spend-capped token for the
               exact workflow being run.
             </p>
+
+            <h2>What about uploads and &ldquo;must-be-human&rdquo; actions?</h2>
+            <p>
+              The obvious pushback is that Vita Dream locked <code>upload_image</code>,{' '}
+              <code>unkeep</code>, and <code>decide_connector_action</code> to{' '}
+              <code>visibility: [&quot;app&quot;]</code> for a reason. Look closer, though, and
+              the iframe is conflating two very different problems:
+            </p>
+            <dl className="mechanism-list">
+              <div className="mechanism-row">
+                <dt>File uploads (payload size, not security)</dt>
+                <dd>
+                  You can&apos;t push a 10 MB PNG through an LLM tool call as base64. The standard
+                  fix is a short-lived presigned S3 <code>PUT</code> URL from{' '}
+                  <code>request_upload_url</code> (plus <code>ingest_asset(url)</code> for files
+                  already in Drive, Figma, or S3). Claude Code or n8n uploads straight from disk
+                  and calls <code>confirm_upload</code>; Claude.ai still renders the drag-and-drop
+                  widget on top of that exact same endpoint.
+                </dd>
+              </div>
+              <div className="mechanism-row">
+                <dt>True human approvals (publishing ads, spend over cap)</dt>
+                <dd>
+                  Keeping an agent from clicking Approve on a live Meta Ads publish is genuine
+                  security — and it was solved a decade ago without iframes. Return an out-of-band{' '}
+                  <code>approvalUrl</code> (<code>https://dream.vita.day/approvals/&lt;id&gt;</code>)
+                  alongside <code>openPanel</code>, and keep polling{' '}
+                  <code>connector_action_result</code> (which Dispatch already has). Claude Code
+                  prints a link, Slack pings a creative director, and the human approves inside
+                  Dream&apos;s own authenticated session.
+                </dd>
+              </div>
+            </dl>
+            <blockquote className="irony-note">
+              <strong>The auth irony:</strong> Dispatch is cautious enough to lock{' '}
+              <code>upload_image</code> behind a 195 KB iframe, yet its single <code>mcp</code>{' '}
+              OAuth consent screen still asks for{' '}
+              <em>&ldquo;Manage members, billing or settings&rdquo;</em> with no per-call credit
+              cap. Real auth is least-privilege per-workflow scopes, server-side{' '}
+              <code>maxCredits</code> limits, and out-of-band approval links — not an iframe wall.
+            </blockquote>
+
+            <h2>What this unclogs</h2>
+            <ul className="unclog-list">
+              <li>
+                <strong>Build once, dispatch safely anywhere:</strong> creative directors QA a
+                13-step workflow in Dream once, and PMs, marketers, or agents run it by passing
+                brief inputs — zero prompt drift, zero node-wiring in chat.
+              </li>
+              <li>
+                <strong>Escape the two-app walled garden:</strong> headless fallback + loopback
+                OAuth turns Dispatch from a Claude.ai/ChatGPT sidebar into programmable creative
+                infrastructure for Claude Code, Cursor, Slack bots, n8n, and Shopify/CMS pipelines.
+              </li>
+              <li>
+                <strong>Enterprise rollout without security blockers:</strong> brand admins can
+                issue an agency or automation a token scoped to one workflow and a hard credit cap
+                instead of handing over an all-or-nothing account grant.
+              </li>
+            </ul>
           </section>
 
           {/* The One Memorable Interactive Centerpiece */}

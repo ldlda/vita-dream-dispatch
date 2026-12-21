@@ -968,3 +968,58 @@ code {
     padding: 12px 14px;
   }
 }
+
+/* Mechanism list, auth irony callout & unclog highlights */
+.mechanism-list {
+  margin: 22px 0 24px;
+  border-top: 1px solid var(--border);
+}
+
+.mechanism-row {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.mechanism-row dt {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.02rem;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+
+.mechanism-row dd {
+  margin: 0;
+  color: #273244;
+  font-size: 0.97rem;
+  line-height: 1.65;
+}
+
+.irony-note {
+  margin: 24px 0 28px;
+  padding: 16px 20px;
+  background: var(--cobalt-tint);
+  border-left: 3px solid var(--cobalt);
+  color: var(--ink);
+  font-size: 0.97rem;
+  line-height: 1.65;
+}
+
+.unclog-list {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.unclog-list li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  color: #273244;
+  font-size: 0.97rem;
+  line-height: 1.65;
+}
+
+.unclog-list strong {
+  color: var(--ink);
+}
