@@ -1,6 +1,6 @@
 /* ==========================================================================
    Vita Dream Field Notes — Hub Archive Stylesheet
-   Isolated to /hub/ only. Zero JS required.
+   Isolated to / (Hub archive) only. Zero JS required.
    Palette:
      --bg-sheet:      #F6F7F5  (mineral sage archival paper)
      --bg-elev:       #FFFFFF  (clean inset surface)
@@ -18,7 +18,6 @@
   --ink-secondary: #4d5e56;
   --ink-quiet: #63756c;
   --accent-pine: #165b43;
-  --accent-pine-hover: #0f4431;
   --accent-pine-tint: #e2f0e9;
   --rule-hair: #d6ddd8;
   --rule-strong: #b8c4bc;
@@ -34,7 +33,6 @@
   --topbar-muted: var(--ink-secondary);
   --topbar-accent: var(--accent-pine);
   --topbar-btn-bg: var(--bg-elev);
-  --topbar-btn-border: var(--rule-strong);
   --topbar-font: var(--font-ui);
   --topbar-brand-font: var(--font-editorial);
   --topbar-brand-size: 1.08rem;
@@ -79,47 +77,6 @@ a:focus-visible {
   max-width: var(--container-max);
   margin: 0 auto;
   padding: 1.75rem 1.5rem 4.5rem;
-}
-
-/* Top utility navigation */
-.hub-topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--rule-hair);
-}
-
-.hub-brand {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--ink-primary);
-  text-decoration: none;
-}
-
-.hub-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.25rem;
-}
-
-.hub-nav-link {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--ink-secondary);
-  text-decoration: none;
-  padding-bottom: 2px;
-  border-bottom: 1px solid transparent;
-  transition: color 140ms ease, border-color 140ms ease;
-}
-
-.hub-nav-link:hover {
-  color: var(--accent-pine);
-  border-bottom-color: var(--accent-pine);
 }
 
 /* Editorial masthead */
@@ -183,13 +140,6 @@ a:focus-visible {
 /* Published ledger */
 .hub-ledger-section {
   padding-top: 0.5rem;
-}
-
-.hub-section-heading {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--ink-secondary);
 }
 
 .hub-sr-only {
@@ -484,7 +434,6 @@ a:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hub-nav-link,
   .hub-entry::before,
   .hub-entry-link,
   .hub-footer-link {

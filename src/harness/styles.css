@@ -41,7 +41,6 @@
   --topbar-muted: var(--ink-muted);
   --topbar-accent: var(--cobalt);
   --topbar-btn-bg: var(--surface);
-  --topbar-btn-border: var(--rule-strong);
   --topbar-font: var(--font-body);
   --topbar-brand-font: var(--font-display);
   --topbar-brand-size: 0.96rem;
@@ -98,78 +97,6 @@ pre,
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-}
-
-/* Top Navigation Bar */
-
-.top-bar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: rgba(243, 246, 250, 0.92);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--rule);
-}
-
-.top-bar-inner {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 12px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.brand-mark {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.brand-pip {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: var(--cobalt);
-  box-shadow: 4px 4px 0 var(--signal);
-}
-
-.top-nav {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-.top-nav a {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--ink-muted);
-}
-
-.top-nav a:hover {
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.top-nav .nav-back {
-  padding: 5px 11px;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 13px;
-}
-
-.top-nav .nav-back:hover {
-  border-color: var(--cobalt);
-  color: var(--cobalt);
 }
 
 /* Main Container */
@@ -1061,22 +988,6 @@ pre,
   overflow: hidden;
 }
 
-.mermaid-plate .vdfn-mermaid-wrap {
-  margin: 0;
-}
-
-.mermaid-plate .vdfn-mermaid-svg {
-  padding: 12px 4px 4px;
-  border-top: 1px solid var(--rule);
-}
-
-.mermaid-plate .vdfn-mermaid-svg svg {
-  display: block;
-  margin: 0 auto;
-  height: auto;
-  max-width: 100%;
-}
-
 /* ==========================================================================
    Telemetry & Coverage Charts (Recharts)
    ========================================================================== */
@@ -1317,33 +1228,6 @@ pre,
 @media (max-width: 680px) {
   .page-shell {
     padding: 22px 14px 56px;
-  }
-
-  .top-bar-inner {
-    padding: 10px 14px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .top-nav {
-    width: 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 14px;
-    padding-bottom: 2px;
-  }
-
-  .top-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .top-nav a {
-    white-space: nowrap;
-    flex-shrink: 0;
-    font-size: 13.5px;
   }
 
   .hero {
