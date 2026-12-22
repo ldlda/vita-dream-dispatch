@@ -1,7 +1,10 @@
 ---
 import App from '@/App';
 import SiteTopBar from '@/components/SiteTopBar.astro';
+import { renderDay1Diagrams } from '@/lib/diagrams';
 import '@/styles.css';
+
+const diagrams = renderDay1Diagrams();
 ---
 
 <!doctype html>
@@ -32,6 +35,6 @@ import '@/styles.css';
         { label: 'Field evidence', href: '#field-evidence' },
       ]}
     />
-    <App client:load />
+    <App client:load diagrams={diagrams} />
   </body>
 </html>

@@ -2,11 +2,16 @@ import { ArchitectureCompare } from './components/ArchitectureCompare';
 import { DispatchTelemetry } from './components/DispatchTelemetry';
 import { FieldEvidence } from './components/FieldEvidence';
 import { WorkflowCompiler } from './components/WorkflowCompiler';
+import type { Day1Diagrams } from './lib/diagrams';
 
 const SHIM_REPO_URL = 'https://github.com/ldlda/vita-dream-dispatch/tree/main/shim';
 const REPO_URL = 'https://github.com/ldlda/vita-dream-dispatch';
 
-export default function App() {
+export interface AppProps {
+  diagrams: Day1Diagrams;
+}
+
+export default function App({ diagrams }: AppProps) {
   return (
     <div className="page">
       <main id="top">
@@ -41,7 +46,7 @@ export default function App() {
           </section>
 
           <section className="stage compare-band">
-            <ArchitectureCompare />
+            <ArchitectureCompare diagrams={diagrams} />
           </section>
 
           {/* The Assumption We Drop */}

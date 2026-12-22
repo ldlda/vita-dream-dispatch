@@ -1,7 +1,10 @@
 ---
 import SiteTopBar from '@/components/SiteTopBar.astro';
 import { HarnessApp } from '@/harness/HarnessApp';
+import { renderDay2Diagrams } from '@/lib/diagrams';
 import '@/harness/styles.css';
+
+const diagrams = renderDay2Diagrams();
 ---
 
 <!doctype html>
@@ -32,6 +35,6 @@ import '@/harness/styles.css';
         { label: 'Hypotheses (13)', href: '#hypotheses' },
       ]}
     />
-    <HarnessApp client:load />
+    <HarnessApp client:load diagrams={diagrams} />
   </body>
 </html>

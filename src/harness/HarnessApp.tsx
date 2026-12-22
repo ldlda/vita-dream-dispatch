@@ -3,6 +3,7 @@ import { ArchitectureDiagram } from './components/ArchitectureDiagram';
 import { HypothesisLedger } from './components/HypothesisLedger';
 import { LiveTraceTimeline } from './components/LiveTraceTimeline';
 import { TelemetryCharts } from './components/TelemetryCharts';
+import type { Day2Diagrams } from '@/lib/diagrams';
 import {
   ARCHITECTURE_LAYERS,
   CAPTURE_METADATA,
@@ -11,7 +12,11 @@ import {
   type SubsystemId,
 } from './data/harnessData';
 
-export function HarnessApp() {
+export interface HarnessAppProps {
+  diagrams: Day2Diagrams;
+}
+
+export function HarnessApp({ diagrams }: HarnessAppProps) {
   const [selectedLayerId, setSelectedLayerId] = useState<string>(
     ARCHITECTURE_LAYERS[0].id,
   );
@@ -107,6 +112,7 @@ export function HarnessApp() {
 
           <ArchitectureDiagram
             layers={ARCHITECTURE_LAYERS}
+            diagrams={diagrams}
             selectedLayerId={selectedLayerId}
             selectedNodeId={selectedNodeId}
             activeFilterLayerId={activeFilterLayerId}
