@@ -1,5 +1,6 @@
 ---
 import App from '../App';
+import SiteTopBar from '../components/SiteTopBar.astro';
 import '../styles.css';
 ---
 
@@ -21,6 +22,16 @@ import '../styles.css';
     />
   </head>
   <body>
+    <SiteTopBar
+      current="entry"
+      dayLabel="Day 1"
+      accent="#1e40af"
+      sections={[
+        { label: 'Thesis', href: '#thesis' },
+        { label: 'Compiler workbench', href: '#compiler-workbench' },
+        { label: 'Field evidence', href: '#field-evidence' },
+      ]}
+    />
     <App client:load />
   </body>
 </html>

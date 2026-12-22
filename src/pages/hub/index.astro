@@ -1,4 +1,5 @@
 ---
+import SiteTopBar from '../../components/SiteTopBar.astro';
 import { HUB_ENTRIES, REPO_URL, SHIM_URL } from '../../data/entries';
 import '../../hub/styles.css';
 
@@ -26,19 +27,15 @@ const publishedCount = publishedEntries.length;
     />
   </head>
   <body>
+    <SiteTopBar
+      current="hub"
+      accent="#165b43"
+      sections={[
+        { label: 'Published', href: '#published-heading' },
+        { label: 'Upcoming', href: '#upcoming-heading' },
+      ]}
+    />
     <div class="hub-shell">
-      <header class="hub-topbar">
-        <a class="hub-brand" href="/vita-dream-dispatch/hub/">vita-dream-dispatch</a>
-        <nav class="hub-nav" aria-label="Project links">
-          <a class="hub-nav-link" href={REPO_URL} target="_blank" rel="noreferrer">
-            GitHub repository
-          </a>
-          <a class="hub-nav-link" href={SHIM_URL} target="_blank" rel="noreferrer">
-            shim/ source
-          </a>
-        </nav>
-      </header>
-
       <main>
         <section class="hub-masthead" aria-labelledby="hub-page-title">
           <h1 id="hub-page-title" class="hub-title">Vita Dream Field Notes</h1>

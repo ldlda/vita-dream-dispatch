@@ -8,27 +8,6 @@ const REPO_URL = 'https://github.com/ldlda/vita-dream-dispatch';
 export default function App() {
   return (
     <div className="page">
-      <header className="site-header">
-        <div className="stage header-inner">
-          <a className="brand-mark" href="#top">
-            Vita Dream Dispatch
-          </a>
-          <nav className="header-nav" aria-label="Page sections">
-            <a href="#thesis">Thesis</a>
-            <a href="#compiler-workbench">Compiler workbench</a>
-            <a href="#field-evidence">Field evidence</a>
-            <a
-              className="nav-action"
-              href={SHIM_REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Python bridge on GitHub
-            </a>
-          </nav>
-        </div>
-      </header>
-
       <main id="top">
         <article className="essay">
           {/* Hero / Thesis */}

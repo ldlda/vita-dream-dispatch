@@ -1,4 +1,5 @@
 ---
+import SiteTopBar from '../../components/SiteTopBar.astro';
 import { HarnessApp } from '../../harness/HarnessApp';
 import '../../harness/styles.css';
 ---
@@ -21,6 +22,16 @@ import '../../harness/styles.css';
     />
   </head>
   <body>
+    <SiteTopBar
+      current="entry"
+      dayLabel="Day 2"
+      accent="#1e4ed8"
+      sections={[
+        { label: 'Architecture', href: '#architecture' },
+        { label: 'Live trace', href: '#trace' },
+        { label: 'Hypotheses (13)', href: '#hypotheses' },
+      ]}
+    />
     <HarnessApp client:load />
   </body>
 </html>

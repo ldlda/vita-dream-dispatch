@@ -56,23 +56,6 @@ export function HarnessApp() {
 
   return (
     <div>
-      <header className="top-bar">
-        <div className="top-bar-inner">
-          <div className="brand-mark">
-            <span className="brand-pip" aria-hidden="true" />
-            <span>Vita Dream Harness Forensics</span>
-          </div>
-          <nav className="top-nav" aria-label="Page sections">
-            <a href="#architecture">Architecture</a>
-            <a href="#trace">Live trace</a>
-            <a href="#hypotheses">Hypotheses (13)</a>
-            <a href="../" className="nav-back">
-              Challenge 1 proposal
-            </a>
-          </nav>
-        </div>
-      </header>
-
       <main className="page-shell">
         <section className="hero">
           <h1>Reverse engineering Vita Dream&apos;s agent harness</h1>
