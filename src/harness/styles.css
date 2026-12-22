@@ -96,6 +96,7 @@ code,
 pre,
 .mono {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
@@ -999,6 +1000,272 @@ pre,
   color: var(--amber);
 }
 
+/* ==========================================================================
+   Architecture View Tabs & Mermaid Plates
+   ========================================================================== */
+
+.arch-view-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 16px;
+  background: var(--surface-tint);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.arch-view-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.arch-view-tab {
+  padding: 7px 13px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.arch-view-tab:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.arch-view-tab.is-active {
+  background: var(--surface);
+  color: var(--cobalt);
+  border-color: var(--cobalt-border);
+}
+
+.mermaid-plate {
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-top: 3px solid var(--cobalt);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  overflow: hidden;
+}
+
+.mermaid-plate .vdfn-mermaid-wrap {
+  margin: 0;
+}
+
+.mermaid-plate .vdfn-mermaid-svg {
+  padding: 12px 4px 4px;
+  border-top: 1px solid var(--rule);
+}
+
+.mermaid-plate .vdfn-mermaid-svg svg {
+  display: block;
+  margin: 0 auto;
+  height: auto;
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   Telemetry & Coverage Charts (Recharts)
+   ========================================================================== */
+
+.telemetry-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.telemetry-top-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.chart-plate {
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chart-plate-wide {
+  border-top: 3px solid var(--signal);
+}
+
+.chart-plate-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.chart-plate-head h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.chart-plate-sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  max-width: 64ch;
+}
+
+.chart-plate-sub code {
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.chart-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-metric {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.chart-reset-btn {
+  padding: 4px 10px;
+  font-size: 12.5px;
+}
+
+.chart-legend-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.legend-swatch.slate {
+  background: #64748b;
+}
+
+.chart-canvas {
+  width: 100%;
+  min-width: 0;
+}
+
+.chart-canvas-clickable .recharts-bar-rectangle {
+  cursor: pointer;
+}
+
+.bp-tooltip {
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-left: 3px solid var(--cobalt);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 12.5px;
+  color: var(--ink);
+  min-width: 170px;
+  box-shadow: 0 4px 12px rgba(19, 34, 56, 0.08);
+}
+
+.bp-tooltip-title {
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 5px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.bp-tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.bp-tooltip-row strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.bp-tooltip-hint {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--rule);
+  font-size: 11.5px;
+  color: var(--cobalt);
+  font-weight: 500;
+}
+
+.coverage-quick-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.coverage-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.coverage-chip:hover {
+  border-color: var(--cobalt);
+  color: var(--cobalt);
+}
+
+.coverage-chip.is-active {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #ffffff;
+}
+
+.coverage-chip .mono {
+  font-size: 11.5px;
+  opacity: 0.85;
+}
+
 /* Footer */
 
 .page-footer {
@@ -1017,6 +1284,10 @@ pre,
 
 @media (max-width: 960px) {
   .schematic-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .telemetry-top-row {
     grid-template-columns: 1fr;
   }
 
@@ -1104,8 +1375,36 @@ pre,
 
   .schematic-board,
   .inspector-panel,
-  .trace-plate {
+  .trace-plate,
+  .mermaid-plate,
+  .chart-plate {
     padding: 14px;
+  }
+
+  .arch-view-tabs {
+    width: 100%;
+  }
+
+  .arch-view-tab {
+    padding: 7px 11px;
+    font-size: 13px;
+  }
+
+  .coverage-quick-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .coverage-quick-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .coverage-chip {
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .schematic-legend {
@@ -1244,7 +1543,8 @@ pre,
   }
 
   .arch-layer,
-  .arch-node {
+  .arch-node,
+  .arch-view-tab {
     transition: none;
   }
 }

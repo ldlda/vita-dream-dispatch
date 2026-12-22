@@ -23,7 +23,7 @@ export const HUB_ENTRIES: HubEntry[] = [
     status: 'published',
     option: 'Option B',
     title: "Compile workflows, don't stream UI",
-    href: '/vita-dream-dispatch/',
+    href: '/vita-dream-dispatch/dispatch/',
     summary:
       'Live probing of Dream’s /api/mcp endpoint uncovered a 195 KB iframe wall behind the default UI stream. Instead of proxying chrome, this dispatch ships a local stdio bridge and a Workflow-to-MCP compiler in shim/dispatch_bridge.py.',
     artifacts: ['Live MCP Probe', 'Python Bridge', 'Workflow Compiler'],

@@ -56,6 +56,20 @@ export interface TraceSpan {
   detail: string;
 }
 
+export interface ModelModalityStat {
+  modality: string;
+  count: number;
+}
+
+export const MODEL_GOVERNANCE_DISTRIBUTION: ModelModalityStat[] = [
+  { modality: 'Video', count: 14 },
+  { modality: 'Images', count: 12 },
+  { modality: 'Voiceover', count: 10 },
+  { modality: 'Chat & Text', count: 6 },
+  { modality: 'Music', count: 3 },
+  { modality: 'Transcription', count: 3 },
+];
+
 export const SUBSYSTEM_LABELS: Record<SubsystemId, string> = {
   orchestration: 'Orchestration',
   'tool-interface': 'Tool Interface',

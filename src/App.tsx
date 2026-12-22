@@ -1,4 +1,5 @@
 import { ArchitectureCompare } from './components/ArchitectureCompare';
+import { DispatchTelemetry } from './components/DispatchTelemetry';
 import { FieldEvidence } from './components/FieldEvidence';
 import { WorkflowCompiler } from './components/WorkflowCompiler';
 
@@ -184,6 +185,9 @@ export default function App() {
               </div>
             </dl>
           </section>
+
+          {/* Wire-Level Telemetry Visualizations */}
+          <DispatchTelemetry />
 
           {/* The One Memorable Interactive Centerpiece */}
           <div className="stage workbench-band">

@@ -285,6 +285,189 @@ export const LIVE_SMOKE_TEST = {
   ] as LiveTraceMetric[],
 };
 
+export interface LatencyBenchmark {
+  id: string;
+  label: string;
+  shortLabel: string;
+  ms: number;
+  displayValue: string;
+  tier: 'bridge' | 'warm' | 'stall';
+  source: string;
+  detail: string;
+}
+
+export const LATENCY_BENCHMARKS: LatencyBenchmark[] = [
+  {
+    id: 'prompts-bridge',
+    label: 'prompts/list (local bridge)',
+    shortLabel: 'prompts/list (bridge)',
+    ms: 0.07,
+    displayValue: '0.07 ms',
+    tier: 'bridge',
+    source: 'shim/live_test_output.json',
+    detail: 'Answered locally in stdio bridge instead of hanging upstream for 40 s.',
+  },
+  {
+    id: 'credit-guard',
+    label: 'Credit guard block (local)',
+    shortLabel: 'Credit guard block',
+    ms: 0.08,
+    displayValue: '0.08 ms',
+    tier: 'bridge',
+    source: 'shim/live_test_output.json',
+    detail: 'Halted 4,200-credit grade pre-flight when maxCredits = 1,000.',
+  },
+  {
+    id: 'init-warm',
+    label: 'initialize (warm)',
+    shortLabel: 'initialize (warm)',
+    ms: 65.13,
+    displayValue: '65.13 ms',
+    tier: 'warm',
+    source: 'shim/live_test_output.json',
+    detail: 'Warm MCP session handshake against dream.vita.day/api/mcp.',
+  },
+  {
+    id: 'gallery-warm',
+    label: 'list_gallery_artifacts (warm)',
+    shortLabel: 'list_gallery_artifacts',
+    ms: 66.55,
+    displayValue: '66.55 ms',
+    tier: 'warm',
+    source: 'shim/live_test_output.json',
+    detail: 'Warm live read call with headlessFallback attached (1 attempt).',
+  },
+  {
+    id: 'tools-list',
+    label: 'tools/list (bridged, 18 tools)',
+    shortLabel: 'tools/list (18 tools)',
+    ms: 86.83,
+    displayValue: '86.83 ms',
+    tier: 'warm',
+    source: 'shim/live_test_output.json',
+    detail: '16 flattened operations with cached contractHash + 2 compiled workflows.',
+  },
+  {
+    id: 'cold-1',
+    label: 'Cold stall #1',
+    shortLabel: 'Cold stall #1',
+    ms: 24461,
+    displayValue: '24.5 s',
+    tier: 'stall',
+    source: 'mcp-probe/',
+    detail: '24,461 ms upstream cold-start stall before first byte.',
+  },
+  {
+    id: 'prompts-hang',
+    label: 'prompts/list (upstream hang)',
+    shortLabel: 'prompts/list (upstream)',
+    ms: 39964,
+    displayValue: '40.0 s',
+    tier: 'stall',
+    source: 'mcp-probe/',
+    detail: '39,964 ms upstream hang before returning JSON-RPC -32601 Method not found.',
+  },
+  {
+    id: 'cold-2',
+    label: 'Cold stall #2',
+    shortLabel: 'Cold stall #2',
+    ms: 47305,
+    displayValue: '47.3 s',
+    tier: 'stall',
+    source: 'mcp-probe/',
+    detail: '47,305 ms cold-start stall observed during sequential probe.',
+  },
+  {
+    id: 'cold-3',
+    label: 'Cold stall #3 (Cloudflare 504)',
+    shortLabel: 'Cold stall #3 (504)',
+    ms: 60280,
+    displayValue: '60.3 s',
+    tier: 'stall',
+    source: 'mcp-probe/',
+    detail: '60,280 ms timeout ending in HTTP 504 Gateway Timeout from Cloudflare.',
+  },
+];
+
+export interface PayloadTaxItem {
+  id: string;
+  label: string;
+  shortLabel: string;
+  bytes: number;
+  kb: number;
+  displaySize: string;
+  kind: 'iframe' | 'catalog' | 'compiled';
+  note: string;
+}
+
+export const PAYLOAD_TAX: PayloadTaxItem[] = [
+  {
+    id: 'widget-iframe',
+    label: 'mcp-app.html widget iframe',
+    shortLabel: 'mcp-app.html iframe',
+    bytes: 194799,
+    kb: 194.8,
+    displaySize: '194.8 KB',
+    kind: 'iframe',
+    note: '194,799 B embedded HTML app required for upload_image, unkeep, and approvals.',
+  },
+  {
+    id: 'ops-catalog',
+    label: 'search_operations catalog (16 ops)',
+    shortLabel: 'search_operations (16)',
+    bytes: 57261,
+    kb: 57.3,
+    displaySize: '57.3 KB',
+    kind: 'catalog',
+    note: '57,261 B operation catalog an LLM must inspect to extract SHA-256 contractHash tokens.',
+  },
+  {
+    id: 'compiled-schema',
+    label: 'Compiled workflow tool schema',
+    shortLabel: 'Compiled workflow tool',
+    bytes: 1840,
+    kb: 1.8,
+    displaySize: '1.8 KB',
+    kind: 'compiled',
+    note: '1,840 B typed JSON schema from Ask nodes — 105× smaller than the iframe wall.',
+  },
+];
+
+export interface CapabilityGapMetric {
+  id: string;
+  ratio: string;
+  title: string;
+  detail: string;
+  source: string;
+}
+
+export const CAPABILITY_GAPS: CapabilityGapMetric[] = [
+  {
+    id: 'oauth-scope-gap',
+    ratio: '0 / 16',
+    title: 'Operations touching billing, members, or settings',
+    detail:
+      'Blanket mcp OAuth consent asks to "Manage members, billing or settings" even though none of the 16 live operations touch workspace admin surfaces.',
+    source: 'mcp-probe/oauth-as.json',
+  },
+  {
+    id: 'app-visibility-lock',
+    ratio: '3 / 6',
+    title: 'Exposed MCP tools locked to visibility: ["app"]',
+    detail:
+      'upload_image, unkeep, and decide_connector_action are inaccessible to headless hosts like Claude Code, Cursor, Slack bots, and CI pipelines.',
+    source: 'mcp-probe/tools.json',
+  },
+  {
+    id: 'workflow-surface-zero',
+    ratio: '0',
+    title: 'Mentions of "workflow" across all captured wire payloads',
+    detail:
+      'Checked across init.json, tools.json, operations.json (57.3 KB), and mcp-app.html (194.8 KB).',
+    source: 'mcp-probe/operations.json',
+  },
+];
+
 export interface FieldEvidenceItem {
   signal: string;
   observed: string;

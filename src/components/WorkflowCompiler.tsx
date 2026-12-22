@@ -1,5 +1,16 @@
 import { useMemo, useState } from 'react';
 import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
   CONTRACT_HASHES,
   LIVE_SMOKE_TEST,
   WORKFLOWS,
@@ -10,6 +21,56 @@ type HostMode = 'headless' | 'widget';
 type OutputTab = 'schema' | 'plan' | 'response';
 
 const SHIM_REPO_URL = 'https://github.com/ldlda/vita-dream-dispatch/tree/main/shim';
+
+const SHORT_STEP_LABELS: Record<string, string> = {
+  image_styleframe: 'Styleframe',
+  image_character_sheet: 'Char sheet',
+  repeat_keyframes: 'Keyframes',
+  repeat_clips: 'Video clips',
+  voice_narration: 'Voice-over',
+  image_poster: 'Poster',
+  finalize_bundle: 'Finalize',
+  video_adaptive_grade: 'Adaptive grade',
+};
+
+interface CreditChartPoint {
+  id: string;
+  shortLabel: string;
+  label: string;
+  stepCredits: number;
+  cumulativeCredits: number;
+  overCap: boolean;
+}
+
+interface CreditTooltipProps {
+  active?: boolean;
+  payload?: ReadonlyArray<{ payload: CreditChartPoint }>;
+  maxCredits: number;
+}
+
+function CreditChartTooltip({ active, payload, maxCredits }: CreditTooltipProps) {
+  if (!active || !payload || payload.length === 0) return null;
+  const pt = payload[0].payload;
+  return (
+    <div className="wb-chart-tooltip">
+      <div className="wb-chart-tooltip-title">{pt.label}</div>
+      <div className="wb-chart-tooltip-row">
+        <span>Step cost</span>
+        <strong>{pt.stepCredits.toLocaleString('en-US')} cr</strong>
+      </div>
+      <div className="wb-chart-tooltip-row">
+        <span>Cumulative</span>
+        <strong className={pt.overCap ? 'wb-text-amber' : 'wb-text-emerald'}>
+          {pt.cumulativeCredits.toLocaleString('en-US')} cr
+        </strong>
+      </div>
+      <div className="wb-chart-tooltip-row">
+        <span>maxCredits cap</span>
+        <span>{maxCredits.toLocaleString('en-US')} cr</span>
+      </div>
+    </div>
+  );
+}
 
 function formatCredits(n: number): string {
   return n.toLocaleString('en-US');
@@ -77,6 +138,34 @@ export function WorkflowCompiler() {
   );
 
   const guardPassed = estimatedCredits <= maxCredits;
+
+  const creditChartData = useMemo<CreditChartPoint[]>(() => {
+    let running = 0;
+    return computedSteps
+      .filter((step) => step.credits > 0)
+      .map((step) => {
+        running += step.credits;
+        const baseShort = SHORT_STEP_LABELS[step.id] ?? step.type;
+        const shortLabel =
+          step.countFrom === 'shotCount' ? `${baseShort} ×${step.repeatCount}` : baseShort;
+        return {
+          id: step.id,
+          shortLabel,
+          label:
+            step.countFrom === 'shotCount'
+              ? `${step.label} (×${step.repeatCount})`
+              : step.label,
+          stepCredits: step.credits,
+          cumulativeCredits: running,
+          overCap: running > maxCredits,
+        };
+      });
+  }, [computedSteps, maxCredits]);
+
+  const chartMaxY = useMemo(() => {
+    const raw = Math.max(estimatedCredits, maxCredits, 500);
+    return Math.ceil((raw * 1.15) / 250) * 250;
+  }, [estimatedCredits, maxCredits]);
 
   const activeInputs = useMemo(() => {
     if (workflowId === 'short_film_preprod') {
@@ -466,6 +555,92 @@ export function WorkflowCompiler() {
                     Total estimate: <strong>{formatCredits(estimatedCredits)} credits</strong>
                   </span>
                 </div>
+
+                <div
+                  className="wb-credit-chart"
+                  aria-label="Live cumulative credit spend against maxCredits ceiling"
+                >
+                  <div className="wb-chart-header">
+                    <span className="wb-chart-title">Cumulative credit spend vs. maxCredits cap</span>
+                    <span className="wb-chart-legend">
+                      <span className="wb-dot wb-dot-ok" /> Within cap
+                      <span className="wb-dot wb-dot-over" /> Over cap
+                    </span>
+                  </div>
+                  <div className="wb-chart-canvas">
+                    <ResponsiveContainer width="100%" height={164}>
+                      <BarChart
+                        data={creditChartData}
+                        margin={{ top: 14, right: 12, left: 0, bottom: 2 }}
+                        barCategoryGap="26%"
+                      >
+                        <CartesianGrid strokeDasharray="3 3" stroke="#223047" vertical={false} />
+                        <XAxis
+                          dataKey="shortLabel"
+                          tick={{
+                            fill: '#94a3b8',
+                            fontSize: 11,
+                            fontFamily: 'IBM Plex Sans, sans-serif',
+                          }}
+                          axisLine={{ stroke: '#28354b' }}
+                          tickLine={false}
+                          interval={0}
+                        />
+                        <YAxis
+                          domain={[0, chartMaxY]}
+                          width={52}
+                          tickFormatter={(v: number) =>
+                            v >= 1000 ? `${(v / 1000).toFixed(1).replace(/\.0$/, '')}k` : `${v}`
+                          }
+                          tick={{
+                            fill: '#94a3b8',
+                            fontSize: 11,
+                            fontFamily: 'JetBrains Mono, monospace',
+                          }}
+                          axisLine={false}
+                          tickLine={false}
+                        />
+                        <Tooltip
+                          cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }}
+                          content={<CreditChartTooltip maxCredits={maxCredits} />}
+                        />
+                        <ReferenceLine
+                          y={maxCredits}
+                          stroke={guardPassed ? '#34d399' : '#fbbf24'}
+                          strokeDasharray="5 4"
+                          strokeWidth={1.75}
+                          label={{
+                            value: `Cap ${formatCredits(maxCredits)} cr`,
+                            position: 'insideTopRight',
+                            fill: guardPassed ? '#34d399' : '#fbbf24',
+                            fontSize: 11,
+                            fontFamily: 'JetBrains Mono, monospace',
+                          }}
+                        />
+                        <Bar
+                          dataKey="cumulativeCredits"
+                          radius={[4, 4, 0, 0]}
+                          maxBarSize={44}
+                          isAnimationActive={false}
+                        >
+                          {creditChartData.map((pt, idx) => (
+                            <Cell
+                              key={pt.id}
+                              fill={
+                                pt.overCap
+                                  ? '#fbbf24'
+                                  : idx === creditChartData.length - 1
+                                    ? '#34d399'
+                                    : '#38bdf8'
+                              }
+                            />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
                 <ol className="step-list">
                   {computedSteps.map((s) => (
                     <li key={s.id} className="step-row">

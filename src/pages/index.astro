@@ -1,7 +1,12 @@
 ---
-import App from '@/App';
 import SiteTopBar from '@/components/SiteTopBar.astro';
-import '@/styles.css';
+import { HUB_ENTRIES, REPO_URL, SHIM_URL } from '@/data/entries';
+import '@/hub/styles.css';
+
+const publishedEntries = HUB_ENTRIES.filter((entry) => entry.status === 'published');
+const upcomingEntries = HUB_ENTRIES.filter((entry) => entry.status === 'scheduled');
+const totalCount = HUB_ENTRIES.length;
+const publishedCount = publishedEntries.length;
 ---
 
 <!doctype html>
@@ -9,28 +14,127 @@ import '@/styles.css';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Compile Workflows, Don't Stream UI — Vita Dream Dispatch</title>
+    <title>Vita Dream Field Notes — Architecture & Reverse-Engineering Archive</title>
     <meta
       name="description"
-      content="An architecture proposal and working MCP bridge for Vita Dream Dispatch: compile visual Dream workflows into typed, credit-capped, headless-first MCP tools."
+      content="Engineering field notes, live telemetry teardowns, and working MCP bridges for dream.vita.day across the Batch 5 Challenge."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
     <SiteTopBar
-      dayLabel="Day 1"
-      accent="#1e40af"
+      accent="#165b43"
       sections={[
-        { label: 'Thesis', href: '#thesis' },
-        { label: 'Compiler workbench', href: '#compiler-workbench' },
-        { label: 'Field evidence', href: '#field-evidence' },
+        { label: 'Published', href: '#published-heading' },
+        { label: 'Upcoming', href: '#upcoming-heading' },
       ]}
     />
-    <App client:load />
+    <div class="hub-shell">
+      <main>
+        <section class="hub-masthead" aria-labelledby="hub-page-title">
+          <h1 id="hub-page-title" class="hub-title">Vita Dream Field Notes</h1>
+          <p class="hub-deck">
+            Six days of live protocol probing, harness teardowns, and working local tooling for
+            dream.vita.day, published from Dec 21 to Dec 28, 2026.
+          </p>
+
+          <div class="hub-progress" aria-label={`${publishedCount} of ${totalCount} dispatches published`}>
+            <div class="hub-track" aria-hidden="true">
+              {
+                HUB_ENTRIES.map((entry) => (
+                  <span class="hub-track-seg" data-state={entry.status} />
+                ))
+              }
+            </div>
+            <span class="hub-progress-caption">
+              {publishedCount} of {totalCount} dispatches published
+            </span>
+          </div>
+        </section>
+
+        <section class="hub-ledger-section" aria-labelledby="published-heading">
+          <h2 id="published-heading" class="hub-sr-only">Published dispatches</h2>
+          <ol class="hub-ledger">
+            {
+              publishedEntries.map((entry) => (
+                <li class="hub-entry">
+                  <div class="hub-entry-meta">
+                    <span class="hub-day-badge">Day {entry.day}</span>
+                    <time class="hub-entry-date" datetime={entry.date}>
+                      {entry.dateLabel}
+                    </time>
+                    {entry.option && <span class="hub-entry-option">{entry.option}</span>}
+                  </div>
+
+                  <div class="hub-entry-body">
+                    <h3 class="hub-entry-title">
+                      <a class="hub-entry-link" href={entry.href}>
+                        {entry.title}
+                      </a>
+                    </h3>
+                    {entry.summary && <p class="hub-entry-summary">{entry.summary}</p>}
+                    <div class="hub-entry-footer">
+                      {entry.artifacts && entry.artifacts.length > 0 && (
+                        <ul class="hub-artifacts" aria-label="Included artifacts">
+                          {entry.artifacts.map((artifact) => (
+                            <li class="hub-artifact-tag">{artifact}</li>
+                          ))}
+                        </ul>
+                      )}
+                      <span class="hub-read-cue" aria-hidden="true">
+                        Read dispatch
+                      </span>
+                    </div>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+
+        {
+          upcomingEntries.length > 0 && (
+            <section class="hub-upcoming" aria-labelledby="upcoming-heading">
+              <div class="hub-upcoming-header">
+                <h2 id="upcoming-heading" class="hub-upcoming-title">
+                  Upcoming dispatches
+                </h2>
+                <p class="hub-upcoming-note">Added here as each day ships.</p>
+              </div>
+              <ol class="hub-schedule">
+                {upcomingEntries.map((entry) => (
+                  <li class="hub-schedule-row">
+                    <span class="hub-schedule-day">Day {entry.day}</span>
+                    <time class="hub-schedule-date" datetime={entry.date}>
+                      {entry.dateLabel}
+                    </time>
+                    <span class="hub-schedule-status">Scheduled</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )
+        }
+      </main>
+
+      <footer class="hub-footer">
+        <span>ldlda / vita-dream-dispatch</span>
+        <div class="hub-footer-links">
+          <a class="hub-footer-link" href="/vita-dream-dispatch/dispatch/">Day 1</a>
+          <a class="hub-footer-link" href="/vita-dream-dispatch/harness/">Day 2</a>
+          <a class="hub-footer-link" href={SHIM_URL} target="_blank" rel="noreferrer">
+            shim/ code
+          </a>
+          <a class="hub-footer-link" href={REPO_URL} target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+        </div>
+      </footer>
+    </div>
   </body>
 </html>

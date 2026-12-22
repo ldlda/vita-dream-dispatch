@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArchitectureDiagram } from './components/ArchitectureDiagram';
 import { HypothesisLedger } from './components/HypothesisLedger';
 import { LiveTraceTimeline } from './components/LiveTraceTimeline';
+import { TelemetryCharts } from './components/TelemetryCharts';
 import {
   ARCHITECTURE_LAYERS,
   CAPTURE_METADATA,
@@ -52,6 +53,15 @@ export function HarnessApp() {
 
   const handleClearLayerFilter = () => {
     setActiveFilterLayerId(null);
+  };
+
+  const handleSelectSubsystemFromChart = (subsystem: SubsystemId) => {
+    setActiveFilterLayerId(null);
+    setActiveSubsystem(subsystem);
+    const target = document.getElementById('hypotheses');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   return (
@@ -120,6 +130,25 @@ export function HarnessApp() {
           </div>
 
           <LiveTraceTimeline />
+        </section>
+
+        <section id="telemetry" className="section-block">
+          <div className="section-header">
+            <div>
+              <h2>Captured telemetry &amp; coverage</h2>
+              <p className="section-lead">
+                Quantitative breakdown of the 48-model org policy, all captured
+                SSE frames from the live turn, and evidence coverage across the
+                five harness subsystems.
+              </p>
+            </div>
+          </div>
+
+          <TelemetryCharts
+            activeSubsystem={activeSubsystem}
+            onSelectSubsystemAndScroll={handleSelectSubsystemFromChart}
+            onResetSubsystem={() => setActiveSubsystem('all')}
+          />
         </section>
 
         <section id="hypotheses" className="section-block">
