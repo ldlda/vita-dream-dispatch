@@ -1,3 +1,8 @@
+---
+import { HarnessApp } from '../../harness/HarnessApp';
+import '../../harness/styles.css';
+---
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -16,7 +21,6 @@
     />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/harness/main.tsx"></script>
+    <HarnessApp client:load />
   </body>
 </html>
