@@ -1,6 +1,6 @@
 ---
-import App from '@/App';
 import SiteTopBar from '@/components/SiteTopBar.astro';
+import DispatchArticle from '@/dispatch/article.mdx';
 import { renderDay1Diagrams } from '@/lib/diagrams';
 import '@/styles.css';
 
@@ -35,6 +35,6 @@ const diagrams = await renderDay1Diagrams();
         { label: 'Field evidence', href: '#field-evidence' },
       ]}
     />
-    <App client:load diagrams={diagrams} />
+    <DispatchArticle diagrams={diagrams} />
   </body>
 </html>

@@ -1,0 +1,87 @@
+import {
+  ArchitectureDiagramIsland,
+  HypothesisLedgerIsland,
+  TelemetryChartsIsland,
+} from './components/HarnessIslands';
+import { LiveTraceTimeline } from './components/LiveTraceTimeline';
+import { CAPTURE_METADATA } from './data/harnessData';
+
+<main class="page-shell">
+  <section class="hero">
+
+# Reverse engineering Vita Dream's agent harness
+
+<p class="hero-thesis">An evidence-backed architectural teardown of Vita Dream (<code>{CAPTURE_METADATA.serverName}</code>) reconstructed from live web session SSE traces, brand settings and workflow API inspection, official documentation, and read-only Dispatch MCP protocol captures.</p>
+
+<div class="provenance-strip">
+  <span class="provenance-item"><strong>Origin</strong> <code>{CAPTURE_METADATA.origin}</code></span>
+  <span class="provenance-item"><strong>MCP</strong> <code>{CAPTURE_METADATA.mcpProtocol}</code></span>
+  <span class="provenance-item"><strong>Widget</strong> <code>{CAPTURE_METADATA.widgetVersion}</code></span>
+  <span class="provenance-item"><strong>Sampled</strong> {CAPTURE_METADATA.observedDate}</span>
+</div>
+
+  </section>
+
+  <section id="architecture" class="section-block">
+    <div class="section-header">
+      <div>
+
+## Five-layer harness schematic
+
+<p class="section-lead">How requests move from four client surfaces through sequenced orchestration, bifurcated web/MCP tooling, tiered brand memory, and safety plus human-in-the-loop gates.</p>
+
+      </div>
+    </div>
+
+    <ArchitectureDiagramIsland client:load diagrams={props.diagrams} />
+  </section>
+
+  <section id="trace" class="section-block">
+    <div class="section-header">
+      <div>
+
+## Live chat turn waterfall
+
+<p class="section-lead">Measured wire timing from a real 12,242 ms Dream chat turn inspecting brand assets, playbooks, and memory with zero media generation. Click any span to inspect its frame behavior.</p>
+
+      </div>
+    </div>
+
+    <LiveTraceTimeline client:load />
+  </section>
+
+  <section id="telemetry" class="section-block">
+    <div class="section-header">
+      <div>
+
+## Captured telemetry & coverage
+
+<p class="section-lead">Quantitative breakdown of the 48-model org policy, all captured SSE frames from the live turn, and evidence coverage across the five harness subsystems.</p>
+
+      </div>
+    </div>
+
+    <TelemetryChartsIsland client:load />
+  </section>
+
+  <section id="hypotheses" class="section-block">
+    <div class="section-header">
+      <div>
+
+## Evidence-tagged hypothesis ledger
+
+<p class="section-lead">Thirteen falsifiable claims spanning orchestration, tool interfaces, context and memory, guardrails, and human handoffs. Each entry separates direct wire observations from inferences and opens its captured receipt.</p>
+
+      </div>
+    </div>
+
+    <HypothesisLedgerIsland client:load />
+  </section>
+
+  <footer class="page-footer">
+    <span>
+      Built from read-only captures of <code>dream.vita.day</code> (brand {CAPTURE_METADATA.brandSampled}) and official docs. Zero credentials stored.
+    </span>
+    <a href="../">All field notes</a>
+  </footer>
+</main>

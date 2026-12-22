@@ -1,0 +1,146 @@
+import { ArchitectureCompare } from '@/components/ArchitectureCompare';
+import { DispatchTelemetry } from '@/components/DispatchTelemetry';
+import { FieldEvidence } from '@/components/FieldEvidence';
+import { WorkflowCompiler } from '@/components/WorkflowCompiler';
+import { REPO_URL, SHIM_URL } from '@/data/entries';
+
+<div class="page">
+  <main id="top">
+    <article class="essay">
+      <section id="thesis" class="hero prose-band">
+
+# Compile workflows, don't stream UI.
+
+<p class="hero-lead">Dispatch today asks an external AI to behave like a human clicking through Vita Dream's web app — discovering 16 render primitives behind <code>search_operations</code>, passing per-call <code>contractHash</code> tokens, and opening a 195 KB iframe just to upload a reference frame or approve an action.</p>
+
+<p class="hero-lead">There is a sharper architecture for a creative studio: keep visual pipeline authoring inside Dream, and compile each published workflow into one typed, credit-capped, headless-first MCP tool.</p>
+
+<div class="hero-actions">
+  <a class="btn-primary" href="#compiler-workbench">Try the workflow compiler</a>
+  <a class="btn-secondary" href={SHIM_URL} target="_blank" rel="noopener noreferrer">Read the runnable stdio bridge</a>
+</div>
+
+      </section>
+
+      <section class="stage compare-band">
+        <ArchitectureCompare client:load diagrams={props.diagrams} />
+      </section>
+
+      <section class="prose-band section-space">
+
+## Drop the assumption that tool calling means puppeting a UI
+
+When teams talk about bringing workflows to Dispatch, the wrong mental model sneaks in unchallenged: treating MCP integration as streaming Vita Dream's web interface into an external chat sidebar so an agent can click around like a user.
+
+AI copilots *are* great at authoring workflows — inside Dream, a dedicated workflow assistant (like the fullscreen, full-capability sidebar copilots in AWS or Cloudflare) works precisely when it has dedicated graph-mutation and dry-run validation actions that cover 100% of what a user can do. The mistake is designing tool calling around UI clicks instead of dedicated domain actions. Most high-value external hosts — Claude Code, Cursor, Slack bots, n8n, and production CI pipelines — cannot render a 195 KB HTML widget at all; they need typed actions, not an embedded browser tab.
+
+## One button: Publish to Dispatch
+
+Instead of exposing raw primitives or streaming UI chrome, give studio authors a single **Publish to Dispatch** action on any Dream workflow. Publishing walks the graph, extracts its `Ask` nodes into a strict JSON schema, and registers one direct MCP tool — such as `workflow_short_film_preprod` or `workflow_cinematic_color_grade`.
+
+The external AI sends structured inputs plus a hard `maxCredits` budget. Dispatch validates the estimated spend before burning a single render credit, executes the graph server-side, and returns an async job handle with signed artifact URLs.
+
+Under this model, `open_panel` turns into optional progressive enhancement: chat hosts like Claude.ai can render a rich progress view when available, while headless hosts keep moving with plain JSON and `check_render_status`. Just as importantly, OAuth shrinks from a blanket `mcp` grant claiming to manage members, billing, or settings down to a scoped, spend-capped token for the exact workflow being run.
+
+## What about uploads and "must-be-human" actions?
+
+The obvious pushback is that Vita Dream locked `upload_image`, `unkeep`, and `decide_connector_action` to `visibility: ["app"]` for a reason. Look closer, though, and the iframe is conflating two very different problems:
+
+<dl class="mechanism-list">
+  <div class="mechanism-row">
+    <dt>File uploads (payload size, not security)</dt>
+    <dd>
+      You can't push a 10 MB PNG through an LLM tool call as base64. The standard fix is a short-lived presigned S3 `PUT` URL from `request_upload_url` (plus `ingest_asset(url)` for files already in Drive, Figma, or S3). Claude Code or n8n uploads straight from disk and calls `confirm_upload`; Claude.ai still renders the drag-and-drop widget on top of that exact same endpoint.
+    </dd>
+  </div>
+  <div class="mechanism-row">
+    <dt>True human approvals (publishing ads, spend over cap)</dt>
+    <dd>
+      Keeping an agent from clicking Approve on a live Meta Ads publish is genuine security — and it was solved a decade ago without iframes. Return an out-of-band `approvalUrl` (`https://dream.vita.day/approvals/<id>`) alongside `openPanel`, and keep polling `connector_action_result` (which Dispatch already has). Claude Code prints a link, Slack pings a creative director, and the human approves inside Dream's own authenticated session.
+    </dd>
+  </div>
+</dl>
+
+<blockquote class="irony-note">
+  **The auth irony:** Dispatch is cautious enough to lock `upload_image` behind a 195 KB iframe, yet its single `mcp` OAuth consent screen still asks for *"Manage members, billing or settings"* with no per-call credit cap. Real auth is least-privilege per-workflow scopes, server-side `maxCredits` limits, and out-of-band approval links — not an iframe wall.
+</blockquote>
+
+## What this unclogs
+
+<ul class="unclog-list">
+  <li>
+    **Build once, dispatch safely anywhere:** creative directors QA a 13-step workflow in Dream once, and PMs, marketers, or agents run it by passing brief inputs — zero prompt drift, zero node-wiring in chat.
+  </li>
+  <li>
+    **Escape the two-app walled garden:** headless fallback + loopback OAuth turns Dispatch from a Claude.ai/ChatGPT sidebar into programmable creative infrastructure for Claude Code, Cursor, Slack bots, n8n, and Shopify/CMS pipelines.
+  </li>
+  <li>
+    **Enterprise rollout without security blockers:** brand admins can issue an agency or automation a token scoped to one workflow and a hard credit cap instead of handing over an all-or-nothing account grant.
+  </li>
+</ul>
+
+## Beyond the user: the LLM, the business, and the skeptic
+
+<dl class="mechanism-list">
+  <div class="mechanism-row">
+    <dt>The LLM's view — stop making agents solve puzzles</dt>
+    <dd>
+      For an agent-first protocol, Dispatch is surprisingly hostile to LLMs. Before it can do anything, a model has to pull a `57.2 KB` catalog via `search_operations`, copy a 64-character SHA-256 `contractHash` verbatim without a single slip, mint an `idempotencyKey`, and then stop dead whenever a file upload or gallery check demands `open_panel`. Even the official docs (`/docs/reference/capabilities-and-models`) mark Music and Transcribe as unsupported while `operations.json` exposes both `generate_music` and `transcribe_audio`. Every extra indirection burns context and craters reliability on smaller, faster models.
+    </dd>
+  </div>
+  <div class="mechanism-row">
+    <dt>The business case — credit velocity needs safe automation</dt>
+    <dd>
+      Vita Dream monetizes credits. One marketer clicking through an iframe inside Claude.ai burns a handful of renders a day; a published workflow compiled into a headless MCP tool and wired into Shopify, a CMS, Slack, or an agency pipeline drives orders-of-magnitude higher credit volume — *if* security and finance teams can hand out per-workflow, spend-capped tokens instead of a blanket grant over the entire brand pool.
+    </dd>
+  </div>
+  <div class="mechanism-row">
+    <dt>The skeptic's question — should chat-MCP work this way at all?</dt>
+    <dd>
+      If a human has to upload files, watch progress bars, browse a gallery, and click Approve inside a `195 KB` embedded UI, why are they inside Claude.ai instead of `dream.vita.day`? Rebuilding a cramped version of Dream inside another company's chat window is the worst of both worlds: clunkier than the web app for humans, and unusable by headless agents. Dispatch only earns its keep when it does what the web app cannot — reliable, headless execution of vetted creative pipelines from wherever work already happens.
+    </dd>
+  </div>
+</dl>
+
+      </section>
+
+      <DispatchTelemetry client:load />
+
+      <div class="stage workbench-band">
+        <WorkflowCompiler client:load />
+      </div>
+
+      <section id="field-evidence" class="prose-band section-space">
+
+## What we found when we actually connected
+
+This proposal did not start from theory. We authenticated against the live endpoint at `https://dream.vita.day/api/mcp`, recorded every wire payload across OAuth discovery, `tools/list`, `search_operations`, and `mcp-app.html`, and ran a read-only stdio bridge against production. Five measurements on the wire explain why the UI-remote model stalls out for external agents.
+
+      </section>
+
+      <section class="stage evidence-band">
+        <FieldEvidence client:load />
+      </section>
+
+      <section class="prose-band section-space closing-band">
+
+## Proof you can run right now
+
+Rather than stop at a diagram, we built [`shim/dispatch_bridge.py`](https://github.com/ldlda/vita-dream-dispatch/tree/main/shim) — a zero-dependency Python 3 stdio MCP server that sits in front of `dream.vita.day/api/mcp` today. It flattens all 16 operations with cached `contractHash` tokens, compiles the two workflow JSON specs above into direct tools with a pre-flight `maxCredits` guard, answers `prompts/list` in `0.07 ms` instead of waiting 40 seconds, attaches headless fallback URLs to panel responses, and retries transient 502/504 responses without duplicating renders.
+
+Moving those same four behaviors natively onto Dispatch turns Vita Dream from a web app that an AI has to puppet into a creative production engine that any agent can safely call.
+
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="stage footer-inner">
+      <span>Vita Dream Dispatch architecture proposal and live stdio bridge</span>
+      <div class="footer-links">
+        <a href={REPO_URL} target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href={SHIM_URL} target="_blank" rel="noopener noreferrer">Python bridge (shim/)</a>
+      </div>
+    </div>
+  </footer>
+</div>
