@@ -1,4 +1,6 @@
-import { renderMermaidSVG } from 'beautiful-mermaid';
+import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { chromium } from 'playwright-core';
 
 export interface PreRenderedDiagram {
   svg: string;
@@ -15,19 +17,180 @@ export interface Day2Diagrams {
   sequence: PreRenderedDiagram;
 }
 
+const require = createRequire(import.meta.url);
+const MERMAID_BUNDLE_PATH = require.resolve('mermaid/dist/mermaid.min.js');
+
+const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH,
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium-browser',
+  '/usr/bin/chromium',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+].filter((p): p is string => Boolean(p));
+
+function findChromeExecutable(): string {
+  for (const candidate of CHROME_CANDIDATES) {
+    if (existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  throw new Error(
+    `No Chromium/Chrome executable found for build-time Mermaid SSR. Checked: ${CHROME_CANDIDATES.join(', ')}`,
+  );
+}
+
+interface RenderJob {
+  id: string;
+  source: string;
+  themeVariables: Record<string, string>;
+}
+
+async function renderBatchWithMermaid(jobs: RenderJob[]): Promise<Record<string, string>> {
+  const executablePath = findChromeExecutable();
+  const browser = await chromium.launch({
+    executablePath,
+    headless: true,
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+  });
+
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1600, height: 1200 },
+      deviceScaleFactor: 2,
+    });
+    await page.setContent(
+      '<!doctype html><html><head><meta charset="utf-8" /></head><body style="margin:0;background:#ffffff"></body></html>',
+    );
+    await page.addScriptTag({ path: MERMAID_BUNDLE_PATH });
+
+    const results: Record<string, string> = {};
+    for (const job of jobs) {
+      const svg = await page.evaluate(
+        async ({ id, source, themeVariables }) => {
+          const m = (window as unknown as { mermaid: {
+            initialize: (cfg: Record<string, unknown>) => void;
+            render: (id: string, text: string) => Promise<{ svg: string }>;
+          } }).mermaid;
+
+          m.initialize({
+            startOnLoad: false,
+            securityLevel: 'strict',
+            theme: 'base',
+            flowchart: {
+              curve: 'basis',
+              padding: 16,
+              htmlLabels: true,
+              useMaxWidth: false,
+            },
+            sequence: {
+              mirrorActors: false,
+              actorMargin: 44,
+              boxMargin: 10,
+              messageMargin: 30,
+              useMaxWidth: false,
+            },
+            themeVariables,
+          });
+
+          const { svg: rendered } = await m.render(id, source.trim());
+          return rendered;
+        },
+        job,
+      );
+      results[job.id] = svg;
+    }
+
+    return results;
+  } finally {
+    await browser.close();
+  }
+}
+
+const DAY1_THEME: Record<string, string> = {
+  primaryColor: '#eff4ff',
+  primaryTextColor: '#0f172a',
+  primaryBorderColor: '#1e40af',
+  secondaryColor: '#f8fafc',
+  secondaryTextColor: '#0f172a',
+  secondaryBorderColor: '#cbd5e1',
+  tertiaryColor: '#ffffff',
+  tertiaryTextColor: '#0f172a',
+  tertiaryBorderColor: '#cbd5e1',
+  lineColor: '#475569',
+  textColor: '#0f172a',
+  mainBkg: '#ffffff',
+  nodeBorder: '#cbd5e1',
+  clusterBkg: '#f8fafc',
+  clusterBorder: '#cbd5e1',
+  edgeLabelBackground: '#ffffff',
+  fontFamily: 'IBM Plex Sans, system-ui, sans-serif',
+  fontSize: '13px',
+};
+
 const DAY1_TODAY_SOURCE = `flowchart TD
   A["External Agent<br/>(Claude Code, Cursor, n8n, Chat)"] --> B["POST /api/mcp<br/>Blanket mcp OAuth scope"]
   B --> C["search_operations<br/>57.3 KB catalog + SHA-256 contractHash"]
   C --> D["open_panel<br/>194.8 KB mcp-app.html iframe wall"]
   D --> E["visibility: app tools<br/>upload_image · unkeep · approve"]
-  E --> F["Dead-end for headless hosts<br/>No widget runtime available"]`;
+  E --> F["Dead-end for headless hosts<br/>No widget runtime available"]
+
+  style A fill:#f8fafc,stroke:#cbd5e1,color:#0f172a
+  style B fill:#ffffff,stroke:#cbd5e1,color:#0f172a
+  style C fill:#ffffff,stroke:#cbd5e1,color:#0f172a
+  style D fill:#fef2f2,stroke:#b91c1c,color:#7f1d1d
+  style E fill:#fef2f2,stroke:#b91c1c,color:#7f1d1d
+  style F fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d`;
 
 const DAY1_PROPOSED_SOURCE = `flowchart TD
   A["External Agent<br/>(Any MCP host: CLI, IDE, CI, Chat)"] --> B["workflow_* typed MCP tool<br/>1.8 KB schema from Ask nodes"]
-  B --> C["Scoped OAuth token<br/>workflows:<id>:run"]
+  B --> C["Scoped OAuth token<br/>workflows:&lt;id&gt;:run"]
   C --> D{"maxCredits pre-flight guard<br/>0.08 ms local / server check"}
   D -- "Over budget" --> E["Blocked before render<br/>0 credits burned"]
-  D -- "Within cap" --> F["Server-side async job handle<br/>Signed URLs + optional open_panel"]`;
+  D -- "Within cap" --> F["Server-side async job handle<br/>Signed URLs + optional open_panel"]
+
+  style A fill:#f8fafc,stroke:#cbd5e1,color:#0f172a
+  style B fill:#eff4ff,stroke:#1e40af,color:#0f172a
+  style C fill:#eff4ff,stroke:#1e40af,color:#0f172a
+  style D fill:#ffffff,stroke:#1e40af,color:#0f172a
+  style E fill:#fffbeb,stroke:#b45309,color:#78350f
+  style F fill:#ecfdf5,stroke:#047857,color:#064e3b`;
+
+const DAY2_THEME: Record<string, string> = {
+  background: '#ffffff',
+  primaryColor: '#e8effd',
+  primaryTextColor: '#0f172a',
+  primaryBorderColor: '#1e4ed8',
+  secondaryColor: '#e3f4f1',
+  secondaryTextColor: '#0f172a',
+  secondaryBorderColor: '#0d7a6f',
+  tertiaryColor: '#fef3e2',
+  tertiaryTextColor: '#0f172a',
+  tertiaryBorderColor: '#b45309',
+  lineColor: '#475569',
+  textColor: '#0f172a',
+  mainBkg: '#f8fafc',
+  nodeBorder: '#cbd5e1',
+  clusterBkg: '#f3f6fa',
+  clusterBorder: '#cbd5e1',
+  edgeLabelBackground: '#ffffff',
+  actorBkg: '#e8effd',
+  actorBorder: '#1e4ed8',
+  actorTextColor: '#0f172a',
+  actorLineColor: '#94a3b8',
+  signalColor: '#1e4ed8',
+  signalTextColor: '#0f172a',
+  labelBoxBkgColor: '#f3f6fa',
+  labelBoxBorderColor: '#cbd5e1',
+  labelTextColor: '#0f172a',
+  noteBkgColor: '#fef3e2',
+  noteBorderColor: '#eab367',
+  noteTextColor: '#0f172a',
+  activationBkgColor: '#e8effd',
+  activationBorderColor: '#1e4ed8',
+  fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
+  fontSize: '12px',
+};
 
 const DAY2_TOPOLOGY_SOURCE = `flowchart TB
   subgraph S1["1. Entry Surfaces"]
@@ -113,68 +276,38 @@ const DAY2_SEQUENCE_SOURCE = `sequenceDiagram
     P-->>C: Terminal action result recorded to hash-chained /audit
   end`;
 
-export function renderDay1Diagrams(): Day1Diagrams {
+export async function renderDay1Diagrams(): Promise<Day1Diagrams> {
+  const rendered = await renderBatchWithMermaid([
+    { id: 'vdfn_day1_today', source: DAY1_TODAY_SOURCE, themeVariables: DAY1_THEME },
+    { id: 'vdfn_day1_proposed', source: DAY1_PROPOSED_SOURCE, themeVariables: DAY1_THEME },
+  ]);
+
   return {
     today: {
       source: DAY1_TODAY_SOURCE,
-      svg: renderMermaidSVG(DAY1_TODAY_SOURCE, {
-        bg: '#ffffff',
-        fg: '#0f172a',
-        accent: '#b91c1c',
-        line: '#64748b',
-        border: '#cbd5e1',
-        surface: '#fef2f2',
-        muted: '#475569',
-        font: 'IBM Plex Sans',
-        padding: 28,
-      }),
+      svg: rendered.vdfn_day1_today,
     },
     proposed: {
       source: DAY1_PROPOSED_SOURCE,
-      svg: renderMermaidSVG(DAY1_PROPOSED_SOURCE, {
-        bg: '#ffffff',
-        fg: '#0f172a',
-        accent: '#1e40af',
-        line: '#475569',
-        border: '#bfdbfe',
-        surface: '#eff4ff',
-        muted: '#475569',
-        font: 'IBM Plex Sans',
-        padding: 28,
-      }),
+      svg: rendered.vdfn_day1_proposed,
     },
   };
 }
 
-export function renderDay2Diagrams(): Day2Diagrams {
+export async function renderDay2Diagrams(): Promise<Day2Diagrams> {
+  const rendered = await renderBatchWithMermaid([
+    { id: 'vdfn_day2_topology', source: DAY2_TOPOLOGY_SOURCE, themeVariables: DAY2_THEME },
+    { id: 'vdfn_day2_sequence', source: DAY2_SEQUENCE_SOURCE, themeVariables: DAY2_THEME },
+  ]);
+
   return {
     topology: {
       source: DAY2_TOPOLOGY_SOURCE,
-      svg: renderMermaidSVG(DAY2_TOPOLOGY_SOURCE, {
-        bg: '#ffffff',
-        fg: '#0f172a',
-        accent: '#1e4ed8',
-        line: '#475569',
-        border: '#cbd5e1',
-        surface: '#f8fafc',
-        muted: '#475569',
-        font: 'IBM Plex Mono',
-        padding: 32,
-      }),
+      svg: rendered.vdfn_day2_topology,
     },
     sequence: {
       source: DAY2_SEQUENCE_SOURCE,
-      svg: renderMermaidSVG(DAY2_SEQUENCE_SOURCE, {
-        bg: '#ffffff',
-        fg: '#0f172a',
-        accent: '#1e4ed8',
-        line: '#475569',
-        border: '#cbd5e1',
-        surface: '#f3f6fa',
-        muted: '#475569',
-        font: 'IBM Plex Mono',
-        padding: 32,
-      }),
+      svg: rendered.vdfn_day2_sequence,
     },
   };
 }

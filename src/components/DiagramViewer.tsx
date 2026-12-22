@@ -114,6 +114,17 @@ export function DiagramViewer({
         </div>
       </div>
 
+      <style>{`
+        .vdfn-diagram-svg svg {
+          max-width: 100%;
+          height: auto;
+          display: block;
+        }
+        .vdfn-diagram-svg-full svg {
+          display: block;
+          max-width: none;
+        }
+      `}</style>
       <div
         className="vdfn-diagram-stage"
         role="button"

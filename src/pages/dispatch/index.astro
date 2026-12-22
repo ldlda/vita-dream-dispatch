@@ -4,7 +4,7 @@ import SiteTopBar from '@/components/SiteTopBar.astro';
 import { renderDay1Diagrams } from '@/lib/diagrams';
 import '@/styles.css';
 
-const diagrams = renderDay1Diagrams();
+const diagrams = await renderDay1Diagrams();
 ---
 
 <!doctype html>
