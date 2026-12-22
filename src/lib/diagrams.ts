@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { chromium } from 'playwright-core';
+import { chromium, type Browser, type Page } from 'playwright-core';
 
 export interface PreRenderedDiagram {
   svg: string;
@@ -46,32 +46,72 @@ interface RenderJob {
   themeVariables: Record<string, string>;
 }
 
-async function renderBatchWithMermaid(jobs: RenderJob[]): Promise<Record<string, string>> {
-  const executablePath = findChromeExecutable();
-  const browser = await chromium.launch({
-    executablePath,
-    headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-  });
+interface SharedMermaidSession {
+  browser: Browser;
+  page: Page;
+}
 
-  try {
-    const page = await browser.newPage({
-      viewport: { width: 1600, height: 1200 },
-      deviceScaleFactor: 2,
+const GLOBAL_CLOSE_KEY = '__vdfnCloseMermaidBrowser';
+let sharedSessionPromise: Promise<SharedMermaidSession> | null = null;
+let renderQueue: Promise<unknown> = Promise.resolve();
+
+async function getSharedSession(): Promise<SharedMermaidSession> {
+  if (!sharedSessionPromise) {
+    sharedSessionPromise = (async () => {
+      const executablePath = findChromeExecutable();
+      const browser = await chromium.launch({
+        executablePath,
+        headless: true,
+        args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+      });
+
+      const page = await browser.newPage({
+        viewport: { width: 1600, height: 1200 },
+        deviceScaleFactor: 2,
+      });
+      await page.setContent(
+        '<!doctype html><html><head><meta charset="utf-8" /></head><body style="margin:0;background:#ffffff"></body></html>',
+      );
+      await page.addScriptTag({ path: MERMAID_BUNDLE_PATH });
+
+      return { browser, page };
+    })().catch((err) => {
+      sharedSessionPromise = null;
+      throw err;
     });
-    await page.setContent(
-      '<!doctype html><html><head><meta charset="utf-8" /></head><body style="margin:0;background:#ffffff"></body></html>',
-    );
-    await page.addScriptTag({ path: MERMAID_BUNDLE_PATH });
 
+    (globalThis as Record<string, unknown>)[GLOBAL_CLOSE_KEY] = closeDiagramBrowser;
+  }
+
+  return sharedSessionPromise;
+}
+
+export async function closeDiagramBrowser(): Promise<void> {
+  const pending = sharedSessionPromise;
+  sharedSessionPromise = null;
+  if (!pending) return;
+  try {
+    const { browser } = await pending;
+    await browser.close();
+  } catch {
+    // Ignore close errors if launch failed or browser already exited.
+  }
+}
+
+async function renderBatchWithMermaid(jobs: RenderJob[]): Promise<Record<string, string>> {
+  const task = renderQueue.then(async () => {
+    const { page } = await getSharedSession();
     const results: Record<string, string> = {};
+
     for (const job of jobs) {
       const svg = await page.evaluate(
         async ({ id, source, themeVariables }) => {
-          const m = (window as unknown as { mermaid: {
-            initialize: (cfg: Record<string, unknown>) => void;
-            render: (id: string, text: string) => Promise<{ svg: string }>;
-          } }).mermaid;
+          const m = (window as unknown as {
+            mermaid: {
+              initialize: (cfg: Record<string, unknown>) => void;
+              render: (id: string, text: string) => Promise<{ svg: string }>;
+            };
+          }).mermaid;
 
           m.initialize({
             startOnLoad: false,
@@ -102,9 +142,10 @@ async function renderBatchWithMermaid(jobs: RenderJob[]): Promise<Record<string,
     }
 
     return results;
-  } finally {
-    await browser.close();
-  }
+  });
+
+  renderQueue = task.catch(() => {});
+  return task;
 }
 
 const DAY1_THEME: Record<string, string> = {
