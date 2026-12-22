@@ -34,6 +34,18 @@
 
   --radius-sm: 4px;
   --radius-md: 8px;
+
+  --topbar-bg: rgba(243, 246, 250, 0.92);
+  --topbar-border: var(--rule);
+  --topbar-ink: var(--ink);
+  --topbar-muted: var(--ink-muted);
+  --topbar-accent: var(--cobalt);
+  --topbar-btn-bg: var(--surface);
+  --topbar-btn-border: var(--rule-strong);
+  --topbar-font: var(--font-body);
+  --topbar-brand-font: var(--font-display);
+  --topbar-brand-size: 0.96rem;
+  --topbar-max-width: 1240px;
 }
 
 *,

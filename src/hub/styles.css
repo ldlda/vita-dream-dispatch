@@ -27,6 +27,18 @@
   --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
   --container-max: 920px;
+
+  --topbar-bg: rgba(246, 247, 245, 0.92);
+  --topbar-border: var(--rule-hair);
+  --topbar-ink: var(--ink-primary);
+  --topbar-muted: var(--ink-secondary);
+  --topbar-accent: var(--accent-pine);
+  --topbar-btn-bg: var(--bg-elev);
+  --topbar-btn-border: var(--rule-strong);
+  --topbar-font: var(--font-ui);
+  --topbar-brand-font: var(--font-editorial);
+  --topbar-brand-size: 1.08rem;
+  --topbar-max-width: var(--container-max);
 }
 
 *,

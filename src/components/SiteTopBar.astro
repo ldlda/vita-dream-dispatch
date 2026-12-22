@@ -69,17 +69,17 @@ const HUB_URL = '/vita-dream-dispatch/hub/';
     top: 0;
     z-index: 50;
     width: 100%;
-    background: rgba(255, 255, 255, 0.92);
+    background: var(--topbar-bg, color-mix(in srgb, var(--background, #ffffff) 92%, transparent));
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid #d8dee6;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    border-bottom: 1px solid var(--topbar-border, var(--border, #d8dee6));
+    font-family: var(--topbar-font, inherit);
   }
 
   .vdfn-inner {
-    max-width: 1240px;
+    max-width: var(--topbar-max-width, 1240px);
     margin: 0 auto;
-    padding: 0 24px;
+    padding: 0 var(--topbar-pad-x, 24px);
     min-height: 56px;
     display: flex;
     align-items: center;
@@ -95,21 +95,23 @@ const HUB_URL = '/vita-dream-dispatch/hub/';
   }
 
   .vdfn-brand {
-    font-size: 0.95rem;
+    font-family: var(--topbar-brand-font, inherit);
+    font-size: var(--topbar-brand-size, 0.95rem);
     font-weight: 650;
     letter-spacing: -0.015em;
-    color: #121a21;
+    color: var(--topbar-ink, var(--foreground, #121a21));
     text-decoration: none;
     white-space: nowrap;
   }
 
   .vdfn-brand:hover {
-    color: var(--vdfn-accent);
+    color: var(--topbar-accent, var(--primary, var(--vdfn-accent)));
     text-decoration: none;
   }
 
   .vdfn-sep {
-    color: #9aa6b2;
+    color: var(--topbar-muted, var(--muted-foreground, #9aa6b2));
+    opacity: 0.65;
     font-size: 0.9rem;
     user-select: none;
   }
@@ -117,9 +119,9 @@ const HUB_URL = '/vita-dream-dispatch/hub/';
   .vdfn-day {
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--vdfn-accent);
-    background: color-mix(in srgb, var(--vdfn-accent) 10%, #ffffff);
-    border: 1px solid color-mix(in srgb, var(--vdfn-accent) 26%, transparent);
+    color: var(--topbar-accent, var(--primary, var(--vdfn-accent)));
+    background: color-mix(in srgb, var(--topbar-accent, var(--primary, var(--vdfn-accent))) 10%, var(--topbar-btn-bg, var(--card, #ffffff)));
+    border: 1px solid color-mix(in srgb, var(--topbar-accent, var(--primary, var(--vdfn-accent))) 26%, transparent);
     padding: 2px 8px;
     border-radius: 999px;
     white-space: nowrap;
@@ -136,42 +138,42 @@ const HUB_URL = '/vita-dream-dispatch/hub/';
   .vdfn-link {
     font-size: 0.875rem;
     font-weight: 500;
-    color: #4b5a69;
+    color: var(--topbar-muted, var(--muted-foreground, #4b5a69));
     text-decoration: none;
     white-space: nowrap;
     transition: color 120ms ease;
   }
 
   .vdfn-link:hover {
-    color: #121a21;
+    color: var(--topbar-ink, var(--foreground, #121a21));
     text-decoration: none;
   }
 
   .vdfn-divider {
     width: 1px;
     height: 16px;
-    background: #d8dee6;
+    background: var(--topbar-border, var(--border, #d8dee6));
     flex-shrink: 0;
   }
 
   .vdfn-hub-link {
     padding: 5px 11px;
     border-radius: 6px;
-    border: 1px solid #cdd5df;
-    background: #ffffff;
-    color: #121a21;
+    border: 1px solid var(--topbar-btn-border, var(--border, #cdd5df));
+    background: var(--topbar-btn-bg, var(--card, #ffffff));
+    color: var(--topbar-ink, var(--foreground, #121a21));
     font-weight: 600;
   }
 
   .vdfn-hub-link:hover {
-    border-color: var(--vdfn-accent);
-    color: var(--vdfn-accent);
+    border-color: var(--topbar-accent, var(--primary, var(--vdfn-accent)));
+    color: var(--topbar-accent, var(--primary, var(--vdfn-accent)));
   }
 
   .vdfn-hub-link.is-current {
-    border-color: var(--vdfn-accent);
-    background: color-mix(in srgb, var(--vdfn-accent) 10%, #ffffff);
-    color: var(--vdfn-accent);
+    border-color: var(--topbar-accent, var(--primary, var(--vdfn-accent)));
+    background: color-mix(in srgb, var(--topbar-accent, var(--primary, var(--vdfn-accent))) 10%, var(--topbar-btn-bg, var(--card, #ffffff)));
+    color: var(--topbar-accent, var(--primary, var(--vdfn-accent)));
   }
 
   @media (max-width: 760px) {

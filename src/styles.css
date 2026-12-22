@@ -28,6 +28,18 @@
 
   --prose-width: 720px;
   --stage-width: 1080px;
+
+  --topbar-bg: rgba(247, 248, 250, 0.92);
+  --topbar-border: var(--border);
+  --topbar-ink: var(--ink);
+  --topbar-muted: var(--muted);
+  --topbar-accent: var(--cobalt);
+  --topbar-btn-bg: var(--surface);
+  --topbar-btn-border: var(--border);
+  --topbar-font: var(--font-body);
+  --topbar-brand-font: var(--font-display);
+  --topbar-brand-size: 1rem;
+  --topbar-max-width: var(--stage-width);
 }
 
 *,
