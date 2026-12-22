@@ -48,6 +48,7 @@ html {
 
 body {
   margin: 0;
+  overflow-x: clip;
   background-color: var(--paper);
   background-image:
     linear-gradient(to right, rgba(19, 34, 56, 0.035) 1px, transparent 1px),
@@ -83,6 +84,7 @@ code,
 pre,
 .mono {
   font-family: var(--font-mono);
+  overflow-wrap: anywhere;
 }
 
 /* Top Navigation Bar */
@@ -922,6 +924,8 @@ pre,
   border: 1px solid var(--rule);
   border-radius: 3px;
   padding: 2px 7px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .receipt-toggle {
@@ -1023,30 +1027,202 @@ pre,
 
 @media (max-width: 680px) {
   .page-shell {
-    padding: 24px 16px 64px;
+    padding: 22px 14px 56px;
   }
 
   .top-bar-inner {
-    padding: 10px 16px;
+    padding: 10px 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .top-nav {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 14px;
+    padding-bottom: 2px;
+  }
+
+  .top-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .top-nav a {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 13.5px;
+  }
+
+  .hero {
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.7rem, 7vw, 2.2rem);
+    max-width: none;
+  }
+
+  .hero-thesis {
+    font-size: 15px;
+  }
+
+  .provenance-strip {
+    gap: 8px 14px;
+    font-size: 12.5px;
+  }
+
+  .provenance-item {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .section-block {
+    margin-bottom: 40px;
+    scroll-margin-top: 96px;
+  }
+
+  .section-header h2 {
+    font-size: 20px;
+  }
+
+  .schematic-board,
+  .inspector-panel,
+  .trace-plate {
+    padding: 14px;
+  }
+
+  .schematic-legend {
+    gap: 8px;
+    font-size: 12.5px;
+  }
+
+  .legend-keys {
+    gap: 10px;
+  }
+
+  .arch-layer {
+    padding: 11px 12px;
+  }
+
+  .layer-connector {
+    padding: 4px 0 4px 10px;
+    gap: 8px;
+  }
+
+  .connector-caption {
+    font-size: 11px;
+    overflow-wrap: anywhere;
   }
 
   .node-grid {
     grid-template-columns: 1fr;
   }
 
-  .waterfall-axis,
+  .arch-node {
+    padding: 10px 11px;
+    min-height: 44px;
+  }
+
+  .inspector-actions .btn-primary,
+  .inspector-actions .btn-secondary {
+    width: 100%;
+    text-align: center;
+    padding: 10px 14px;
+  }
+
+  .trace-meta-row {
+    gap: 10px 16px;
+  }
+
+  .trace-meta-val {
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+  }
+
+  .waterfall-axis {
+    display: none;
+  }
+
   .waterfall-row {
     grid-template-columns: 1fr;
     gap: 6px;
+    padding: 9px 10px;
+    border-color: var(--rule);
+    background: #fbfcfe;
   }
 
-  .axis-ticks {
+  .waterfall-label {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .waterfall-track {
+    height: 20px;
+  }
+
+  .trace-detail-bar {
+    padding: 11px 12px;
+  }
+
+  .ledger-controls {
+    gap: 10px;
+  }
+
+  .filter-group {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .filter-group::-webkit-scrollbar {
     display: none;
+  }
+
+  .filter-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 8px 12px;
+    min-height: 36px;
+  }
+
+  .ledger-row {
+    padding: 14px;
+  }
+
+  .ledger-body h3 {
+    font-size: 16px;
+  }
+
+  .receipt-toggle {
+    padding: 6px 0;
+    min-height: 36px;
+  }
+
+  .receipt-drawer {
+    padding: 11px 12px;
+  }
+
+  .receipt-source {
+    overflow-wrap: anywhere;
   }
 
   .receipt-dl {
     grid-template-columns: 1fr;
     gap: 2px;
+  }
+
+  .receipt-dl dd {
+    margin-bottom: 6px;
   }
 }
 
