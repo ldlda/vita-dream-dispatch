@@ -77,8 +77,8 @@ export function ArchitectureCompare({ diagrams }: ArchitectureCompareProps) {
           <div className="arch-col arch-col-proposed">
             <h3 className="arch-heading">Proposed: compile workflows into typed tools</h3>
             <p className="arch-lead">
-              Humans author visual pipelines in Dream. Dispatch compiles each one into a single
-              credit-capped MCP tool.
+              Author pipelines in Dream (directly or with its dedicated workflow copilot). Dispatch
+              compiles each published workflow into one credit-capped MCP tool.
             </p>
             <dl className="arch-list">
               <div className="arch-row">

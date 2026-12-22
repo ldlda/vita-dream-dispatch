@@ -51,19 +51,21 @@ export default function App({ diagrams }: AppProps) {
 
           {/* The Assumption We Drop */}
           <section className="prose-band section-space">
-            <h2>Drop two assumptions about AI and studio tools</h2>
+            <h2>Drop the assumption that tool calling means puppeting a UI</h2>
             <p>
-              When teams talk about bringing workflows to Dispatch, two assumptions sneak into the
-              room unchallenged. The first is that an external model like Claude or ChatGPT should
-              wire and edit node graphs over chat. The second is that MCP integration means
-              embedding Vita Dream&apos;s web interface inside a chat sidebar.
+              When teams talk about bringing workflows to Dispatch, the wrong mental model sneaks in
+              unchallenged: treating MCP integration as streaming Vita Dream&apos;s web interface
+              into an external chat sidebar so an agent can click around like a user.
             </p>
             <p>
-              Drop both. External agents are clumsy visual graph editors, and most high-value
-              automation hosts — Claude Code, Cursor, Slack bots, n8n, and production CI pipelines
-              — cannot render a 195 KB HTML widget at all. Meanwhile, filmmakers and brand
-              directors already know how to build 13-step pre-production pipelines and 16:9 color
-              grades visually in Dream.
+              AI copilots <em>are</em> great at authoring workflows — inside Dream, a dedicated
+              workflow assistant (like the fullscreen, full-capability sidebar copilots in AWS or
+              Cloudflare) works precisely when it has dedicated graph-mutation and dry-run
+              validation actions that cover 100% of what a user can do. The mistake is designing
+              tool calling around UI clicks instead of dedicated domain actions. Most high-value
+              external hosts — Claude Code, Cursor, Slack bots, n8n, and production CI pipelines —
+              cannot render a 195 KB HTML widget at all; they need typed actions, not an embedded
+              browser tab.
             </p>
 
             <h2>One button: Publish to Dispatch</h2>
