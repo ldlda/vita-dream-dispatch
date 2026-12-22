@@ -1,5 +1,5 @@
 ---
-import { REPO_URL } from '../data/entries';
+import { REPO_URL } from '@/data/entries';
 
 export interface TopBarSection {
   label: string;
@@ -7,14 +7,12 @@ export interface TopBarSection {
 }
 
 export interface Props {
-  current: 'hub' | 'entry';
   dayLabel?: string;
   sections?: TopBarSection[];
   accent?: string;
 }
 
 const {
-  current,
   dayLabel,
   sections = [],
   accent = '#165b43',
@@ -44,13 +42,6 @@ const HUB_URL = '/vita-dream-dispatch/hub/';
         </a>
       ))}
       {sections.length > 0 && <span class="vdfn-divider" aria-hidden="true" />}
-      <a
-        class:list={['vdfn-link', 'vdfn-hub-link', { 'is-current': current === 'hub' }]}
-        href={HUB_URL}
-        aria-current={current === 'hub' ? 'page' : undefined}
-      >
-        All dispatches
-      </a>
       <a
         class="vdfn-link"
         href={REPO_URL}
@@ -156,26 +147,6 @@ const HUB_URL = '/vita-dream-dispatch/hub/';
     flex-shrink: 0;
   }
 
-  .vdfn-hub-link {
-    padding: 5px 11px;
-    border-radius: 6px;
-    border: 1px solid var(--topbar-btn-border, var(--border, #cdd5df));
-    background: var(--topbar-btn-bg, var(--card, #ffffff));
-    color: var(--topbar-ink, var(--foreground, #121a21));
-    font-weight: 600;
-  }
-
-  .vdfn-hub-link:hover {
-    border-color: var(--topbar-accent, var(--primary, var(--vdfn-accent)));
-    color: var(--topbar-accent, var(--primary, var(--vdfn-accent)));
-  }
-
-  .vdfn-hub-link.is-current {
-    border-color: var(--topbar-accent, var(--primary, var(--vdfn-accent)));
-    background: color-mix(in srgb, var(--topbar-accent, var(--primary, var(--vdfn-accent))) 10%, var(--topbar-btn-bg, var(--card, #ffffff)));
-    color: var(--topbar-accent, var(--primary, var(--vdfn-accent)));
-  }
-
   @media (max-width: 760px) {
     .vdfn-inner {
       padding: 8px 14px;
@@ -201,10 +172,6 @@ const HUB_URL = '/vita-dream-dispatch/hub/';
     .vdfn-link {
       flex-shrink: 0;
       font-size: 0.84rem;
-    }
-
-    .vdfn-hub-link {
-      padding: 4px 10px;
     }
   }
 </style>

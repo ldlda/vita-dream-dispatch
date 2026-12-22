@@ -1,7 +1,7 @@
 ---
-import SiteTopBar from '../../components/SiteTopBar.astro';
-import { HarnessApp } from '../../harness/HarnessApp';
-import '../../harness/styles.css';
+import SiteTopBar from '@/components/SiteTopBar.astro';
+import { HarnessApp } from '@/harness/HarnessApp';
+import '@/harness/styles.css';
 ---
 
 <!doctype html>
@@ -23,7 +23,6 @@ import '../../harness/styles.css';
   </head>
   <body>
     <SiteTopBar
-      current="entry"
       dayLabel="Day 2"
       accent="#1e4ed8"
       sections={[

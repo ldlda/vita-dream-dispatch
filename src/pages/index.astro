@@ -1,7 +1,7 @@
 ---
-import App from '../App';
-import SiteTopBar from '../components/SiteTopBar.astro';
-import '../styles.css';
+import App from '@/App';
+import SiteTopBar from '@/components/SiteTopBar.astro';
+import '@/styles.css';
 ---
 
 <!doctype html>
@@ -23,7 +23,6 @@ import '../styles.css';
   </head>
   <body>
     <SiteTopBar
-      current="entry"
       dayLabel="Day 1"
       accent="#1e40af"
       sections={[

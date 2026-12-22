@@ -1,7 +1,7 @@
 ---
-import SiteTopBar from '../../components/SiteTopBar.astro';
-import { HUB_ENTRIES, REPO_URL, SHIM_URL } from '../../data/entries';
-import '../../hub/styles.css';
+import SiteTopBar from '@/components/SiteTopBar.astro';
+import { HUB_ENTRIES, REPO_URL, SHIM_URL } from '@/data/entries';
+import '@/hub/styles.css';
 
 const publishedEntries = HUB_ENTRIES.filter((entry) => entry.status === 'published');
 const upcomingEntries = HUB_ENTRIES.filter((entry) => entry.status === 'scheduled');
@@ -28,7 +28,6 @@ const publishedCount = publishedEntries.length;
   </head>
   <body>
     <SiteTopBar
-      current="hub"
       accent="#165b43"
       sections={[
         { label: 'Published', href: '#published-heading' },
