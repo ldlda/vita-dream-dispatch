@@ -90,7 +90,7 @@ export default function ArenaComparison() {
               <BarChart
                 data={chartData}
                 layout="vertical"
-                margin={{ top: 8, right: 32, left: 16, bottom: 8 }}
+                margin={{ top: 28, right: 32, left: 16, bottom: 8 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="#e6ebee" horizontal={false} />
                 <XAxis
@@ -126,6 +126,7 @@ export default function ArenaComparison() {
                   label={{
                     value: 'Publish Anchor (1500)',
                     position: 'top',
+                    offset: 8,
                     fill: '#b45309',
                     fontSize: 11,
                     fontWeight: 600,
