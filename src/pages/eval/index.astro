@@ -1,0 +1,42 @@
+---
+import SiteTopBar from '@/components/SiteTopBar.astro';
+import EvalArticle from '@/eval/article.mdx';
+import { renderDay3Diagrams } from '@/lib/diagrams';
+import '@/styles/shadcn.css';
+import '@/eval/styles.css';
+
+const diagrams = await renderDay3Diagrams();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Branded Video Eval System — Gates, Anchored Elo & Agent Attribution</title>
+    <meta
+      name="description"
+      content="A 3-tier evaluation system for AI-generated branded video creatives: deterministic technical and brand-kit gates, anchored Bradley-Terry Elo, and failure-to-agent-knob attribution validated on 6 real Vita Dream 9:16 AI clips."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <SiteTopBar
+      dayLabel="Day 3"
+      accent="#0f766e"
+      sections={[
+        { label: 'Screening room', href: '#screening' },
+        { label: '3-tier funnel', href: '#architecture' },
+        { label: 'Anchored Elo', href: '#arena' },
+        { label: 'Validation', href: '#validation' },
+        { label: 'Agent knobs', href: '#attribution' },
+      ]}
+    />
+    <EvalArticle diagrams={diagrams} />
+  </body>
+</html>

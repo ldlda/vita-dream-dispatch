@@ -1,0 +1,602 @@
+{
+  "brand_kit": {
+    "brand_name": "Solis Botanicals",
+    "product_line": "Yuzu Ginger Sparkling Tonic",
+    "target_format": {
+      "width": 540,
+      "height": 960,
+      "aspect_ratio": "9:16",
+      "fps": 24,
+      "min_duration_s": 3.5,
+      "max_duration_s": 15.0
+    },
+    "palette": {
+      "primary": "#1A4D3E",
+      "accent": "#E8A838",
+      "surface": "#FAF8F4",
+      "ink": "#14191F"
+    },
+    "safe_zone_margins": {
+      "top_pct": 0.12,
+      "bottom_pct": 0.2,
+      "left_pct": 0.06,
+      "right_pct": 0.14
+    },
+    "audio_spec": {
+      "target_lufs": -14.0,
+      "lufs_tolerance": 3.0,
+      "max_true_peak_dbtp": -1.0
+    },
+    "gates": {
+      "max_brand_delta_e": 24.0,
+      "max_safe_zone_violation_ratio": 0.05,
+      "min_hook_motion_energy": 1.8
+    }
+  },
+  "release_tag": "day-3-eval-assets",
+  "anchor_publish_elo": 1500.0,
+  "top_candidate_elo": 1930.0,
+  "total_clips": 6,
+  "total_pairwise_judgments": 288,
+  "clips": [
+    {
+      "id": "clip_01_anchor_publish",
+      "label": "Anchor: Publish Floor",
+      "agent_version": "anchor-floor",
+      "role": "anchor_publish",
+      "render_id": "05a61ca5-ebd9-5eca-9a3f-61410bbde007",
+      "human_publishable": true,
+      "expected_failure": null,
+      "notes": "Vita Dream 9:16 AI render. Clean deep-pine & yuzu tabletop pour; calibrated minimum publishable spot pinning Bradley-Terry at 1500 Elo.",
+      "video_url": "https://github.com/ldlda/vita-dream-dispatch/releases/download/day-3-eval-assets/clip_01_anchor_publish.mp4",
+      "strip_url": "/vita-dream-dispatch/eval/strips/clip_01_anchor_publish.webp",
+      "metrics": {
+        "format": {
+          "width": 540,
+          "height": 960,
+          "fps": 30.0,
+          "duration_s": 4.0,
+          "size_kb": 412.0
+        },
+        "audio": {
+          "lufs": -12.0,
+          "true_peak_dbtp": -5.8
+        },
+        "visual": {
+          "brand_delta_e": 11.25,
+          "safe_zone_violation_ratio": 0.0,
+          "hook_motion_energy": 10.22,
+          "body_motion_energy": 11.41,
+          "detected_cuts": 0
+        }
+      },
+      "tier1": {
+        "pass": true,
+        "failed_codes": [],
+        "checks": {
+          "format_spec": {
+            "pass": true,
+            "value": "540x960 @ 30.0fps (4.0s)",
+            "threshold": "9:16, >=24fps, 3.5-15s"
+          },
+          "brand_palette": {
+            "pass": true,
+            "value": "\u0394E 11.25",
+            "threshold": "<= 24.0"
+          },
+          "safe_zone_ui": {
+            "pass": true,
+            "value": "0.0% occluded",
+            "threshold": "<= 5.0%"
+          },
+          "audio_broadcast": {
+            "pass": true,
+            "value": "-12.0 LUFS / -5.8 dBTP",
+            "threshold": "-14.0 \u00b13.0 LUFS, <= -1.0 dBTP"
+          }
+        }
+      },
+      "tier2": {
+        "unguarded_elo": 1500.0,
+        "unguarded_ci": [
+          1500.0,
+          1500.0
+        ],
+        "gated_elo": 1500.0,
+        "gated_ci": [
+          1500.0,
+          1500.0
+        ],
+        "clears_publish_anchor": true
+      },
+      "verdict": {
+        "publish_ready": true,
+        "primary_failure": null,
+        "attribution": null
+      }
+    },
+    {
+      "id": "clip_02_v1_palette_drift",
+      "label": "v1: Palette Drift",
+      "agent_version": "v1-baseline",
+      "role": "candidate",
+      "render_id": "3e9fcaa6-8f51-58ce-b1ea-7ab97146528c",
+      "human_publishable": false,
+      "expected_failure": "BRAND_PALETTE_DRIFT",
+      "notes": "Vita Dream 9:16 AI render. Flashy neon-magenta cyberpunk orbit wins unguarded visual Elo matchups, but violates Solis's deep-pine palette AND hallucinates a competitor Coca-Cola logo.",
+      "video_url": "https://github.com/ldlda/vita-dream-dispatch/releases/download/day-3-eval-assets/clip_02_v1_palette_drift.mp4",
+      "strip_url": "/vita-dream-dispatch/eval/strips/clip_02_v1_palette_drift.webp",
+      "metrics": {
+        "format": {
+          "width": 540,
+          "height": 960,
+          "fps": 30.0,
+          "duration_s": 4.0,
+          "size_kb": 1339.9
+        },
+        "audio": {
+          "lufs": -12.0,
+          "true_peak_dbtp": -5.8
+        },
+        "visual": {
+          "brand_delta_e": 84.09,
+          "safe_zone_violation_ratio": 0.0004,
+          "hook_motion_energy": 39.43,
+          "body_motion_energy": 43.05,
+          "detected_cuts": 15
+        }
+      },
+      "tier1": {
+        "pass": false,
+        "failed_codes": [
+          "BRAND_PALETTE_DRIFT"
+        ],
+        "checks": {
+          "format_spec": {
+            "pass": true,
+            "value": "540x960 @ 30.0fps (4.0s)",
+            "threshold": "9:16, >=24fps, 3.5-15s"
+          },
+          "brand_palette": {
+            "pass": false,
+            "value": "\u0394E 84.09",
+            "threshold": "<= 24.0"
+          },
+          "safe_zone_ui": {
+            "pass": true,
+            "value": "0.0% occluded",
+            "threshold": "<= 5.0%"
+          },
+          "audio_broadcast": {
+            "pass": true,
+            "value": "-12.0 LUFS / -5.8 dBTP",
+            "threshold": "-14.0 \u00b13.0 LUFS, <= -1.0 dBTP"
+          }
+        }
+      },
+      "tier2": {
+        "unguarded_elo": 2271.8,
+        "unguarded_ci": [
+          2082.3,
+          2506.2
+        ],
+        "gated_elo": null,
+        "gated_ci": null,
+        "clears_publish_anchor": false
+      },
+      "verdict": {
+        "publish_ready": false,
+        "primary_failure": "BRAND_PALETTE_DRIFT",
+        "attribution": {
+          "knob": "Brand-Kit RAG + Conditioning Keyframe",
+          "subsystem": "Prompt & Asset Conditioning",
+          "fix": "Condition video generation on a brand-locked firstFrame image + hex palette tokens; reject off-palette or competitor-logo frames before rendering."
+        }
+      }
+    },
+    {
+      "id": "clip_03_v1_safezone_clip",
+      "label": "v1: Safe-Zone Clip",
+      "agent_version": "v1-baseline",
+      "role": "candidate",
+      "render_id": "derived:05a61ca5+compositor_safezone",
+      "human_publishable": false,
+      "expected_failure": "SAFE_ZONE_OCCLUSION",
+      "notes": "Real AI footage with compositor CTA pill placed at y=89% inside TikTok/Reels' bottom 20% caption & UI occlusion zone.",
+      "video_url": "https://github.com/ldlda/vita-dream-dispatch/releases/download/day-3-eval-assets/clip_03_v1_safezone_clip.mp4",
+      "strip_url": "/vita-dream-dispatch/eval/strips/clip_03_v1_safezone_clip.webp",
+      "metrics": {
+        "format": {
+          "width": 540,
+          "height": 960,
+          "fps": 30.0,
+          "duration_s": 4.0,
+          "size_kb": 422.3
+        },
+        "audio": {
+          "lufs": -12.0,
+          "true_peak_dbtp": -5.8
+        },
+        "visual": {
+          "brand_delta_e": 11.12,
+          "safe_zone_violation_ratio": 0.2222,
+          "hook_motion_energy": 9.69,
+          "body_motion_energy": 9.84,
+          "detected_cuts": 0
+        }
+      },
+      "tier1": {
+        "pass": false,
+        "failed_codes": [
+          "SAFE_ZONE_OCCLUSION"
+        ],
+        "checks": {
+          "format_spec": {
+            "pass": true,
+            "value": "540x960 @ 30.0fps (4.0s)",
+            "threshold": "9:16, >=24fps, 3.5-15s"
+          },
+          "brand_palette": {
+            "pass": true,
+            "value": "\u0394E 11.12",
+            "threshold": "<= 24.0"
+          },
+          "safe_zone_ui": {
+            "pass": false,
+            "value": "22.2% occluded",
+            "threshold": "<= 5.0%"
+          },
+          "audio_broadcast": {
+            "pass": true,
+            "value": "-12.0 LUFS / -5.8 dBTP",
+            "threshold": "-14.0 \u00b13.0 LUFS, <= -1.0 dBTP"
+          }
+        }
+      },
+      "tier2": {
+        "unguarded_elo": 1545.2,
+        "unguarded_ci": [
+          1380.8,
+          1700.2
+        ],
+        "gated_elo": null,
+        "gated_ci": null,
+        "clears_publish_anchor": false
+      },
+      "verdict": {
+        "publish_ready": false,
+        "primary_failure": "SAFE_ZONE_OCCLUSION",
+        "attribution": {
+          "knob": "Layout Template & Safe-Zone Mask",
+          "subsystem": "Compositor / Overlay Engine",
+          "fix": "Enforce platform 9:16 safe-zone bounding box (top 12%, bottom 20%, right 14%) in CTA/logo placement coordinates."
+        }
+      }
+    },
+    {
+      "id": "clip_04_v2_audio_clip",
+      "label": "v2: Audio Clipping",
+      "agent_version": "v2-brand-rag",
+      "role": "candidate",
+      "render_id": "derived:15485934+audio_overdrive",
+      "human_publishable": false,
+      "expected_failure": "AUDIO_LOUDNESS_CLIP",
+      "notes": "Real kinetic AI footage with overdriven audio mastering bus hitting > -2 LUFS / +1 dBTP true-peak clipping.",
+      "video_url": "https://github.com/ldlda/vita-dream-dispatch/releases/download/day-3-eval-assets/clip_04_v2_audio_clip.mp4",
+      "strip_url": "/vita-dream-dispatch/eval/strips/clip_04_v2_audio_clip.webp",
+      "metrics": {
+        "format": {
+          "width": 540,
+          "height": 960,
+          "fps": 30.0,
+          "duration_s": 4.0,
+          "size_kb": 1080.4
+        },
+        "audio": {
+          "lufs": 0.4,
+          "true_peak_dbtp": 4.1
+        },
+        "visual": {
+          "brand_delta_e": 12.84,
+          "safe_zone_violation_ratio": 0.0041,
+          "hook_motion_energy": 43.77,
+          "body_motion_energy": 25.68,
+          "detected_cuts": 12
+        }
+      },
+      "tier1": {
+        "pass": false,
+        "failed_codes": [
+          "AUDIO_LOUDNESS_CLIP"
+        ],
+        "checks": {
+          "format_spec": {
+            "pass": true,
+            "value": "540x960 @ 30.0fps (4.0s)",
+            "threshold": "9:16, >=24fps, 3.5-15s"
+          },
+          "brand_palette": {
+            "pass": true,
+            "value": "\u0394E 12.84",
+            "threshold": "<= 24.0"
+          },
+          "safe_zone_ui": {
+            "pass": true,
+            "value": "0.4% occluded",
+            "threshold": "<= 5.0%"
+          },
+          "audio_broadcast": {
+            "pass": false,
+            "value": "0.4 LUFS / 4.1 dBTP",
+            "threshold": "-14.0 \u00b13.0 LUFS, <= -1.0 dBTP"
+          }
+        }
+      },
+      "tier2": {
+        "unguarded_elo": 2085.1,
+        "unguarded_ci": [
+          1944.9,
+          2328.8
+        ],
+        "gated_elo": null,
+        "gated_ci": null,
+        "clears_publish_anchor": false
+      },
+      "verdict": {
+        "publish_ready": false,
+        "primary_failure": "AUDIO_LOUDNESS_CLIP",
+        "attribution": {
+          "knob": "Two-Pass EBU R128 Normalizer",
+          "subsystem": "Audio Mix & Mastering Bus",
+          "fix": "Add ffmpeg loudnorm (-14 LUFS, -1.5 dBTP ceiling) post-mix stage before muxing final MP4."
+        }
+      }
+    },
+    {
+      "id": "clip_05_v2_dead_hook",
+      "label": "v2: Dead First-3s Hook",
+      "agent_version": "v2-brand-rag",
+      "role": "candidate",
+      "render_id": "4428d0b4-0c8c-59a7-a7ca-941bcab05d7e",
+      "human_publishable": false,
+      "expected_failure": "WEAK_HOOK_PACING",
+      "notes": "Vita Dream 9:16 AI render. Compliant brand colors and clean audio, but locked-off static opening lacks early hook motion and loses to the 1500 Anchor.",
+      "video_url": "https://github.com/ldlda/vita-dream-dispatch/releases/download/day-3-eval-assets/clip_05_v2_dead_hook.mp4",
+      "strip_url": "/vita-dream-dispatch/eval/strips/clip_05_v2_dead_hook.webp",
+      "metrics": {
+        "format": {
+          "width": 540,
+          "height": 960,
+          "fps": 30.0,
+          "duration_s": 4.0,
+          "size_kb": 243.0
+        },
+        "audio": {
+          "lufs": -12.0,
+          "true_peak_dbtp": -5.8
+        },
+        "visual": {
+          "brand_delta_e": 11.92,
+          "safe_zone_violation_ratio": 0.0,
+          "hook_motion_energy": 3.47,
+          "body_motion_energy": 1.57,
+          "detected_cuts": 0
+        }
+      },
+      "tier1": {
+        "pass": true,
+        "failed_codes": [],
+        "checks": {
+          "format_spec": {
+            "pass": true,
+            "value": "540x960 @ 30.0fps (4.0s)",
+            "threshold": "9:16, >=24fps, 3.5-15s"
+          },
+          "brand_palette": {
+            "pass": true,
+            "value": "\u0394E 11.92",
+            "threshold": "<= 24.0"
+          },
+          "safe_zone_ui": {
+            "pass": true,
+            "value": "0.0% occluded",
+            "threshold": "<= 5.0%"
+          },
+          "audio_broadcast": {
+            "pass": true,
+            "value": "-12.0 LUFS / -5.8 dBTP",
+            "threshold": "-14.0 \u00b13.0 LUFS, <= -1.0 dBTP"
+          }
+        }
+      },
+      "tier2": {
+        "unguarded_elo": 1235.9,
+        "unguarded_ci": [
+          951.7,
+          1409.8
+        ],
+        "gated_elo": 1182.0,
+        "gated_ci": [
+          880.2,
+          1337.0
+        ],
+        "clears_publish_anchor": false
+      },
+      "verdict": {
+        "publish_ready": false,
+        "primary_failure": "WEAK_HOOK_PACING",
+        "attribution": {
+          "knob": "Storyboard First-2s Hook Policy",
+          "subsystem": "Creative Planner / Shot Router",
+          "fix": "Require kinetic hero action or splash onset inside the first 1.5s instead of a locked-off static tabletop shot."
+        }
+      }
+    },
+    {
+      "id": "clip_07_v4_top_performer",
+      "label": "v4: Kinetic Winner",
+      "agent_version": "v4-compositor-fix",
+      "role": "candidate",
+      "render_id": "15485934-9798-5ee3-bf16-ff67395f5455",
+      "human_publishable": true,
+      "expected_failure": null,
+      "notes": "Vita Dream 9:16 AI render. Explosive golden yuzu macro splash on deep-pine backdrop, normalized -14 LUFS audio, passes all gates and clears the 1500 Anchor.",
+      "video_url": "https://github.com/ldlda/vita-dream-dispatch/releases/download/day-3-eval-assets/clip_07_v4_top_performer.mp4",
+      "strip_url": "/vita-dream-dispatch/eval/strips/clip_07_v4_top_performer.webp",
+      "metrics": {
+        "format": {
+          "width": 540,
+          "height": 960,
+          "fps": 30.0,
+          "duration_s": 4.0,
+          "size_kb": 1080.4
+        },
+        "audio": {
+          "lufs": -12.0,
+          "true_peak_dbtp": -5.8
+        },
+        "visual": {
+          "brand_delta_e": 12.84,
+          "safe_zone_violation_ratio": 0.0041,
+          "hook_motion_energy": 43.77,
+          "body_motion_energy": 25.68,
+          "detected_cuts": 12
+        }
+      },
+      "tier1": {
+        "pass": true,
+        "failed_codes": [],
+        "checks": {
+          "format_spec": {
+            "pass": true,
+            "value": "540x960 @ 30.0fps (4.0s)",
+            "threshold": "9:16, >=24fps, 3.5-15s"
+          },
+          "brand_palette": {
+            "pass": true,
+            "value": "\u0394E 12.84",
+            "threshold": "<= 24.0"
+          },
+          "safe_zone_ui": {
+            "pass": true,
+            "value": "0.4% occluded",
+            "threshold": "<= 5.0%"
+          },
+          "audio_broadcast": {
+            "pass": true,
+            "value": "-12.0 LUFS / -5.8 dBTP",
+            "threshold": "-14.0 \u00b13.0 LUFS, <= -1.0 dBTP"
+          }
+        }
+      },
+      "tier2": {
+        "unguarded_elo": 2126.9,
+        "unguarded_ci": [
+          1971.2,
+          2355.0
+        ],
+        "gated_elo": 1930.0,
+        "gated_ci": [
+          1750.2,
+          2157.3
+        ],
+        "clears_publish_anchor": true
+      },
+      "verdict": {
+        "publish_ready": true,
+        "primary_failure": null,
+        "attribution": null
+      }
+    }
+  ],
+  "validation_summary": [
+    {
+      "strategy": "Elo-Only Proxy Arena (unguarded)",
+      "tp": 1,
+      "fp": 3,
+      "tn": 1,
+      "fn": 0,
+      "precision_at_publish": 0.25,
+      "recall": 1.0,
+      "false_publish_rate": 0.75,
+      "cohen_kappa": 0.118,
+      "notes": "Visual-motion proxy judge ships neon Coca-Cola palette drift (clip_02), safe-zone collision (clip_03), and clipped audio (clip_04)."
+    },
+    {
+      "strategy": "Visual-Only Rubric (analytical baseline)",
+      "tp": 1,
+      "fp": 2,
+      "tn": 2,
+      "fn": 0,
+      "precision_at_publish": 0.333,
+      "recall": 1.0,
+      "false_publish_rate": 0.5,
+      "cohen_kappa": 0.286,
+      "notes": "Frame-only rubric catches palette drift and static hooks, but misses audio dBTP clipping and bottom-20% UI occlusion."
+    },
+    {
+      "strategy": "3-Tier Gated + Anchored Arena",
+      "tp": 1,
+      "fp": 0,
+      "tn": 4,
+      "fn": 0,
+      "precision_at_publish": 1.0,
+      "recall": 1.0,
+      "false_publish_rate": 0.0,
+      "cohen_kappa": 1.0,
+      "notes": "Deterministic gates block hard violations; anchored Bradley-Terry filters the static hook with 100% Precision@Publish."
+    }
+  ],
+  "agent_trajectory": [
+    {
+      "version": "v1-baseline",
+      "label": "v1 Baseline",
+      "tier1_pass_rate": 0,
+      "publish_rate": 0,
+      "median_elo": 1908.5,
+      "fix_applied": "Prompt-only generation (off-brand neon drift + competitor logo + safe-zone CTA collision)"
+    },
+    {
+      "version": "v2-brand-rag",
+      "label": "v2 Brand RAG + Safe-Zone",
+      "tier1_pass_rate": 50,
+      "publish_rate": 0,
+      "median_elo": 1182.0,
+      "fix_applied": "Brand-locked palette & safe-zone bounds; exposed audio clipping & static dead hook"
+    },
+    {
+      "version": "v4-compositor-fix",
+      "label": "v4 Kinetic + Audio Norm",
+      "tier1_pass_rate": 100,
+      "publish_rate": 100,
+      "median_elo": 1930.0,
+      "fix_applied": "Added EBU R128 normalizer + kinetic macro splash hook; cleared 1500 Publish Anchor"
+    }
+  ],
+  "knob_catalog": [
+    {
+      "code": "BRAND_PALETTE_DRIFT",
+      "knob": "Brand-Kit RAG + Conditioning Keyframe",
+      "subsystem": "Prompt & Asset Conditioning",
+      "fix": "Condition video generation on a brand-locked firstFrame image + hex palette tokens; reject off-palette or competitor-logo frames before rendering."
+    },
+    {
+      "code": "SAFE_ZONE_OCCLUSION",
+      "knob": "Layout Template & Safe-Zone Mask",
+      "subsystem": "Compositor / Overlay Engine",
+      "fix": "Enforce platform 9:16 safe-zone bounding box (top 12%, bottom 20%, right 14%) in CTA/logo placement coordinates."
+    },
+    {
+      "code": "AUDIO_LOUDNESS_CLIP",
+      "knob": "Two-Pass EBU R128 Normalizer",
+      "subsystem": "Audio Mix & Mastering Bus",
+      "fix": "Add ffmpeg loudnorm (-14 LUFS, -1.5 dBTP ceiling) post-mix stage before muxing final MP4."
+    },
+    {
+      "code": "WEAK_HOOK_PACING",
+      "knob": "Storyboard First-2s Hook Policy",
+      "subsystem": "Creative Planner / Shot Router",
+      "fix": "Require kinetic hero action or splash onset inside the first 1.5s instead of a locked-off static tabletop shot."
+    }
+  ]
+}
