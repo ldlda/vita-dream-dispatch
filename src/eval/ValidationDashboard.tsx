@@ -45,7 +45,7 @@ export default function ValidationDashboard() {
         <Card className="border-[#dde2e5] bg-white shadow-none">
           <CardHeader className="pb-2">
             <CardTitle className="text-base font-semibold text-[#14191f]">
-              Evaluator Validation (5 Candidate Clips)
+              Evaluator Validation (6 Candidate Clips)
             </CardTitle>
             <CardDescription className="text-xs text-[#4d5966]">
               Higher Precision@Publish and Cohen&apos;s κ, lower False-Publish Rate against human CD labels.
@@ -82,7 +82,7 @@ export default function ValidationDashboard() {
               Agent Release Trajectory (v1 → v4)
             </CardTitle>
             <CardDescription className="text-xs text-[#4d5966]">
-              Anchored Elo tracks creative lift against the fixed 1500 Publish Floor and 1930 top kinetic winner.
+              Anchored Elo tracks creative lift against the fixed 1500 Publish Floor and {evalData.anchor_gold_elo} Veo Gold Anchor.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -92,7 +92,7 @@ export default function ValidationDashboard() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#e6ebee" />
                   <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#14191f' }} />
                   <YAxis
-                    domain={[1050, 2000]}
+                    domain={[1150, 2100]}
                     tick={{ fontSize: 11, fill: '#4d5966', fontFamily: 'JetBrains Mono' }}
                   />
                   <Tooltip
@@ -110,10 +110,10 @@ export default function ValidationDashboard() {
                     label={{ value: 'Publish Floor (1500)', position: 'insideTopRight', fill: '#b45309', fontSize: 10 }}
                   />
                   <ReferenceLine
-                    y={evalData.top_candidate_elo}
+                    y={evalData.anchor_gold_elo}
                     stroke="#15803d"
                     strokeDasharray="3 3"
-                    label={{ value: `v4 Winner (${evalData.top_candidate_elo})`, position: 'insideTopRight', fill: '#15803d', fontSize: 10 }}
+                    label={{ value: `Veo Gold Anchor (${evalData.anchor_gold_elo})`, position: 'insideTopRight', fill: '#15803d', fontSize: 10 }}
                   />
                   <Line
                     type="monotone"

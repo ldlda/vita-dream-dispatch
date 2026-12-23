@@ -70,7 +70,7 @@ export default function ArenaComparison() {
               Bradley-Terry Ladder vs. 1500 Publish Anchor
             </CardTitle>
             <CardDescription className="text-xs text-[#4d5966]">
-              Solved from 288 position-swapped (A/B + B/A) judgments via an unrigged visual-motion proxy judge on real Vita Dream AI clips. Switch modes to see how unguarded Elo ships 3 broken ads.
+              Solved from {evalData.total_pairwise_judgments} position-swapped (A/B + B/A) judgments via an unrigged visual-motion proxy judge on {evalData.total_clips} real Vita Dream AI clips. Switch modes to see how unguarded Elo ships broken ads.
             </CardDescription>
           </div>
           <Tabs value={arenaMode} onValueChange={(v) => setArenaMode(v as 'unguarded' | 'gated')}>
@@ -85,7 +85,7 @@ export default function ArenaComparison() {
           </Tabs>
         </CardHeader>
         <CardContent>
-          <div className="h-[320px] w-full">
+          <div className="h-[360px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={chartData}
@@ -95,8 +95,8 @@ export default function ArenaComparison() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#e6ebee" horizontal={false} />
                 <XAxis
                   type="number"
-                  domain={[0, 2380]}
-                  ticks={[0, 500, 1000, 1500, 2000, 2300]}
+                  domain={[0, 2400]}
+                  ticks={[0, 500, 1000, 1500, 2000, 2400]}
                   tick={{ fontSize: 11, fill: '#4d5966', fontFamily: 'JetBrains Mono' }}
                 />
                 <YAxis

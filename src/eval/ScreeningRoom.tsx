@@ -27,11 +27,13 @@ export default function ScreeningRoom() {
   const statusLabel =
     active.role === 'anchor_publish'
       ? 'Publish Floor Anchor (1500 Elo)'
-      : verdict.publish_ready
-        ? 'Publish-Ready'
-        : !t1.pass
-          ? `Tier 1 Blocked: ${verdict.primary_failure}`
-          : 'Tier 2 Filtered: Below 1500 Anchor';
+      : active.role === 'anchor_gold'
+        ? `Veo Gold Anchor (${t2.gated_elo} Elo)`
+        : verdict.publish_ready
+          ? 'Publish-Ready'
+          : !t1.pass
+            ? `Tier 1 Blocked: ${verdict.primary_failure}`
+            : 'Tier 2 Filtered: Below 1500 Anchor';
 
   return (
     <div className="screening-well my-6 shadow-sm">
@@ -40,7 +42,7 @@ export default function ScreeningRoom() {
         <div className="flex items-center gap-2.5">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-teal-400" />
           <span className="text-sm font-semibold tracking-tight text-[#f3f5f7]">
-            Screening Room — Solis Botanicals Real AI Corpus (6 Vita Dream 9:16 clips)
+            Screening Room — Solis Botanicals Real AI Corpus ({evalData.total_clips} Vita Dream 9:16 clips)
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -242,9 +244,9 @@ export default function ScreeningRoom() {
         </div>
       </div>
 
-      {/* Bottom 6-clip filmstrip selector rail */}
+      {/* Bottom 8-clip filmstrip selector rail */}
       <div className="border-t border-[#2e3740] bg-[#111519] px-4 py-3 sm:px-5">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {clips.map((c) => {
             const isSel = c.id === active.id;
             const dotColor = c.verdict.publish_ready
