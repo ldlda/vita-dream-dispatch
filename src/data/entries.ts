@@ -49,8 +49,8 @@ export const HUB_ENTRIES: HubEntry[] = [
     title: 'Gate the brand first, rank winners with anchored Elo',
     href: '/vita-dream-dispatch/eval/',
     summary:
-      'A 3-tier evaluation system for AI-generated branded video creatives — deterministic brand/broadcast gates, a position-debiased Bradley-Terry arena pinned to a 1500 Publish Anchor, and failure-to-agent-knob attribution validated on 6 real Vita Dream 9:16 AI renders.',
-    artifacts: ['6 Real AI Clips (Release)', 'Python Eval Harness', 'Anchored Elo Arena'],
+      'A 3-tier evaluation system for AI-generated branded video creatives — deterministic brand/broadcast gates, a position-debiased Bradley-Terry arena pinned to 1500 Floor & 2005 Veo Gold anchors, and failure-to-agent-knob attribution validated on 8 real Vita Dream 9:16 AI renders.',
+    artifacts: ['8 Real AI Clips (Veo SFX)', 'Python Eval Harness', 'Anchored Elo Arena'],
   },
   {
     day: 4,

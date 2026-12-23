@@ -396,7 +396,7 @@ const DAY3_FUNNEL_SOURCE = `flowchart TD
 
   subgraph T2["Tier 2 — Anchored Bradley-Terry Arena (Position-Debiased)"]
     direction LR
-    PAIR["A/B + B/A Swapped Pairs<br/>vs. Publish Anchor (1500 Elo)"]
+    PAIR["A/B + B/A Swapped Pairs<br/>vs. Publish Floor (1500) & Gold (2005)"]
     BT["Iterative MM Solver<br/>+ Bootstrap 95% CI"]
     PAIR --> BT
   end
@@ -419,8 +419,8 @@ const DAY3_LOOP_SOURCE = `flowchart LR
   subgraph FAIL["Measured Failure Codes (Real AI Corpus)"]
     F1["BRAND_PALETTE_DRIFT<br/>ΔE = 84.1 + Coca-Cola logo"]
     F2["SAFE_ZONE_OCCLUSION<br/>22.2% bottom rail"]
-    F3["AUDIO_LOUDNESS_CLIP<br/>+0.4 LUFS / +1.4 dBTP"]
-    F4["WEAK_HOOK_PACING<br/>3.47 energy, 1182 Elo"]
+    F3["AUDIO_LOUDNESS_CLIP<br/>-3.0 LUFS / +2.7 dBTP"]
+    F4["WEAK_HOOK_PACING<br/>3.47 energy, 1292.5 Elo"]
   end
 
   subgraph KNOBS["Target Agent Subsystems"]
@@ -432,20 +432,22 @@ const DAY3_LOOP_SOURCE = `flowchart LR
 
   subgraph VER["Release Verification (Fixed Anchor Ladder)"]
     V1["v1 -> v2: Palette + Safe-Zone<br/>T1 Pass 0% -> 50%"]
-    V2["v2 -> v4: Loudnorm + Kinetic Hook<br/>Publish 0% -> 100% (1930 Elo)"]
+    V2["v2 -> v3: R128 + Veo Native SFX<br/>Clears 1500 Anchor (1541 Elo)"]
+    V3["v3 -> v4: Kinetic Macro Hook<br/>1971 Elo (vs 2005 Gold Anchor)"]
   end
 
   F1 --> K1 --> V1
   F2 --> K2 --> V1
   F3 --> K3 --> V2
   F4 --> K4 --> V2
-  V1 --> V2
+  V1 --> V2 --> V3
 
   style F1 fill:#fff1f2,stroke:#be123c,color:#881337
   style F2 fill:#fff1f2,stroke:#be123c,color:#881337
   style F3 fill:#fff1f2,stroke:#be123c,color:#881337
   style F4 fill:#fef3e2,stroke:#b45309,color:#78350f
-  style V2 fill:#ecfdf5,stroke:#15803d,color:#14532d`;
+  style V2 fill:#ecfdf5,stroke:#15803d,color:#14532d
+  style V3 fill:#ecfdf5,stroke:#15803d,color:#14532d`;
 
 export async function renderDay3Diagrams(): Promise<Day3Diagrams> {
   const rendered = await renderBatchWithMermaid([

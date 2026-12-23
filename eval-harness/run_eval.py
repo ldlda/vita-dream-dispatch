@@ -442,7 +442,7 @@ def main() -> None:
                 "Elo-Only Proxy Arena (unguarded)",
                 y_true,
                 pred_elo_only,
-                "Visual-motion proxy judge ships neon Coca-Cola palette drift (clip_02), safe-zone collision (clip_03), and clipped audio (clip_04).",
+                "Visual-motion proxy judge ships neon Coca-Cola palette drift (clip_02) and clipped audio (clip_04) while remaining blind to Tier 1 violations.",
             ),
             eval_strategy_metrics(
                 "Visual-Only Rubric (analytical baseline)",
@@ -476,12 +476,20 @@ def main() -> None:
                 "fix_applied": "Brand-locked palette & safe-zone bounds; exposed audio clipping & static dead hook",
             },
             {
+                "version": "v3-hook-tuned",
+                "label": "v3 Veo Native SFX",
+                "tier1_pass_rate": 100,
+                "publish_rate": 100,
+                "median_elo": gated_elos["clip_06_v3_solid_pass"],
+                "fix_applied": "Switched to Veo 3.1 Lite native foley + EBU R128 normalizer; cleared 1500 Publish Anchor",
+            },
+            {
                 "version": "v4-compositor-fix",
-                "label": "v4 Kinetic + Audio Norm",
+                "label": "v4 Kinetic Macro",
                 "tier1_pass_rate": 100,
                 "publish_rate": 100,
                 "median_elo": gated_elos["clip_07_v4_top_performer"],
-                "fix_applied": "Added EBU R128 normalizer + kinetic macro splash hook; cleared 1500 Publish Anchor",
+                "fix_applied": "Explosive macro splash hook + mastered generate_music score; approaches Veo Gold Anchor",
             },
         ]
 
@@ -489,6 +497,7 @@ def main() -> None:
             "brand_kit": kit,
             "release_tag": "day-3-eval-assets",
             "anchor_publish_elo": 1500.0,
+            "anchor_gold_elo": gated_elos.get("clip_08_anchor_gold", gated_elos["clip_07_v4_top_performer"]),
             "top_candidate_elo": gated_elos["clip_07_v4_top_performer"],
             "total_clips": len(clip_records),
             "total_pairwise_judgments": len(unguarded_matches) + len(gated_matches),
@@ -516,7 +525,7 @@ def main() -> None:
                 f"Gated={str(c['tier2']['gated_elo']):>6s} | "
                 f"Pub={c['verdict']['publish_ready']}"
             )
-        print("\nMeta-Evaluation (5 candidate clips):")
+        print(f"\nMeta-Evaluation ({len(candidates)} candidate clips):")
         for row in validation_summary:
             print(
                 f"  {row['strategy']:32s} | Prec={row['precision_at_publish']:.2f} | "
