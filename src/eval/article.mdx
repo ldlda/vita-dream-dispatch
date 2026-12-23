@@ -105,6 +105,14 @@ A composite quality score ("74/100") tells nobody what code to change. Because e
 - `v2 → v3`: **AUDIO_LOUDNESS_CLIP** (`-3.0 LUFS / +2.7 dBTP`) and **WEAK_HOOK_PACING** (`3.47` early motion energy, `1292.5 Elo`) routed to a true-peak-limited EBU R128 bus (`-14.1 LUFS / -1.3 dBTP`) and **Veo 3.1 Lite** native foley generation — clearing the 1500 Publish Anchor at `1540.9 Elo` (`100%` publish rate).
 - `v3 → v4`: Upgrading the opening beat to a kinetic first-2s yuzu splash (`43.77` hook energy) lifts anchored rating `+430 Elo` to `1971.2 Elo` — within `34 Elo` of the `2004.8 Elo` Veo Gold Anchor.
 
+### Field Note: Router-Governed Models & Native-Audio Provenance
+
+Generating the 8-clip corpus exposed an unorthodox production quirk worth documenting for any team evaluating router-backed video agents:
+
+- **No `model` parameter on Dispatch MCP:** Vita Dream's `/api/mcp` `generate_video` contract enforces `additionalProperties: false` with no `model` selector — routing is governed server-side by the brand's `/settings?tab=models` allowlist (48 models across 6 modalities, 14 under Video).
+- **Silent default vs. Veo 3.1 Lite native foley:** Under the default 14-model video policy, renders returned silent MP4s (`has_native_audio: false`), requiring separate `generate_music` tracks to be muxed onto clips 1–5 and 7. To capture native foley/SFX (`clip_06_v3_solid_pass` and `clip_08_anchor_gold`), we temporarily toggled off the other 13 video models in brand settings — leaving only **Google Veo 3.1 Lite** enabled (`35 / 48`) — omitted `generateAudio` and `resolution`, rendered native AAC foley (can-pop, fizz, ice clinks, yuzu slice), and then re-enabled the full 48-model catalog.
+- **Why this validates Tier 1 audio gates:** Even on a clean native-SFX render, Veo's sharp can-pop transient in `clip_06` overshot the broadcast true-peak spec to `+0.1 dBTP` under single-pass `loudnorm`. Our deterministic Tier 1 `audio_broadcast` gate caught it immediately before the clip ever reached Tier 2, routing it to a brickwall true-peak limiter (`-14.1 LUFS / -1.3 dBTP`). When an agent's backend model can shift behind an org router, deterministic post-render audio and palette checks are the only reliable safety net.
+
 </div>
 
 <div class="mt-6">
