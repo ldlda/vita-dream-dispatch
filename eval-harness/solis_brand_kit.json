@@ -1,0 +1,34 @@
+{
+  "brand_name": "Solis Botanicals",
+  "product_line": "Yuzu Ginger Sparkling Tonic",
+  "target_format": {
+    "width": 540,
+    "height": 960,
+    "aspect_ratio": "9:16",
+    "fps": 24,
+    "min_duration_s": 3.5,
+    "max_duration_s": 15.0
+  },
+  "palette": {
+    "primary": "#1A4D3E",
+    "accent": "#E8A838",
+    "surface": "#FAF8F4",
+    "ink": "#14191F"
+  },
+  "safe_zone_margins": {
+    "top_pct": 0.12,
+    "bottom_pct": 0.20,
+    "left_pct": 0.06,
+    "right_pct": 0.14
+  },
+  "audio_spec": {
+    "target_lufs": -14.0,
+    "lufs_tolerance": 3.0,
+    "max_true_peak_dbtp": -1.0
+  },
+  "gates": {
+    "max_brand_delta_e": 24.0,
+    "max_safe_zone_violation_ratio": 0.05,
+    "min_hook_motion_energy": 1.8
+  }
+}

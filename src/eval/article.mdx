@@ -1,0 +1,138 @@
+import { DiagramViewer } from '@/components/DiagramViewer';
+import { Badge } from '@/components/ui/badge';
+import ScreeningRoom from '@/eval/ScreeningRoom';
+import ArenaComparison from '@/eval/ArenaComparison';
+import ValidationDashboard from '@/eval/ValidationDashboard';
+
+<main class="eval-shell">
+  <header class="eval-hero">
+    <h1>Gate the brand first. Rank winners with anchored Elo.</h1>
+    <p class="eval-lead">
+      Pure pairwise Elo (Chatbot Arena, Artificial Analysis) tells you which video looks punchier, not whether a brand can legally or safely publish it. A 3-tier stack — deterministic brand/broadcast gates, an anchored Bradley-Terry arena, and failure-to-agent-knob routing — turns every rejected clip into an engineering fix.
+    </p>
+    <div class="eval-meta-row">
+      <Badge variant="outline" className="border-[#cfd7dc] bg-white text-xs text-[#14191f]">
+        6 real Vita Dream 9:16 AI clips
+      </Badge>
+      <Badge variant="outline" className="border-[#cfd7dc] bg-white text-xs text-[#14191f]">
+        288 pairwise judgments
+      </Badge>
+      <Badge variant="outline" className="border-teal-700/30 bg-teal-50 text-xs text-teal-800">
+        100% Precision@Publish on perturbation suite
+      </Badge>
+    </div>
+  </header>
+
+  <section id="screening">
+    <ScreeningRoom client:load />
+  </section>
+
+  <section id="architecture" class="eval-section">
+    <div class="eval-prose">
+      <h2>Why Elo alone ships broken ads</h2>
+      <p>
+        Evaluating AI-generated branded video creatives has two distinct jobs: predicting whether a clip is <strong>publish-ready</strong> (an absolute bar) and telling engineers <strong>which agent knob to fix next</strong> (diagnostic attribution).
+      </p>
+      <p>
+        In our 6-clip real Vita Dream AI corpus for <strong>Solis Botanicals</strong> above, <code>clip_02_v1_palette_drift</code> has explosive neon-magenta motion (<code>39.43</code> hook energy), so an unguarded visual Elo arena ranks it <strong>#1 at 2271.8 Elo</strong> — 772 points above our Publish Floor anchor. Yet its backdrop sits at <code>ΔE = 84.1</code> from the brand kit and the video model literally hallucinated a competitor <strong>Coca-Cola</strong> logo onto the can. Similarly, <code>clip_03_v1_safezone_clip</code> (<strong>1545.2 Elo</strong>) buries its CTA pill inside TikTok&apos;s bottom 20% caption rail, and <code>clip_04_v2_audio_clip</code> (<strong>2085.1 Elo</strong>) clips audio at <code>+0.4 LUFS</code>.
+      </p>
+      <div class="eval-callout">
+        <strong>Core design rule:</strong> Never ask a pairwise VLM judge to enforce deterministic specs. Let cheap code enforce hard brand and broadcast constraints first, then spend VLM and human comparisons exclusively on creative craft among compliant clips.
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <DiagramViewer
+        client:load
+        title="3-Tier Branded Video Evaluation Funnel"
+        caption="Tier 1 blocks technical and brand-kit violations at zero VLM cost. Tier 2 ranks passing clips against fixed Publish (1500) and Studio Gold (1917) anchors. Tier 3 validates the judge against human creative directors."
+        svg={props.diagrams.funnel.svg}
+        source={props.diagrams.funnel.source}
+      />
+    </div>
+  </section>
+
+  <section id="arena" class="eval-section">
+    <div class="eval-prose">
+      <h2>Turning relative Elo into an absolute publish gate</h2>
+      <p>
+        Pairwise preference scales (Bradley-Terry / Elo) beat 1–5 Likert rubrics on creative taste because judges calibrate much better on &ldquo;which hook grabs you faster?&rdquo; than on &ldquo;is this a 3.8 or a 4.2?&rdquo; — especially when every pair is evaluated in both orders (<code>A/B</code> and <code>B/A</code>) to cancel position bias.
+      </p>
+      <p>
+        The classic flaw of Elo is that it is purely relative: if an agent regression makes every clip worse, the best bad clip still sits at the top of the leaderboard. We fix this by pinning two permanent <strong>anchor clips</strong> into every tournament:
+      </p>
+      <ul>
+        <li>
+          <strong>Publish Floor Anchor (1500 Elo):</strong> a real, human-approved minimum-publishable Solis Botanicals cut. Any candidate that passes Tier 1 <em>and</em> clears 1500 Elo (with its 95% bootstrap CI above the floor) enters the publish queue.
+        </li>
+        <li>
+          <strong>Studio Gold Anchor (1917 Elo):</strong> a human creative-director benchmark. Pinning both ends of the ladder prevents Elo inflation across agent releases <code>v1 → v4</code> and measures true headroom remaining.
+        </li>
+      </ul>
+    </div>
+
+    <ArenaComparison client:load />
+  </section>
+
+  <section id="validation" class="eval-section">
+    <div class="eval-prose">
+      <h2>Validating the evaluator itself</h2>
+      <p>
+        An eval system is only trustworthy when you evaluate the evaluator. Before trusting any automated judge to gate ad spend, we run a <strong>controlled perturbation suite</strong> where each failure mode is injected independently into real 9:16 renders and scored against human creative-director gold labels.
+      </p>
+      <p>
+        On the 5 candidate clips in this repo, an unguarded Elo-only arena hits just <strong>25% Precision@Publish</strong> (75% false-publish rate, <code>κ = 0.118</code>). A single-clip 1–5 VLM rubric improves to <strong>33% Precision@Publish</strong> (<code>κ = 0.286</code>) because it spots the neon Coca-Cola hallucination and static hook, but still misses clipped audio peaks and bottom-rail UI overlap. Combining Tier 1 deterministic gates with the anchored Tier 2 arena reaches <strong>100% Precision@Publish</strong> and <strong>0% false-publish rate</strong> (<code>κ = 1.000</code>).
+      </p>
+      <h3>Production calibration cadence</h3>
+      <ol>
+        <li>
+          <strong>Pre-merge CI (Perturbation Suite):</strong> every change to the judge prompt, VLM model, or brand-kit threshold must maintain <code>False-Publish Rate ≤ 2%</code> on the synthetic violation suite before merging.
+        </li>
+        <li>
+          <strong>Weekly Human Gold Audit (5% stratified sample):</strong> creative directors blind-label a stratified sample of borderline clips (1460–1540 Elo) and recent publishes. If judge-vs-human <code>Cohen&apos;s κ</code> drops below <code>0.80</code>, auto-publish pauses and reverts to human review.
+        </li>
+        <li>
+          <strong>Downstream Media Sanity Check:</strong> monthly correlation check against 3-second thumbstop rate and hold rate on live paid campaigns to verify the 1500 Publish Anchor still reflects real audience behavior.
+        </li>
+      </ol>
+    </div>
+
+    <ValidationDashboard client:load />
+  </section>
+
+  <section id="attribution" class="eval-section">
+    <div class="eval-prose">
+      <h2>Guiding agent improvements without guesswork</h2>
+      <p>
+        A composite quality score (&ldquo;74/100&rdquo;) tells nobody what code to change. Because every rejection in this architecture emits a typed failure code from either a deterministic gate or a pairwise hook loss, failures map 1-to-1 to an agent subsystem:
+      </p>
+      <ul>
+        <li>
+          <code>v1 → v2</code>: <strong>BRAND_PALETTE_DRIFT</strong> (<code>ΔE = 84.1</code> + hallucinated competitor logo) and <strong>SAFE_ZONE_OCCLUSION</strong> (<code>22.2%</code>) routed straight to brand-locked <code>firstFrame</code> conditioning and 9:16 compositor layout bounds — lifting Tier 1 pass rate from 0% to 50%.
+        </li>
+        <li>
+          <code>v2 → v4</code>: <strong>AUDIO_LOUDNESS_CLIP</strong> (<code>+0.4 LUFS</code>) and <strong>WEAK_HOOK_PACING</strong> (<code>3.47</code> early motion energy, <code>1182.0 Elo</code>) routed to a two-pass <code>ffmpeg loudnorm</code> bus and a kinetic first-2s splash storyboard policy — lifting anchored rating <code>+748 Elo</code> to <code>1930.0 Elo</code> and publish rate from 0% to 100%.
+        </li>
+      </ul>
+    </div>
+
+    <div class="mt-6">
+      <DiagramViewer
+        client:load
+        title="Failure-to-Agent-Knob Feedback Loop"
+        caption="Measured failure codes route directly to the owning subsystem, while fixed anchor clips verify genuine release-over-release lift from v1 to v4."
+        svg={props.diagrams.loop.svg}
+        source={props.diagrams.loop.source}
+      />
+    </div>
+  </section>
+
+  <footer class="eval-footer">
+    <div>
+      Reproducible Python harness: <a href="https://github.com/ldlda/vita-dream-dispatch/tree/main/eval-harness" target="_blank" rel="noopener noreferrer">eval-harness/run_eval.py</a> · Video corpus release (0 B in git): <a href="https://github.com/ldlda/vita-dream-dispatch/releases/tag/day-3-eval-assets" target="_blank" rel="noopener noreferrer">day-3-eval-assets</a>
+    </div>
+    <div>
+      <a href="/vita-dream-dispatch/">Back to Field Notes Archive</a>
+    </div>
+  </footer>
+</main>
