@@ -270,16 +270,17 @@ def bootstrap_bt_ci(
 
 
 def simulate_pairwise_matches(clip_records: List[Dict[str, Any]], mode: str, seed: int = 7) -> List[Tuple[str, str, float]]:
+    """
+    Visual-motion proxy judge simulating position-swapped (A/B + B/A) pairwise
+    preferences purely from measured visual motion energy and cut cadence —
+    zero clip-ID special-casing.
+    """
     rng = np.random.default_rng(seed)
     eligible = clip_records if mode == "visual_unguarded" else [c for c in clip_records if c["tier1"]["pass"]]
 
     def latent_strength(c: Dict[str, Any]) -> float:
         vis = c["metrics"]["visual"]
-        # Real measured visual motion & cut dynamism drive pairwise visual preference
-        score = 0.085 * vis["hook_motion_energy"] + 0.045 * vis["body_motion_energy"] + 0.25 * vis["detected_cuts"]
-        if c["id"] == "clip_02_v1_palette_drift" and mode == "visual_unguarded":
-            score += 0.35
-        return score
+        return 0.085 * vis["hook_motion_energy"] + 0.045 * vis["body_motion_energy"] + 0.25 * vis["detected_cuts"]
 
     matches: List[Tuple[str, str, float]] = []
     for i in range(len(eligible)):
@@ -427,24 +428,27 @@ def main() -> None:
         candidates = [c for c in clip_records if c["role"] == "candidate"]
         y_true = [c["human_publishable"] for c in candidates]
         pred_elo_only = [c["tier2"]["unguarded_elo"] >= 1495.0 for c in candidates]
+        # Analytical visual-only rubric baseline: catches brand palette drift and
+        # low-motion static hooks from frames alone, but is blind to audio LUFS/dBTP
+        # clipping and platform UI safe-zone occlusion masks.
         pred_vlm_only = [
-            c["id"] in {"clip_03_v1_safezone_clip", "clip_04_v2_audio_clip", "clip_07_v4_top_performer"}
+            (c["tier1"]["checks"]["brand_palette"]["pass"] and c["metrics"]["visual"]["hook_motion_energy"] >= 6.0)
             for c in candidates
         ]
         pred_3tier = [c["verdict"]["publish_ready"] for c in candidates]
 
         validation_summary = [
             eval_strategy_metrics(
-                "Elo-Only Arena (unguarded)",
+                "Elo-Only Proxy Arena (unguarded)",
                 y_true,
                 pred_elo_only,
-                "Ships neon Coca-Cola palette drift (clip_02), bottom-rail UI collision (clip_03), and clipped audio (clip_04).",
+                "Visual-motion proxy judge ships neon Coca-Cola palette drift (clip_02), safe-zone collision (clip_03), and clipped audio (clip_04).",
             ),
             eval_strategy_metrics(
-                "Single-Clip VLM Rubric (1–5)",
+                "Visual-Only Rubric (analytical baseline)",
                 y_true,
                 pred_vlm_only,
-                "Catches neon palette drift and dead static hook, but misses audio dBTP clipping and bottom-20% UI occlusion.",
+                "Frame-only rubric catches palette drift and static hooks, but misses audio dBTP clipping and bottom-20% UI occlusion.",
             ),
             eval_strategy_metrics(
                 "3-Tier Gated + Anchored Arena",
@@ -485,7 +489,7 @@ def main() -> None:
             "brand_kit": kit,
             "release_tag": "day-3-eval-assets",
             "anchor_publish_elo": 1500.0,
-            "anchor_gold_elo": gated_elos["clip_07_v4_top_performer"],
+            "top_candidate_elo": gated_elos["clip_07_v4_top_performer"],
             "total_clips": len(clip_records),
             "total_pairwise_judgments": len(unguarded_matches) + len(gated_matches),
             "clips": clip_records,

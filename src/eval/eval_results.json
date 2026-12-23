@@ -35,7 +35,7 @@
   },
   "release_tag": "day-3-eval-assets",
   "anchor_publish_elo": 1500.0,
-  "anchor_gold_elo": 1930.0,
+  "top_candidate_elo": 1930.0,
   "total_clips": 6,
   "total_pairwise_judgments": 288,
   "clips": [
@@ -511,7 +511,7 @@
   ],
   "validation_summary": [
     {
-      "strategy": "Elo-Only Arena (unguarded)",
+      "strategy": "Elo-Only Proxy Arena (unguarded)",
       "tp": 1,
       "fp": 3,
       "tn": 1,
@@ -520,10 +520,10 @@
       "recall": 1.0,
       "false_publish_rate": 0.75,
       "cohen_kappa": 0.118,
-      "notes": "Ships neon Coca-Cola palette drift (clip_02), bottom-rail UI collision (clip_03), and clipped audio (clip_04)."
+      "notes": "Visual-motion proxy judge ships neon Coca-Cola palette drift (clip_02), safe-zone collision (clip_03), and clipped audio (clip_04)."
     },
     {
-      "strategy": "Single-Clip VLM Rubric (1\u20135)",
+      "strategy": "Visual-Only Rubric (analytical baseline)",
       "tp": 1,
       "fp": 2,
       "tn": 2,
@@ -532,7 +532,7 @@
       "recall": 1.0,
       "false_publish_rate": 0.5,
       "cohen_kappa": 0.286,
-      "notes": "Catches neon palette drift and dead static hook, but misses audio dBTP clipping and bottom-20% UI occlusion."
+      "notes": "Frame-only rubric catches palette drift and static hooks, but misses audio dBTP clipping and bottom-20% UI occlusion."
     },
     {
       "strategy": "3-Tier Gated + Anchored Arena",

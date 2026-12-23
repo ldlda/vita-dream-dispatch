@@ -25,8 +25,8 @@ import evalData from './eval_results.json';
 
 export default function ValidationDashboard() {
   const shortNames: Record<string, string> = {
-    'Elo-Only Arena (unguarded)': 'Elo-Only',
-    'Single-Clip VLM Rubric (1–5)': 'VLM Rubric',
+    'Elo-Only Proxy Arena (unguarded)': 'Elo-Only Proxy',
+    'Visual-Only Rubric (analytical baseline)': 'Visual Rubric',
     '3-Tier Gated + Anchored Arena': '3-Tier Gated',
   };
   const metaChartData = evalData.validation_summary.map((row) => ({
@@ -110,10 +110,10 @@ export default function ValidationDashboard() {
                     label={{ value: 'Publish Floor (1500)', position: 'insideTopRight', fill: '#b45309', fontSize: 10 }}
                   />
                   <ReferenceLine
-                    y={evalData.anchor_gold_elo}
+                    y={evalData.top_candidate_elo}
                     stroke="#15803d"
                     strokeDasharray="3 3"
-                    label={{ value: `Studio Gold (${evalData.anchor_gold_elo})`, position: 'insideTopRight', fill: '#15803d', fontSize: 10 }}
+                    label={{ value: `v4 Winner (${evalData.top_candidate_elo})`, position: 'insideTopRight', fill: '#15803d', fontSize: 10 }}
                   />
                   <Line
                     type="monotone"

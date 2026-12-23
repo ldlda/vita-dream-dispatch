@@ -70,7 +70,7 @@ export default function ArenaComparison() {
               Bradley-Terry Ladder vs. 1500 Publish Anchor
             </CardTitle>
             <CardDescription className="text-xs text-[#4d5966]">
-              Solved from 288 position-swapped (A/B + B/A) judgments on real Vita Dream AI clips. Switch modes to see how unguarded Elo ranks neon Coca-Cola drift #1 at 2271.8 Elo.
+              Solved from 288 position-swapped (A/B + B/A) judgments via an unrigged visual-motion proxy judge on real Vita Dream AI clips. Switch modes to see how unguarded Elo ships 3 broken ads.
             </CardDescription>
           </div>
           <Tabs value={arenaMode} onValueChange={(v) => setArenaMode(v as 'unguarded' | 'gated')}>

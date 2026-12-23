@@ -385,10 +385,10 @@ const DAY3_FUNNEL_SOURCE = `flowchart TD
 
   subgraph T1["Tier 1 — Deterministic Hard Gates (~0.4s CPU, $0 VLM)"]
     direction LR
-    G1["Format & Timing<br/>9:16, >=24fps, 5–15s"]
-    G2["Brand Palette ΔE<br/>CIELAB <= 14.0"]
-    G3["UI Safe-Zone Mask<br/>Bottom 20% <= 3% ink"]
-    G4["Broadcast Audio<br/>-14 ±2.5 LUFS, <= -1 dBTP"]
+    G1["Format & Timing<br/>9:16, >=24fps, 3.5–15s"]
+    G2["Brand Palette ΔE<br/>CIELAB <= 24.0"]
+    G3["UI Safe-Zone Mask<br/>Bottom 20% <= 5% ink"]
+    G4["Broadcast Audio<br/>-14 ±3.0 LUFS, <= -1 dBTP"]
   end
 
   T1 -- "Any gate fails" --> REJ1["Hard Reject + Failure Code<br/>(BRAND_PALETTE_DRIFT / SAFE_ZONE / AUDIO)"]
@@ -396,7 +396,7 @@ const DAY3_FUNNEL_SOURCE = `flowchart TD
 
   subgraph T2["Tier 2 — Anchored Bradley-Terry Arena (Position-Debiased)"]
     direction LR
-    PAIR["A/B + B/A Swapped Pairs<br/>vs. Publish Anchor (1500 Elo)<br/>& Studio Gold Anchor (1917 Elo)"]
+    PAIR["A/B + B/A Swapped Pairs<br/>vs. Publish Anchor (1500 Elo)"]
     BT["Iterative MM Solver<br/>+ Bootstrap 95% CI"]
     PAIR --> BT
   end

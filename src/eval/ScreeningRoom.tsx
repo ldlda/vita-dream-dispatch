@@ -27,13 +27,11 @@ export default function ScreeningRoom() {
   const statusLabel =
     active.role === 'anchor_publish'
       ? 'Publish Floor Anchor (1500 Elo)'
-      : active.role === 'anchor_gold'
-        ? `Studio Gold Anchor (${t2.gated_elo} Elo)`
-        : verdict.publish_ready
-          ? 'Publish-Ready'
-          : !t1.pass
-            ? `Tier 1 Blocked: ${verdict.primary_failure}`
-            : 'Tier 2 Filtered: Below 1500 Anchor';
+      : verdict.publish_ready
+        ? 'Publish-Ready'
+        : !t1.pass
+          ? `Tier 1 Blocked: ${verdict.primary_failure}`
+          : 'Tier 2 Filtered: Below 1500 Anchor';
 
   return (
     <div className="screening-well my-6 shadow-sm">
@@ -79,13 +77,14 @@ export default function ScreeningRoom() {
             <div className="relative w-full max-w-[260px] overflow-hidden rounded-lg border border-[#323d48] bg-black aspect-[9/16]">
               <video
                 key={active.id}
-                src={`${active.video_url}#t=0.6`}
                 preload="metadata"
                 controls
                 playsInline
                 loop
                 className="h-full w-full object-cover"
-              />
+              >
+                <source src={`${active.video_url}#t=0.6`} type="video/mp4" />
+              </video>
               {showSafeZone && (
                 <div className="pointer-events-none absolute inset-0">
                   {/* Top 12% header mask */}
