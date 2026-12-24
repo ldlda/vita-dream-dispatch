@@ -1,265 +1,243 @@
 #!/usr/bin/env python3
 """
-Vita Dream Dispatch Bridge (stdio MCP server)
----------------------------------------------
-Zero-dependency Python 3 stdio MCP server that:
-1. Exposes all 16 upstream Vita Dream operations as flat, direct MCP tools
-   (eliminating the 2-step search_operations + contractHash ceremony).
-2. Compiles workflow specs in ./workflows/*.json into typed, cost-capped
-   MCP tools (workflow_<id>) with maxCredits guard and dryRun=true default.
-3. Returns prompts/list = [] in <1ms (avoiding upstream's 40s -32601 hang).
-4. Injects headlessFallback URLs & summaries whenever upstream returns openPanel.
-5. Retries upstream HTTP 502/504 up to 2 times with bounded backoff while
-   preserving the exact same idempotencyKey.
+Vita Dream Dispatch Bridge (FastMCP stdio server + Streamable HTTP proxy)
+-------------------------------------------------------------------------
+Built on the official FastMCP stack (`FastMCP` server + `fastmcp.Client`
+with `StreamableHttpTransport`):
+1. Discovers and flattens all 16 upstream Vita Dream operations into direct
+   FastMCP `Tool`s with cached `contractHash` values.
+2. Compiles workflow specs in `./workflows/*.json` into typed, cost-capped
+   `workflow_<id>` FastMCP `Tool`s with `maxCredits` guard and `dryRun=true`.
+3. Serves `prompts/list = []` locally in <5 ms (avoiding upstream's 40 s hang).
+4. Injects `headlessFallback` URLs & summaries whenever upstream returns `openPanel`.
+5. Retries upstream HTTP 502/504 with bounded backoff while preserving the
+   exact same `idempotencyKey`, and auto-refreshes OAuth tokens on HTTP 401.
 """
 
+from __future__ import annotations
+
 import argparse
+import asyncio
 import json
 import os
-import sys
 import time
-import urllib.error
-import urllib.request
 import uuid
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Iterator
 
+import httpx
+from fastmcp import Client, FastMCP
+from fastmcp.client.transports import StreamableHttpTransport
+from fastmcp.tools import Tool, ToolResult
+from mcp.types import TextContent
+from pydantic import ConfigDict
 
 UPSTREAM_URL = "https://dream.vita.day/api/mcp"
-USER_AGENT = "vita-dream-dispatch-bridge/0.1"
-PROTOCOL_VERSION = "2025-03-26"
-SERVER_INFO = {
-    "name": "vita-dream-dispatch-bridge",
-    "title": "Vita Dream Dispatch Bridge",
-    "version": "0.1.0",
-}
+TOKEN_URL = "https://dream.vita.day/api/v1/oauth/token"
+USER_AGENT = "vita-dream-dispatch-bridge/0.2"
 
 
-class DispatchBridge:
+def _iter_exception_chain(exc: BaseException) -> Iterator[BaseException]:
+    seen: set[int] = set()
+    stack: list[BaseException] = [exc]
+    while stack:
+        cur = stack.pop()
+        if id(cur) in seen:
+            continue
+        seen.add(id(cur))
+        yield cur
+        if isinstance(cur, BaseExceptionGroup):
+            stack.extend(cur.exceptions)
+        if cur.__cause__ is not None:
+            stack.append(cur.__cause__)
+        if cur.__context__ is not None:
+            stack.append(cur.__context__)
+
+
+def _extract_http_status(exc: BaseException) -> int | None:
+    for err in _iter_exception_chain(exc):
+        resp = getattr(err, "response", None)
+        status = getattr(resp, "status_code", None)
+        if isinstance(status, int):
+            return status
+    return None
+
+
+def _is_timeout_error(exc: BaseException) -> bool:
+    for err in _iter_exception_chain(exc):
+        if isinstance(err, (TimeoutError, asyncio.TimeoutError, httpx.TimeoutException)):
+            return True
+        if type(err).__name__.endswith("TimeoutException"):
+            return True
+    return False
+
+
+class UpstreamDispatchClient:
+    """FastMCP Streamable HTTP client for upstream Vita Dream Dispatch."""
+
     def __init__(
         self,
-        token_file: Optional[str] = None,
-        workflows_dir: Optional[str] = None,
+        token_file: str | None = None,
         upstream_url: str = UPSTREAM_URL,
-        brand_id: Optional[str] = None,
+        brand_id: str | None = None,
     ) -> None:
         self.upstream_url = upstream_url
         self.brand_id = brand_id or os.environ.get("VITA_DREAM_BRAND_ID", "default")
         self.token_file = self._resolve_token_file(token_file)
-        self.workflows_dir = (
-            Path(workflows_dir)
-            if workflows_dir
-            else Path(__file__).resolve().parent / "workflows"
-        )
-        self._access_token: Optional[str] = None
-        self._operations: Dict[str, Dict[str, Any]] = {}
-        self._workflows: Dict[str, Dict[str, Any]] = {}
-        self._rpc_seq = 100
-        self._load_workflows()
+        self._token_data: dict[str, Any] = {}
+        self.operations: dict[str, dict[str, Any]] = {}
 
-    def _resolve_token_file(self, token_file: Optional[str]) -> Path:
+    @staticmethod
+    def _resolve_token_file(token_file: str | None) -> Path:
         if token_file:
             return Path(token_file).expanduser().resolve()
-        env_path = os.environ.get("VITA_DREAM_TOKEN_FILE")
+        env_path = os.environ.get("VITA_DREAM_TOKEN_FILE") or os.environ.get(
+            "VITA_DREAM_TOKEN_PATH"
+        )
         if env_path:
             return Path(env_path).expanduser().resolve()
         here = Path(__file__).resolve().parent
-        candidates = [
+        for cand in (
             here.parent / ".mcp-token.json",
             here.parent.parent / ".mcp-token.json",
             Path.cwd() / ".mcp-token.json",
-        ]
-        for cand in candidates:
+        ):
             if cand.exists():
                 return cand
-        return candidates[1]
+        return here.parent.parent / ".mcp-token.json"
 
-    def _load_token(self) -> str:
-        if self._access_token:
-            return self._access_token
-        if not self.token_file.exists():
-            raise RuntimeError(
-                f"Token file not found: {self.token_file}. "
-                "Pass --token-file or set VITA_DREAM_TOKEN_FILE."
+    def _load_token_data(self) -> dict[str, Any]:
+        if not self._token_data:
+            if not self.token_file.exists():
+                raise RuntimeError(
+                    f"Token file not found: {self.token_file}. "
+                    "Pass --token-file or set VITA_DREAM_TOKEN_FILE."
+                )
+            self._token_data = json.loads(self.token_file.read_text(encoding="utf-8"))
+        return self._token_data
+
+    async def _refresh_token(self) -> None:
+        data = self._load_token_data()
+        if not data.get("refresh_token") or not data.get("client_id"):
+            raise RuntimeError("Access token expired and refresh_token/client_id not present.")
+        async with httpx.AsyncClient(headers={"User-Agent": USER_AGENT}, timeout=30.0) as http:
+            resp = await http.post(
+                TOKEN_URL,
+                data={
+                    "grant_type": "refresh_token",
+                    "refresh_token": data["refresh_token"],
+                    "client_id": data["client_id"],
+                },
             )
-        with self.token_file.open("r", encoding="utf-8") as f:
-            data = json.load(f)
+            resp.raise_for_status()
+            data.update(resp.json())
+        self.token_file.write_text(json.dumps(data, indent=2), encoding="utf-8")
+        os.chmod(self.token_file, 0o600)
+
+    def _build_transport(self) -> StreamableHttpTransport:
+        data = self._load_token_data()
         token = data.get("access_token") or data.get("token")
         if not token:
             raise RuntimeError(f"No access_token found in {self.token_file}")
-        self._access_token = token
-        return token
-
-    def _load_workflows(self) -> None:
-        self._workflows.clear()
-        if not self.workflows_dir.exists():
-            return
-        for path in sorted(self.workflows_dir.glob("*.json")):
-            with path.open("r", encoding="utf-8") as f:
-                wf = json.load(f)
-            wf_id = wf["id"]
-            self._workflows[wf_id] = wf
-
-    def _next_id(self) -> int:
-        self._rpc_seq += 1
-        return self._rpc_seq
-
-    def _post_upstream(
-        self,
-        method: str,
-        params: Optional[Dict[str, Any]] = None,
-        max_retries: int = 2,
-    ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-        """Send JSON-RPC 2.0 POST to upstream MCP with 502/504 idempotent retry."""
-        token = self._load_token()
-        payload = {
-            "jsonrpc": "2.0",
-            "id": self._next_id(),
-            "method": method,
-            "params": params or {},
-        }
-        body = json.dumps(payload).encode("utf-8")
-        headers = {
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json",
-            "Accept": "application/json, text/event-stream",
-            "User-Agent": USER_AGENT,
-        }
-
-        last_err: Optional[Exception] = None
-        backoff_s = 0.5
-        t0 = time.monotonic()
-        attempts = 0
-
-        for attempt in range(max_retries + 1):
-            attempts = attempt + 1
-            req = urllib.request.Request(
-                self.upstream_url, data=body, headers=headers, method="POST"
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=30) as resp:
-                    raw = resp.read().decode("utf-8", errors="replace")
-                    ctype = resp.headers.get("Content-Type", "")
-                    cf_ray = resp.headers.get("cf-ray", "")
-                    status = resp.status
-                    parsed = self._parse_mcp_response(raw, ctype)
-                    meta = {
-                        "status": status,
-                        "latencyMs": round((time.monotonic() - t0) * 1000, 1),
-                        "attempts": attempts,
-                        "cfRay": cf_ray,
-                    }
-                    return parsed, meta
-            except urllib.error.HTTPError as e:
-                last_err = e
-                if e.code in (502, 504) and attempt < max_retries:
-                    time.sleep(backoff_s)
-                    backoff_s = min(backoff_s * 2.0, 2.0)
-                    continue
-                err_body = e.read().decode("utf-8", errors="replace")
-                raise RuntimeError(
-                    f"Upstream HTTP {e.code} after {attempts} attempt(s): {err_body[:400]}"
-                ) from e
-            except urllib.error.URLError as e:
-                last_err = e
-                if attempt < max_retries:
-                    time.sleep(backoff_s)
-                    backoff_s = min(backoff_s * 2.0, 2.0)
-                    continue
-                raise RuntimeError(
-                    f"Upstream network error after {attempts} attempt(s): {e}"
-                ) from e
-
-        raise RuntimeError(f"Upstream call failed: {last_err}")
+        return StreamableHttpTransport(
+            url=self.upstream_url,
+            headers={
+                "Authorization": f"Bearer {token}",
+                "User-Agent": USER_AGENT,
+            },
+        )
 
     @staticmethod
-    def _parse_mcp_response(raw: str, content_type: str) -> Dict[str, Any]:
-        if "text/event-stream" in content_type.lower() or raw.lstrip().startswith("event:"):
-            last_data = None
-            for line in raw.splitlines():
-                if line.startswith("data:"):
-                    chunk = line[5:].strip()
-                    if chunk:
-                        last_data = chunk
-            if last_data is not None:
-                return json.loads(last_data)
-        return json.loads(raw)
+    def _extract_structured(call_result: Any) -> tuple[dict[str, Any], list[Any]]:
+        content = list(getattr(call_result, "content", []) or [])
+        structured = getattr(call_result, "structured_content", None) or getattr(
+            call_result, "structuredContent", None
+        )
+        if isinstance(structured, dict):
+            return dict(structured), content
+        data = getattr(call_result, "data", None)
+        if isinstance(data, dict):
+            return dict(data), content
+        for item in content:
+            text = getattr(item, "text", None)
+            if isinstance(text, str):
+                try:
+                    parsed = json.loads(text)
+                    if isinstance(parsed, dict):
+                        return parsed, content
+                except json.JSONDecodeError:
+                    pass
+        return {}, content
 
-    def _ensure_operations_cached(self) -> None:
-        if self._operations:
-            return
-        offset = 0
+    async def call_upstream_tool(
+        self,
+        tool_name: str,
+        arguments: dict[str, Any],
+        max_retries: int = 2,
+    ) -> tuple[dict[str, Any], list[Any], dict[str, Any]]:
+        t0 = time.monotonic()
+        backoff_s = 0.5
+        refreshed = False
+        last_err: Exception | None = None
+
+        for attempt in range(max_retries + 1):
+            try:
+                async with Client(self._build_transport()) as client:
+                    res = await client.call_tool(tool_name, arguments)
+                sc, content = self._extract_structured(res)
+                meta = {
+                    "latencyMs": round((time.monotonic() - t0) * 1000, 1),
+                    "attempts": attempt + 1,
+                    "transport": "fastmcp-streamable-http",
+                }
+                return sc, content, meta
+            except Exception as exc:
+                last_err = exc
+                status = _extract_http_status(exc)
+                if status == 401 and not refreshed:
+                    await self._refresh_token()
+                    refreshed = True
+                    continue
+                if attempt < max_retries and (status in (502, 504) or _is_timeout_error(exc)):
+                    await asyncio.sleep(backoff_s)
+                    backoff_s = min(backoff_s * 2.0, 2.0)
+                    continue
+                raise
+
+        raise RuntimeError(f"Upstream FastMCP call {tool_name} failed: {last_err}")
+
+    async def discover_operations(self) -> dict[str, dict[str, Any]]:
+        if self.operations:
+            return self.operations
+        refreshed = False
         while True:
-            resp, _ = self._post_upstream(
-                "tools/call",
-                {
-                    "name": "search_operations",
-                    "arguments": {"query": "", "limit": 20, "offset": offset},
-                },
-            )
-            if "error" in resp:
-                raise RuntimeError(f"search_operations failed: {resp['error']}")
-            result = resp.get("result", {})
-            sc = result.get("structuredContent") or {}
-            ops = sc.get("operations", [])
-            for op in ops:
-                self._operations[op["operation"]] = op
-            if not sc.get("hasMore"):
-                break
-            offset = sc.get("nextOffset") or (offset + len(ops))
+            try:
+                offset = 0
+                async with Client(self._build_transport()) as client:
+                    while True:
+                        res = await client.call_tool(
+                            "search_operations",
+                            {"query": "", "limit": 20, "offset": offset},
+                        )
+                        sc, _ = self._extract_structured(res)
+                        ops = sc.get("operations", [])
+                        for op in ops:
+                            self.operations[op["operation"]] = op
+                        if not sc.get("hasMore") or not ops:
+                            break
+                        offset = sc.get("nextOffset") or (offset + len(ops))
+                return self.operations
+            except Exception as exc:
+                if _extract_http_status(exc) == 401 and not refreshed:
+                    await self._refresh_token()
+                    refreshed = True
+                    self.operations.clear()
+                    continue
+                raise
 
-    def _compile_workflow_tool(self, wf: Dict[str, Any]) -> Dict[str, Any]:
-        properties: Dict[str, Any] = {}
-        required: List[str] = []
-
-        for field_name, spec in wf.get("inputs", {}).items():
-            prop: Dict[str, Any] = {
-                "type": spec.get("type", "string"),
-                "description": spec.get("description", ""),
-            }
-            for k in ("minLength", "minimum", "maximum", "default", "enum"):
-                if k in spec:
-                    prop[k] = spec[k]
-            properties[field_name] = prop
-            if spec.get("required"):
-                required.append(field_name)
-
-        est = int(wf.get("estimatedCredits", 0))
-        properties["maxCredits"] = {
-            "type": "integer",
-            "minimum": 0,
-            "default": est,
-            "description": (
-                f"Credit guard cap. Workflow fails fast before spending credits if "
-                f"estimatedCredits ({est}) exceeds maxCredits."
-            ),
-        }
-        properties["dryRun"] = {
-            "type": "boolean",
-            "default": True,
-            "description": (
-                "When true (default), compiles and validates the step plan, credit "
-                "guard, and mapped Dispatch operations without spending credits."
-            ),
-        }
-
-        return {
-            "name": f"workflow_{wf['id']}",
-            "description": (
-                f"[Compiled Workflow | {len(wf.get('steps', []))} steps | "
-                f"~{est} est. credits] {wf.get('description', wf['name'])}"
-            ),
-            "inputSchema": {
-                "type": "object",
-                "properties": properties,
-                "required": required,
-                "additionalProperties": False,
-            },
-        }
-
-    def _build_headless_fallback(
-        self, panel: str, context: Optional[Dict[str, Any]] = None
-    ) -> Dict[str, Any]:
+    def build_headless_fallback(
+        self, panel: str, context: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         base = f"https://dream.vita.day/brands/{self.brand_id}"
         ctx = context or {}
         if panel == "gallery":
@@ -296,35 +274,51 @@ class DispatchBridge:
             ),
         }
 
-    def _augment_with_headless_fallback(
-        self, result: Dict[str, Any], op_name: str
-    ) -> Dict[str, Any]:
-        sc = result.get("structuredContent")
-        open_panel = None
-        if isinstance(sc, dict) and "openPanel" in sc:
-            open_panel = sc["openPanel"]
-        elif isinstance(result.get("openPanel"), dict):
-            open_panel = result["openPanel"]
 
+class FlattenedOperationTool(Tool):
+    """FastMCP Tool exposing one Vita Dream operation with cached contractHash."""
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
+    upstream: UpstreamDispatchClient
+    contract_hash: str
+
+    async def run(self, arguments: dict[str, Any]) -> ToolResult:
+        idem_key = str(uuid.uuid4())
+        sc, content, meta = await self.upstream.call_upstream_tool(
+            "execute_operation",
+            {
+                "operation": self.name,
+                "contractHash": self.contract_hash,
+                "arguments": arguments or {},
+                "idempotencyKey": idem_key,
+            },
+        )
+        open_panel = sc.get("openPanel") if isinstance(sc, dict) else None
         if isinstance(open_panel, dict):
-            panel = open_panel.get("panel", "unknown")
-            ctx = open_panel.get("context")
-            fallback = self._build_headless_fallback(panel, ctx)
-            if isinstance(sc, dict):
-                sc["headlessFallback"] = fallback
-            else:
-                result["headlessFallback"] = fallback
-        elif op_name == "list_gallery_artifacts" and isinstance(sc, dict):
-            sc.setdefault(
-                "headlessFallback",
-                self._build_headless_fallback("gallery", {}),
+            sc["headlessFallback"] = self.upstream.build_headless_fallback(
+                open_panel.get("panel", "unknown"), open_panel.get("context")
             )
-        return result
+        elif self.name == "list_gallery_artifacts":
+            sc.setdefault("headlessFallback", self.upstream.build_headless_fallback("gallery", {}))
 
-    def _execute_compiled_workflow(
-        self, wf_id: str, args: Dict[str, Any]
-    ) -> Dict[str, Any]:
-        wf = self._workflows[wf_id]
+        sc["_bridgeMeta"] = meta
+        text_blocks = content or [TextContent(type="text", text=json.dumps(sc, indent=2))]
+        return ToolResult(content=text_blocks, structured_content=sc)
+
+
+class CompiledWorkflowTool(Tool):
+    """FastMCP Tool compiled from a workflow JSON spec with maxCredits guard."""
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
+    upstream: UpstreamDispatchClient
+    workflow: dict[str, Any]
+
+    async def run(self, arguments: dict[str, Any]) -> ToolResult:
+        wf = self.workflow
+        wf_id = wf["id"]
+        args = arguments or {}
         est = int(wf.get("estimatedCredits", 0))
         max_credits = int(args.get("maxCredits", est))
         dry_run = bool(args.get("dryRun", True))
@@ -335,47 +329,49 @@ class DispatchBridge:
             if spec.get("required") and not args.get(k)
         ]
         if missing:
-            return {
-                "isError": True,
-                "content": [
-                    {
-                        "type": "text",
-                        "text": f"Missing required workflow inputs: {', '.join(missing)}",
-                    }
-                ],
-                "structuredContent": {
-                    "workflowId": wf_id,
-                    "status": "validation_error",
-                    "missingInputs": missing,
-                },
+            sc = {
+                "workflowId": wf_id,
+                "status": "validation_error",
+                "missingInputs": missing,
             }
+            return ToolResult(
+                content=[
+                    TextContent(
+                        type="text",
+                        text=f"Missing required workflow inputs: {', '.join(missing)}",
+                    )
+                ],
+                structured_content=sc,
+                is_error=True,
+            )
 
         if est > max_credits:
-            return {
-                "isError": True,
-                "content": [
-                    {
-                        "type": "text",
-                        "text": (
+            sc = {
+                "workflowId": wf_id,
+                "status": "blocked_by_credit_guard",
+                "estimatedCredits": est,
+                "maxCredits": max_credits,
+                "creditsSaved": est,
+            }
+            return ToolResult(
+                content=[
+                    TextContent(
+                        type="text",
+                        text=(
                             f"Credit guard blocked workflow_{wf_id}: estimatedCredits "
                             f"({est}) exceeds maxCredits ({max_credits})."
                         ),
-                    }
+                    )
                 ],
-                "structuredContent": {
-                    "workflowId": wf_id,
-                    "status": "blocked_by_credit_guard",
-                    "estimatedCredits": est,
-                    "maxCredits": max_credits,
-                    "creditsSaved": est,
-                },
-            }
+                structured_content=sc,
+                is_error=True,
+            )
 
-        self._ensure_operations_cached()
+        ops = await self.upstream.discover_operations()
         compiled_steps = []
         for idx, step in enumerate(wf.get("steps", []), 1):
             op_name = step.get("dispatchOp")
-            op_meta = self._operations.get(op_name) if op_name else None
+            op_meta = ops.get(op_name) if op_name else None
             compiled_steps.append(
                 {
                     "step": idx,
@@ -388,7 +384,7 @@ class DispatchBridge:
                 }
             )
 
-        plan = {
+        plan: dict[str, Any] = {
             "workflowId": wf_id,
             "name": wf["name"],
             "dryRun": dry_run,
@@ -398,168 +394,129 @@ class DispatchBridge:
             "inputs": {k: v for k, v in args.items() if k not in ("dryRun", "maxCredits")},
             "stepCount": len(compiled_steps),
             "steps": compiled_steps,
-            "headlessFallback": self._build_headless_fallback("progress", {}),
+            "headlessFallback": self.upstream.build_headless_fallback("progress", {}),
         }
-
         if not dry_run:
             plan["note"] = (
                 "Live billable execution disabled in reference bridge to prevent "
                 "accidental credit spend; run with dryRun=true for planning."
             )
 
-        return {
-            "content": [{"type": "text", "text": json.dumps(plan, indent=2)}],
-            "structuredContent": plan,
+        return ToolResult(
+            content=[TextContent(type="text", text=json.dumps(plan, indent=2))],
+            structured_content=plan,
+        )
+
+
+def _compile_workflow_schema(wf: dict[str, Any]) -> dict[str, Any]:
+    properties: dict[str, Any] = {}
+    required: list[str] = []
+    for field_name, spec in wf.get("inputs", {}).items():
+        prop: dict[str, Any] = {
+            "type": spec.get("type", "string"),
+            "description": spec.get("description", ""),
         }
+        for k in ("minLength", "minimum", "maximum", "default", "enum"):
+            if k in spec:
+                prop[k] = spec[k]
+        properties[field_name] = prop
+        if spec.get("required"):
+            required.append(field_name)
 
-    def handle_request(self, req: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        method = req.get("method")
-        req_id = req.get("id")
-        params = req.get("params") or {}
+    est = int(wf.get("estimatedCredits", 0))
+    properties["maxCredits"] = {
+        "type": "integer",
+        "minimum": 0,
+        "default": est,
+        "description": (
+            f"Credit guard cap. Workflow fails fast before spending credits if "
+            f"estimatedCredits ({est}) exceeds maxCredits."
+        ),
+    }
+    properties["dryRun"] = {
+        "type": "boolean",
+        "default": True,
+        "description": (
+            "When true (default), compiles and validates the step plan, credit "
+            "guard, and mapped Dispatch operations without spending credits."
+        ),
+    }
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": required,
+        "additionalProperties": False,
+    }
 
-        # Notifications have no id and expect no response
-        if req_id is None:
-            return None
 
-        try:
-            if method == "initialize":
-                return {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": {
-                        "protocolVersion": PROTOCOL_VERSION,
-                        "capabilities": {"tools": {}, "resources": {}, "prompts": {}},
-                        "serverInfo": SERVER_INFO,
-                    },
-                }
+async def build_server(
+    token_file: str | None = None,
+    workflows_dir: str | None = None,
+    upstream_url: str = UPSTREAM_URL,
+    brand_id: str | None = None,
+) -> FastMCP:
+    upstream = UpstreamDispatchClient(
+        token_file=token_file,
+        upstream_url=upstream_url,
+        brand_id=brand_id,
+    )
+    ops = await upstream.discover_operations()
 
-            if method == "prompts/list":
-                # Instant local response instead of upstream's 40s -32601 hang
-                return {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": {"prompts": []},
-                }
+    mcp = FastMCP(
+        name="vita-dream-dispatch-bridge",
+        version="0.2.0",
+    )
 
-            if method == "resources/list":
-                resp, _ = self._post_upstream("resources/list", params)
-                return {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": resp.get("result", {"resources": []}),
-                }
+    for op_name in sorted(ops):
+        op = ops[op_name]
+        mcp.add_tool(
+            FlattenedOperationTool(
+                name=op_name,
+                description=op.get("description", ""),
+                parameters=op.get("inputSchema", {"type": "object", "properties": {}}),
+                upstream=upstream,
+                contract_hash=op["contractHash"],
+            )
+        )
 
-            if method == "tools/list":
-                self._ensure_operations_cached()
-                tools: List[Dict[str, Any]] = []
-                for op_name in sorted(self._operations):
-                    op = self._operations[op_name]
-                    tools.append(
-                        {
-                            "name": op_name,
-                            "description": op["description"],
-                            "inputSchema": op["inputSchema"],
-                        }
-                    )
-                for wf_id in sorted(self._workflows):
-                    tools.append(self._compile_workflow_tool(self._workflows[wf_id]))
-                return {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": {"tools": tools},
-                }
-
-            if method == "tools/call":
-                tool_name = params.get("name", "")
-                arguments = params.get("arguments") or {}
-
-                if tool_name.startswith("workflow_"):
-                    wf_id = tool_name[len("workflow_") :]
-                    if wf_id not in self._workflows:
-                        raise RuntimeError(f"Unknown workflow tool: {tool_name}")
-                    res = self._execute_compiled_workflow(wf_id, arguments)
-                    return {"jsonrpc": "2.0", "id": req_id, "result": res}
-
-                self._ensure_operations_cached()
-                if tool_name not in self._operations:
-                    raise RuntimeError(f"Unknown operation: {tool_name}")
-                op = self._operations[tool_name]
-                idem_key = str(uuid.uuid4())
-                resp, meta = self._post_upstream(
-                    "tools/call",
-                    {
-                        "name": "execute_operation",
-                        "arguments": {
-                            "operation": tool_name,
-                            "contractHash": op["contractHash"],
-                            "arguments": arguments,
-                            "idempotencyKey": idem_key,
-                        },
-                    },
+    wf_dir = Path(workflows_dir) if workflows_dir else Path(__file__).resolve().parent / "workflows"
+    if wf_dir.exists():
+        for path in sorted(wf_dir.glob("*.json")):
+            wf = json.loads(path.read_text(encoding="utf-8"))
+            est = int(wf.get("estimatedCredits", 0))
+            mcp.add_tool(
+                CompiledWorkflowTool(
+                    name=f"workflow_{wf['id']}",
+                    description=(
+                        f"[Compiled Workflow | {len(wf.get('steps', []))} steps | "
+                        f"~{est} est. credits] {wf.get('description', wf['name'])}"
+                    ),
+                    parameters=_compile_workflow_schema(wf),
+                    upstream=upstream,
+                    workflow=wf,
                 )
-                if "error" in resp:
-                    return {"jsonrpc": "2.0", "id": req_id, "error": resp["error"]}
-                result = resp.get("result", {})
-                result = self._augment_with_headless_fallback(result, tool_name)
-                if isinstance(result.get("structuredContent"), dict):
-                    result["structuredContent"]["_bridgeMeta"] = meta
-                return {"jsonrpc": "2.0", "id": req_id, "result": result}
+            )
 
-            return {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "error": {"code": -32601, "message": f"Method not found: {method}"},
-            }
-
-        except Exception as exc:
-            return {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "error": {"code": -32000, "message": str(exc)},
-            }
-
-    def serve_stdio(self) -> None:
-        for line in sys.stdin:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                req = json.loads(line)
-            except json.JSONDecodeError as exc:
-                sys.stdout.write(
-                    json.dumps(
-                        {
-                            "jsonrpc": "2.0",
-                            "id": None,
-                            "error": {"code": -32700, "message": f"Parse error: {exc}"},
-                        }
-                    )
-                    + "\n"
-                )
-                sys.stdout.flush()
-                continue
-
-            resp = self.handle_request(req)
-            if resp is not None:
-                sys.stdout.write(json.dumps(resp) + "\n")
-                sys.stdout.flush()
+    return mcp
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Vita Dream Dispatch stdio MCP bridge")
+    parser = argparse.ArgumentParser(description="Vita Dream Dispatch FastMCP stdio bridge")
     parser.add_argument("--token-file", help="Path to OAuth token JSON file")
     parser.add_argument("--workflows-dir", help="Path to workflow JSON directory")
     parser.add_argument("--upstream-url", default=UPSTREAM_URL, help="Upstream MCP URL")
     parser.add_argument("--brand-id", default=None, help="Brand ID for fallback URLs")
     args = parser.parse_args()
 
-    bridge = DispatchBridge(
-        token_file=args.token_file,
-        workflows_dir=args.workflows_dir,
-        upstream_url=args.upstream_url,
-        brand_id=args.brand_id,
+    mcp = asyncio.run(
+        build_server(
+            token_file=args.token_file,
+            workflows_dir=args.workflows_dir,
+            upstream_url=args.upstream_url,
+            brand_id=args.brand_id,
+        )
     )
-    bridge.serve_stdio()
+    mcp.run(transport="stdio", show_banner=False)
 
 
 if __name__ == "__main__":
