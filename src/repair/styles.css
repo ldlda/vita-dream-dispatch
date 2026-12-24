@@ -64,14 +64,6 @@ body {
   margin-bottom: 18px;
 }
 
-.repair-hero-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 14px 28px;
-}
-
 .repair-hero h1 {
   font-family: 'Space Grotesk', system-ui, sans-serif;
   font-size: clamp(1.65rem, 3.1vw, 2.35rem);
