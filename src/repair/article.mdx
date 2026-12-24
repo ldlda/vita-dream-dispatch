@@ -1,5 +1,4 @@
 import { DiagramViewer } from '@/components/DiagramViewer';
-import { Badge } from '@/components/ui/badge';
 import RepairBench from '@/repair/RepairBench';
 import TelemetryCharts from '@/repair/TelemetryCharts';
 import TraceLedger from '@/repair/TraceLedger';
@@ -8,19 +7,23 @@ import TraceLedger from '@/repair/TraceLedger';
   <header class="repair-hero">
     <h1>Triage the defect before you touch the pixels</h1>
     <p class="repair-lead">A closed-loop self-correcting creative pipeline over Vita Dream’s <code>/api/mcp</code> endpoint. Instead of blindly re-rolling every flawed generation, it runs five deterministic brand and typography gates, routes each defect to the cheapest repair tier capable of fixing it, and enforces a monotonic regression guard before accepting any iteration.</p>
-    <div class="repair-meta-strip">
-      <Badge variant="secondary" className="bg-indigo-50 text-indigo-800 border border-indigo-200">
-        Day 4 · Option A
-      </Badge>
-      <Badge variant="secondary" className="bg-emerald-50 text-emerald-800 border border-emerald-200">
-        3/4 autonomous convergence (0/4 on v0)
-      </Badge>
-      <Badge variant="secondary" className="bg-slate-100 text-slate-800 border border-slate-200">
-        -67.3% avg defect score (35.3 to 11.56)
-      </Badge>
-      <Badge variant="secondary" className="bg-amber-50 text-amber-800 border border-amber-200">
-        1 regression rolled back safely
-      </Badge>
+    <div class="repair-spec-rail" role="list" aria-label="Pipeline benchmark summary">
+      <div class="repair-spec-cell" role="listitem">
+        <span class="repair-spec-val">4 / 5 converged</span>
+        <span class="repair-spec-label">0/5 passed on initial v0</span>
+      </div>
+      <div class="repair-spec-cell" role="listitem">
+        <span class="repair-spec-val">33.8 → 9.3</span>
+        <span class="repair-spec-label">Avg defect score (-72.7%)</span>
+      </div>
+      <div class="repair-spec-cell" role="listitem">
+        <span class="repair-spec-val">All 3 tiers live</span>
+        <span class="repair-spec-label">Local LUT · Surgical · Regen</span>
+      </div>
+      <div class="repair-spec-cell" role="listitem">
+        <span class="repair-spec-val">1 rollback caught</span>
+        <span class="repair-spec-label">Lexicographic blocking guard</span>
+      </div>
     </div>
   </header>
 
@@ -52,9 +55,9 @@ This pipeline splits detection and repair into three explicit stages. Every cand
   <section id="telemetry" class="repair-section">
     <div class="repair-prose">
 
-## Live validation across four Solis Botanicals briefs
+## Live validation across five Solis Botanicals briefs
 
-We ran the pipeline end-to-end against Vita Dream’s live Dispatch MCP endpoint across four distinct paid-social briefs: an under-specified square campaign card prone to neon color drift, a 9:16 Reels ad with explicit UI safe-zone hazards, a sunlit lifestyle layout with low-contrast copy, and a well-specified hero baseline. Every render was scored by the exact same five gates with zero human intervention.
+We ran the pipeline end-to-end against Vita Dream’s live Dispatch MCP endpoint across five distinct paid-social briefs covering all three repair tiers: an under-specified square campaign card prone to neon color drift, a 9:16 Reels ad with explicit UI safe-zone hazards, a sunlit lifestyle layout with low-contrast copy, a well-specified hero baseline needing only local color grading, and a studio poster with a localized safe-zone/copy defect repaired in place via `refs: [artifact:<id>]`.
 
     </div>
 
@@ -64,8 +67,8 @@ We ran the pipeline end-to-end against Vita Dream’s live Dispatch MCP endpoint
       <DiagramViewer
         client:load
         svg={props.diagrams.triage.svg}
-        title="Observed triage and convergence across all four live cases"
-        caption="Three cases converged autonomously to a 0.0 defect score; Case 02 tripped the regression guard on v1 (blocking count increased from 2 to 3), accepted v2 at 46.24, and escalated at the retry budget cap."
+        title="Observed triage and convergence across all five live cases"
+        caption="Four cases converged autonomously to a 0.0 defect score across all three repair tiers; Case 02 tripped the regression guard on v1 (blocking count increased from 2 to 3), accepted v2 at 46.24, and escalated at the retry budget cap."
       />
     </div>
   </section>
@@ -73,17 +76,21 @@ We ran the pipeline end-to-end against Vita Dream’s live Dispatch MCP endpoint
   <section id="findings" class="repair-section">
     <div class="repair-prose">
 
-## Three engineering lessons from the live run
+## Four engineering lessons from the live run
 
 ### 1. Local color repair must preserve luminance
 
 On Case 04, the initial render already had crisp copy and safe margins; its only defect was mild brand palette drift (`ΔE 24.46` against the `24.0` gate). Our first Tier 1 pixel repair blended RGB channels 24% toward the nearest Solis swatch. That pulled `ΔE` down to `21.14`, but silently flattened foreground luminance and dropped text contrast to `2.68:1`. Switching to a Rec.709 luminance-preserving chroma pull (`luma_preserving_brand_lut`) cleared the brand gate at `ΔE 20.85` while lifting WCAG contrast from `7.41:1` to `13.0:1` in 0.14 seconds and 0 model credits.
 
-### 2. Multi-scale OCR needs a precision filter for layout geometry
+### 2. Artifact-anchored surgical edits preserve the shot while fixing localized defects
+
+On Case 05, the studio photography, lighting, and brand palette were already dialed in (`ΔE 21.21`), but the headline intruded into the top margin and carried a misspelled `"ZERO SUGER"` subtitle. Passing the `v0` `artifact:<id>` back into `generate_image` via `refs` with a delta-only edit instruction preserved the exact can, condensation, fruit, and lighting (`ΔE 21.21 → 21.33`) while pulling the typography cleanly inside the safe zone and correcting `"ZERO SUGER"` to `"ZERO SUGAR"` on both the headline and the can label (`score 28.0 → 0.0`).
+
+### 3. Multi-scale OCR needs a precision filter for layout geometry
 
 Single-pass Tesseract at full resolution missed oversized display headlines in 9:16 Reels renders, while adding a raw saturation pass introduced foliage false positives that fabricated fake safe-zone violations. Separating multi-scale recall (original, inverted grayscale, and 0.5× downscaled display passes) from verified geometry filtering (minimum 3 alphanumeric characters, confidence ≥ 65, height ≥ 2.4% of frame) eliminated false positives while catching real top-bar and bottom-caption collisions.
 
-### 3. Lexicographic blocking guards catch regressions that scalar scores miss
+### 4. Lexicographic blocking guards catch regressions that scalar scores miss
 
 On Case 02 (9:16 Reels), `v1` lowered the composite defect score from `56.98` to `31.46` by reducing safe-zone violations, **but** introduced a new `TEXT_CONTRAST` failure (`3.19:1`), raising blocking defects from 2 to 3. The monotonic regression guard caught that blocking-gate increase and rolled back `v1` rather than trading one hard violation for another. On `v2`, copy recall reached `100%` (`46.24` score, 2 blocking defects) before hitting the 2-repair budget cap—flagging the asset for human review instead of burning endless credits or shipping an occluded bottom CTA.
 

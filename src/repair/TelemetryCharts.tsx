@@ -35,7 +35,7 @@ export default function TelemetryCharts() {
             Composite defect score (v0 vs. final)
           </CardTitle>
           <CardDescription className="text-xs text-slate-600">
-            Lower is better; 0.0 means all five deterministic gates passed. Average dropped 67.3% (35.3 to 11.56).
+            Lower is better; 0.0 means all five deterministic gates passed. Average dropped 72.7% (33.84 to 9.25).
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-2">

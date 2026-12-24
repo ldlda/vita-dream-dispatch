@@ -83,11 +83,40 @@ body {
   max-width: 66ch;
 }
 
-.repair-meta-strip {
+.repair-spec-rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+  margin-top: 22px;
+}
+
+.repair-spec-cell {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.repair-spec-val {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.repair-spec-label {
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 640px) {
+  .repair-spec-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
 }
 
 .repair-section {

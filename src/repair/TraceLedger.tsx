@@ -54,24 +54,24 @@ export default function TraceLedger() {
   return (
     <div className="space-y-6">
       <div className="overflow-x-auto rounded-lg border border-[var(--border)] bg-white">
-        <Table>
+        <Table className="min-w-[680px] table-fixed">
           <TableHeader>
             <TableRow className="bg-slate-50">
-              <TableHead className="font-semibold text-slate-900">Defect code</TableHead>
-              <TableHead className="font-semibold text-slate-900">Trigger</TableHead>
-              <TableHead className="font-semibold text-slate-900">Routed tier</TableHead>
-              <TableHead className="font-semibold text-slate-900">Cost</TableHead>
-              <TableHead className="font-semibold text-slate-900">Repair mechanism</TableHead>
+              <TableHead className="w-[22%] font-semibold text-slate-900">Defect code</TableHead>
+              <TableHead className="w-[18%] font-semibold text-slate-900">Trigger</TableHead>
+              <TableHead className="w-[17%] font-semibold text-slate-900">Routed tier</TableHead>
+              <TableHead className="w-[13%] font-semibold text-slate-900">Cost</TableHead>
+              <TableHead className="w-[30%] font-semibold text-slate-900">Repair mechanism</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {ROUTING_RULES.map((r) => (
               <TableRow key={r.code}>
-                <TableCell className="repair-mono text-xs font-medium text-slate-900">
+                <TableCell className="repair-mono whitespace-normal break-words text-xs font-medium text-slate-900">
                   {r.code}
                 </TableCell>
-                <TableCell className="repair-mono text-xs text-slate-600">{r.trigger}</TableCell>
-                <TableCell>
+                <TableCell className="repair-mono whitespace-normal text-xs text-slate-600">{r.trigger}</TableCell>
+                <TableCell className="whitespace-normal">
                   <Badge
                     variant="secondary"
                     className={
@@ -85,8 +85,8 @@ export default function TraceLedger() {
                     {r.tier}
                   </Badge>
                 </TableCell>
-                <TableCell className="repair-mono text-xs text-slate-600">{r.cost}</TableCell>
-                <TableCell className="text-xs text-slate-700">{r.action}</TableCell>
+                <TableCell className="repair-mono whitespace-normal text-xs text-slate-600">{r.cost}</TableCell>
+                <TableCell className="whitespace-normal text-xs text-slate-700">{r.action}</TableCell>
               </TableRow>
             ))}
           </TableBody>
