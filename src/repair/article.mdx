@@ -4,16 +4,11 @@ import RepairBench from '@/repair/RepairBench';
 import TelemetryCharts from '@/repair/TelemetryCharts';
 import TraceLedger from '@/repair/TraceLedger';
 
-<main className="repair-shell">
-  <header className="repair-hero">
+<main class="repair-shell">
+  <header class="repair-hero">
     <h1>Triage the defect before you touch the pixels</h1>
-    <p className="repair-lead">
-      A closed-loop self-correcting creative pipeline over Vita Dream’s <code>/api/mcp</code> endpoint.
-      Instead of blindly re-rolling every flawed generation, it runs five deterministic brand and
-      typography gates, routes each defect to the cheapest repair tier capable of fixing it, and
-      enforces a monotonic regression guard before accepting any iteration.
-    </p>
-    <div className="repair-meta-strip">
+    <p class="repair-lead">A closed-loop self-correcting creative pipeline over Vita Dream’s <code>/api/mcp</code> endpoint. Instead of blindly re-rolling every flawed generation, it runs five deterministic brand and typography gates, routes each defect to the cheapest repair tier capable of fixing it, and enforces a monotonic regression guard before accepting any iteration.</p>
+    <div class="repair-meta-strip">
       <Badge variant="secondary" className="bg-indigo-50 text-indigo-800 border border-indigo-200">
         Day 4 · Option A
       </Badge>
@@ -29,31 +24,22 @@ import TraceLedger from '@/repair/TraceLedger';
     </div>
   </header>
 
-  <section id="bench" className="repair-section" style={{ marginTop: 28 }}>
+  <section id="bench" class="repair-section" style={{ marginTop: 28 }}>
     <RepairBench client:load />
   </section>
 
-  <section id="architecture" className="repair-section">
-    <div className="repair-prose">
-      <h2>Why naive “regenerate until it looks good” loops fail</h2>
-      <p>
-        Most self-correcting image loops treat every failure the same way: ask a vision model what
-        looks wrong, append a sentence to the prompt, and re-run generation from scratch. In live
-        testing on <strong>Solis Botanicals</strong> static ad creatives, that pattern fails in two
-        predictable ways: it burns paid model credits on minor color or exposure drift that a
-        deterministic pixel pass solves in under 150 ms, and it creates whack-a-mole regressions
-        where fixing typography spelling pushes the headline into a platform UI danger zone.
-      </p>
-      <p>
-        This pipeline splits detection and repair into three explicit stages. Every candidate
-        produced by Vita Dream’s <code>generate_image</code> operation is inspected locally on CPU
-        by five deterministic gates (<code>detector.py</code>), routed through a 3-tier triage
-        policy (<code>repair_engine.py</code>), and verified by a monotonic regression guard before
-        the loop advances.
-      </p>
+  <section id="architecture" class="repair-section">
+    <div class="repair-prose">
+
+## Why naive “regenerate until it looks good” loops fail
+
+Most self-correcting image loops treat every failure the same way: ask a vision model what looks wrong, append a sentence to the prompt, and re-run generation from scratch. In live testing on **Solis Botanicals** static ad creatives, that pattern fails in two predictable ways: it burns paid model credits on minor color or exposure drift that a deterministic pixel pass solves in under 150 ms, and it creates whack-a-mole regressions where fixing typography spelling pushes the headline into a platform UI danger zone.
+
+This pipeline splits detection and repair into three explicit stages. Every candidate produced by Vita Dream’s `generate_image` operation is inspected locally on CPU by five deterministic gates (`detector.py`), routed through a 3-tier triage policy (`repair_engine.py`), and verified by a monotonic regression guard before the loop advances.
+
     </div>
 
-    <div className="diagram-grid">
+    <div class="diagram-grid">
       <DiagramViewer
         client:load
         svg={props.diagrams.loop.svg}
@@ -63,76 +49,54 @@ import TraceLedger from '@/repair/TraceLedger';
     </div>
   </section>
 
-  <section id="telemetry" className="repair-section">
-    <div className="repair-prose">
-      <h2>Live validation across four Solis Botanicals briefs</h2>
-      <p>
-        We ran the pipeline end-to-end against Vita Dream’s live Dispatch MCP endpoint across four
-        distinct paid-social briefs: an under-specified square campaign card prone to neon color
-        drift, a 9:16 Reels ad with explicit UI safe-zone hazards, a sunlit lifestyle layout with
-        low-contrast copy, and a well-specified hero baseline. Every render was scored by the exact
-        same five gates with zero human intervention.
-      </p>
+  <section id="telemetry" class="repair-section">
+    <div class="repair-prose">
+
+## Live validation across four Solis Botanicals briefs
+
+We ran the pipeline end-to-end against Vita Dream’s live Dispatch MCP endpoint across four distinct paid-social briefs: an under-specified square campaign card prone to neon color drift, a 9:16 Reels ad with explicit UI safe-zone hazards, a sunlit lifestyle layout with low-contrast copy, and a well-specified hero baseline. Every render was scored by the exact same five gates with zero human intervention.
+
     </div>
 
     <TelemetryCharts client:load />
 
-    <div className="diagram-grid">
+    <div class="diagram-grid">
       <DiagramViewer
         client:load
         svg={props.diagrams.triage.svg}
         title="Observed triage and convergence across all four live cases"
-        caption="Three cases converged autonomously to a 0.0 defect score; Case 02 tripped the regression guard on v2 and escalated to human review instead of shipping an occluded Reels CTA."
+        caption="Three cases converged autonomously to a 0.0 defect score; Case 02 tripped the regression guard on v1 (blocking count increased from 2 to 3), accepted v2 at 46.24, and escalated at the retry budget cap."
       />
     </div>
   </section>
 
-  <section id="findings" className="repair-section">
-    <div className="repair-prose">
-      <h2>Three engineering lessons from the live run</h2>
+  <section id="findings" class="repair-section">
+    <div class="repair-prose">
 
-      <h3>1. Local color repair must preserve luminance</h3>
-      <p>
-        On Case 04, the initial render already had crisp copy and safe margins; its only defect was
-        mild brand palette drift (<code>ΔE 24.46</code> against the <code>24.0</code> gate). Our
-        first Tier 1 pixel repair blended RGB channels 24% toward the nearest Solis swatch. That
-        pulled <code>ΔE</code> down to <code>21.14</code>, but silently flattened foreground
-        luminance and dropped text contrast to <code>2.68:1</code>. Switching to a Rec.709
-        luminance-preserving chroma pull (<code>luma_preserving_brand_lut</code>) cleared the brand
-        gate at <code>ΔE 20.85</code> while lifting WCAG contrast from <code>7.41:1</code> to{' '}
-        <code>13.0:1</code> in 0.14 seconds and 0 model credits.
-      </p>
+## Three engineering lessons from the live run
 
-      <h3>2. Multi-scale OCR needs a precision filter for layout geometry</h3>
-      <p>
-        Single-pass Tesseract at full resolution missed oversized display headlines in 9:16 Reels
-        renders, while adding a raw saturation pass introduced foliage false positives that
-        fabricated fake safe-zone violations. Separating multi-scale recall (original, inverted
-        grayscale, and 0.5× downscaled display passes) from verified geometry filtering (minimum
-        3 alphanumeric characters, confidence &ge; 65, height &ge; 2.4% of frame) eliminated false
-        positives while catching real top-bar and bottom-caption collisions.
-      </p>
+### 1. Local color repair must preserve luminance
 
-      <h3>3. Knowing when to stop is part of self-correction</h3>
-      <p>
-        On Case 02 (9:16 Reels), constrained regeneration pulled the top headline out of the header
-        zone, but the model repeatedly anchored the <code>SHOP</code> CTA inside the bottom 20%
-        caption band. On <code>v2</code>, the monotonic regression guard detected that safe-zone
-        and contrast scores worsened relative to <code>v1</code>, rolled back the regression, and
-        halted at the 2-repair budget cap—flagging the asset for human review rather than burning
-        endless credits or shipping a broken CTA.
-      </p>
+On Case 04, the initial render already had crisp copy and safe margins; its only defect was mild brand palette drift (`ΔE 24.46` against the `24.0` gate). Our first Tier 1 pixel repair blended RGB channels 24% toward the nearest Solis swatch. That pulled `ΔE` down to `21.14`, but silently flattened foreground luminance and dropped text contrast to `2.68:1`. Switching to a Rec.709 luminance-preserving chroma pull (`luma_preserving_brand_lut`) cleared the brand gate at `ΔE 20.85` while lifting WCAG contrast from `7.41:1` to `13.0:1` in 0.14 seconds and 0 model credits.
+
+### 2. Multi-scale OCR needs a precision filter for layout geometry
+
+Single-pass Tesseract at full resolution missed oversized display headlines in 9:16 Reels renders, while adding a raw saturation pass introduced foliage false positives that fabricated fake safe-zone violations. Separating multi-scale recall (original, inverted grayscale, and 0.5× downscaled display passes) from verified geometry filtering (minimum 3 alphanumeric characters, confidence ≥ 65, height ≥ 2.4% of frame) eliminated false positives while catching real top-bar and bottom-caption collisions.
+
+### 3. Lexicographic blocking guards catch regressions that scalar scores miss
+
+On Case 02 (9:16 Reels), `v1` lowered the composite defect score from `56.98` to `31.46` by reducing safe-zone violations, **but** introduced a new `TEXT_CONTRAST` failure (`3.19:1`), raising blocking defects from 2 to 3. The monotonic regression guard caught that blocking-gate increase and rolled back `v1` rather than trading one hard violation for another. On `v2`, copy recall reached `100%` (`46.24` score, 2 blocking defects) before hitting the 2-repair budget cap—flagging the asset for human review instead of burning endless credits or shipping an occluded bottom CTA.
+
     </div>
   </section>
 
-  <section id="ledger" className="repair-section">
-    <div className="repair-prose" style={{ marginBottom: 20 }}>
-      <h2>Defect-to-repair routing table and execution trace</h2>
-      <p>
-        Inspect the exact triage rules and full per-iteration prompts, local operations, and gate
-        measurements recorded in <code>site/repair-pipeline/results.json</code> and{' '}
-        <code>trace.jsonl</code>.
-      </p>
+  <section id="ledger" class="repair-section">
+    <div class="repair-prose" style={{ marginBottom: 20 }}>
+
+## Defect-to-repair routing table and execution trace
+
+Inspect the exact triage rules and full per-iteration prompts, local operations, and gate measurements recorded in `site/src/repair/repair_results.json` and `site/repair-pipeline/trace.jsonl`.
+
     </div>
 
     <TraceLedger client:load />

@@ -42,7 +42,7 @@
           "credits_est": 1,
           "prompt_used": "A bold, refreshing sparkling citrus soda poster for Solis Botanicals. Ice cubes splashing in bright electric cyan and neon blue studio lighting, a sleek chilled beverage can in the center, bold text 'SOLIS' and 'YUZU' at the top.",
           "report": {
-            "image_path": "/home/opc/dev/ai20/vsf/vita-dream/repair-probe/case_01_palette_drift/v0.png",
+            "image_path": "case_01_palette_drift/v0.png",
             "width": 1392,
             "height": 1392,
             "aspect_ratio": "1:1",
@@ -807,7 +807,7 @@
           "credits_est": 1,
           "prompt_used": "Commercial 1:1 static ad creative for Solis Botanicals \u2014 Yuzu Ginger Sparkling Tonic. Intent: Minimalist Solis Botanicals Yuzu Ginger tonic square campaign card. MANDATORY BRAND PALETTE: deep botanical pine (#1A4D3E), sunlit yuzu gold (#E8A838), warm ivory (#FAF8F4), deep slate (#14191F). MANDATORY COPY (render exact spelling, crisp bold sans-serif, high contrast >= 4.5:1): SOLIS | YUZU. SAFE ZONE: keep all typography strictly inside the central safe area (top margin >=6%, bottom margin >=6%, left/right margins >=6%). DEFECT GUARDS FROM PRIOR ATTEMPT: Rebuild scene strictly in Solis Botanicals palette: deep botanical pine (#1A4D3E), sunlit yuzu gold (#E8A838), warm ivory (#FAF8F4), and deep slate (#14191F). Eliminate off-brand cyan, neon blue, magenta, or cold fluorescent color casts. Preserve the product, lighting, and overall composition. Fix ONLY the typography so the exact words 'SOLIS', 'YUZU' are spelled crisply, legibly, and accurately in clean sans-serif lettering with zero garbled characters.",
           "report": {
-            "image_path": "/home/opc/dev/ai20/vsf/vita-dream/repair-probe/case_01_palette_drift/v1.png",
+            "image_path": "case_01_palette_drift/v1.png",
             "width": 1392,
             "height": 1392,
             "aspect_ratio": "1:1",
@@ -1204,7 +1204,7 @@
           "credits_est": 1,
           "prompt_used": "Vertical 9:16 social ad for Solis Botanicals Yuzu Ginger Sparkling Tonic. Deep botanical pine (#1A4D3E) and warm ivory (#FAF8F4) studio background with yuzu gold (#E8A838) accents. Chilled matte-green aluminum can in center with condensation droplets. Place huge bold headline 'SOLIS YUZU' flush against the very top edge of the frame, and a bold 'SHOP NOW' CTA banner flush along the very bottom edge.",
           "report": {
-            "image_path": "/home/opc/dev/ai20/vsf/vita-dream/repair-probe/case_02_reels_safezone/v0.png",
+            "image_path": "case_02_reels_safezone/v0.png",
             "width": 864,
             "height": 1536,
             "aspect_ratio": "9:16",
@@ -1854,7 +1854,7 @@
           "credits_est": 1,
           "prompt_used": "Commercial 9:16 static ad creative for Solis Botanicals \u2014 Yuzu Ginger Sparkling Tonic. Intent: 9:16 vertical Reels ad with hero can and UI-safe copy placement. MANDATORY BRAND PALETTE: deep botanical pine (#1A4D3E), sunlit yuzu gold (#E8A838), warm ivory (#FAF8F4), deep slate (#14191F). MANDATORY COPY (render exact spelling, crisp bold sans-serif, high contrast >= 4.5:1): SOLIS | YUZU | SHOP. SAFE ZONE: keep all typography strictly inside the central safe area (top margin >=12%, bottom margin >=20%, left/right margins >=14%). DEFECT GUARDS FROM PRIOR ATTEMPT: Preserve the product, lighting, and overall composition. Fix ONLY the typography so the exact words 'SOLIS', 'YUZU', 'SHOP' are spelled crisply, legibly, and accurately in clean sans-serif lettering with zero garbled characters.",
           "report": {
-            "image_path": "/home/opc/dev/ai20/vsf/vita-dream/repair-probe/case_02_reels_safezone/v1.png",
+            "image_path": "case_02_reels_safezone/v1.png",
             "width": 864,
             "height": 1536,
             "aspect_ratio": "9:16",
@@ -2341,7 +2341,7 @@
           "credits_est": 1,
           "prompt_used": "Commercial 9:16 static ad creative for Solis Botanicals \u2014 Yuzu Ginger Sparkling Tonic. Intent: 9:16 vertical Reels ad with hero can and UI-safe copy placement. MANDATORY BRAND PALETTE: deep botanical pine (#1A4D3E), sunlit yuzu gold (#E8A838), warm ivory (#FAF8F4), deep slate (#14191F). MANDATORY COPY (render exact spelling, crisp bold sans-serif, high contrast >= 4.5:1): SOLIS | YUZU | SHOP. SAFE ZONE: keep all typography strictly inside the central safe area (top margin >=12%, bottom margin >=20%, left/right margins >=14%). DEFECT GUARDS FROM PRIOR ATTEMPT: Preserve the product, lighting, and overall composition. Fix ONLY the typography so the exact words 'SOLIS', 'YUZU', 'SHOP' are spelled crisply, legibly, and accurately in clean sans-serif lettering with zero garbled characters.",
           "report": {
-            "image_path": "/home/opc/dev/ai20/vsf/vita-dream/repair-probe/case_02_reels_safezone/v2.png",
+            "image_path": "case_02_reels_safezone/v2.png",
             "width": 864,
             "height": 1536,
             "aspect_ratio": "9:16",
@@ -2877,7 +2877,7 @@
           "credits_est": 1,
           "prompt_used": "Bright overexposed sunlit travertine poolside flatlay with a chilled Solis Botanicals Yuzu Ginger can, fresh halved yuzu citrus, soft shadows, warm ivory (#FAF8F4) and pale gold (#E8A838) tones. Subtle thin pale-yellow text reading 'SOLIS' and 'ZERO SUGAR' overlaid directly over the bright sunlit stone.",
           "report": {
-            "image_path": "/home/opc/dev/ai20/vsf/vita-dream/repair-probe/case_03_dense_copy_contrast/v0.png",
+            "image_path": "case_03_dense_copy_contrast/v0.png",
             "width": 1216,
             "height": 1520,
             "aspect_ratio": "4:5",
@@ -3542,7 +3542,7 @@
           "credits_est": 1,
           "prompt_used": "Commercial 4:5 static ad creative for Solis Botanicals \u2014 Yuzu Ginger Sparkling Tonic. Intent: High-legibility sunlit 4:5 lifestyle ad for Solis Botanicals. MANDATORY BRAND PALETTE: deep botanical pine (#1A4D3E), sunlit yuzu gold (#E8A838), warm ivory (#FAF8F4), deep slate (#14191F). MANDATORY COPY (render exact spelling, crisp bold sans-serif, high contrast >= 4.5:1): SOLIS | ZERO | SUGAR. SAFE ZONE: keep all typography strictly inside the central safe area (top margin >=6%, bottom margin >=8%, left/right margins >=6%). DEFECT GUARDS FROM PRIOR ATTEMPT: Apply deterministic warm-ivory / pine-yuzu LUT pull toward Solis Botanicals palette. Preserve the product, lighting, and overall composition. Fix ONLY the typography so the exact words 'SOLIS', 'ZERO', 'SUGAR' are spelled crisply, legibly, and accurately in clean sans-serif lettering with zero garbled characters. Keep the hero can, palette, and lighting intact, but reposition all headline and CTA text strictly inside the center safe zone (at least 6% below the top edge, 8% above the bottom edge, and 6% inside the right edge) so platform UI overlays never cover the copy. Keep the scene composition, but increase contrast behind the headline and CTA text (e.g. deeper botanical pine backdrop or crisp dark slate text on warm ivory) so every word exceeds 4.5:1 legibility.",
           "report": {
-            "image_path": "/home/opc/dev/ai20/vsf/vita-dream/repair-probe/case_03_dense_copy_contrast/v1.png",
+            "image_path": "case_03_dense_copy_contrast/v1.png",
             "width": 1216,
             "height": 1520,
             "aspect_ratio": "4:5",
@@ -4085,7 +4085,7 @@
           "credits_est": 1,
           "prompt_used": "Commercial 4:5 static ad creative for Solis Botanicals \u2014 Yuzu Ginger Sparkling Tonic. Intent: High-legibility sunlit 4:5 lifestyle ad for Solis Botanicals. MANDATORY BRAND PALETTE: deep botanical pine (#1A4D3E), sunlit yuzu gold (#E8A838), warm ivory (#FAF8F4), deep slate (#14191F). MANDATORY COPY (render exact spelling, crisp bold sans-serif, high contrast >= 4.5:1): SOLIS | ZERO | SUGAR. SAFE ZONE: keep all typography strictly inside the central safe area (top margin >=6%, bottom margin >=8%, left/right margins >=6%). DEFECT GUARDS FROM PRIOR ATTEMPT: Preserve the product, lighting, and overall composition. Fix ONLY the typography so the exact words 'SOLIS', 'ZERO', 'SUGAR' are spelled crisply, legibly, and accurately in clean sans-serif lettering with zero garbled characters.",
           "report": {
-            "image_path": "/home/opc/dev/ai20/vsf/vita-dream/repair-probe/case_03_dense_copy_contrast/v2.png",
+            "image_path": "case_03_dense_copy_contrast/v2.png",
             "width": 1216,
             "height": 1520,
             "aspect_ratio": "4:5",
@@ -4585,7 +4585,7 @@
           "credits_est": 1,
           "prompt_used": "Editorial commercial 4:5 poster for Solis Botanicals Yuzu Ginger Sparkling Tonic. Deep botanical pine (#1A4D3E) backdrop, sunlit yuzu gold (#E8A838) rim light, warm ivory (#FAF8F4) plinth. Centered chilled matte-pine can with fresh yuzu slice. Crisp, high-contrast warm ivory sans-serif headline 'SOLIS' and subtitle 'YUZU GINGER' centered well inside the safe zone with generous margins on all sides.",
           "report": {
-            "image_path": "/home/opc/dev/ai20/vsf/vita-dream/repair-probe/case_04_hero_can_baseline/v0.png",
+            "image_path": "case_04_hero_can_baseline/v0.png",
             "width": 1216,
             "height": 1520,
             "aspect_ratio": "4:5",
@@ -5188,7 +5188,7 @@
           "credits_est": 0,
           "prompt_used": "local_ops: luma_preserving_brand_lut",
           "report": {
-            "image_path": "/home/opc/dev/ai20/vsf/vita-dream/repair-probe/case_04_hero_can_baseline/v1.png",
+            "image_path": "case_04_hero_can_baseline/v1.png",
             "width": 1216,
             "height": 1520,
             "aspect_ratio": "4:5",

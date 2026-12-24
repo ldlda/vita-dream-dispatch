@@ -156,13 +156,11 @@ def main() -> int:
         "exported_assets": exported,
     }
 
-    (PIPELINE_DIR / "results.json").write_text(json.dumps(summary, indent=2))
+    SITE_DATA_OUT.parent.mkdir(parents=True, exist_ok=True)
+    SITE_DATA_OUT.write_text(json.dumps(summary, indent=2))
     with (PIPELINE_DIR / "trace.jsonl").open("w") as f:
         for ev in trace_events:
             f.write(json.dumps(ev) + "\n")
-
-    SITE_DATA_OUT.parent.mkdir(parents=True, exist_ok=True)
-    SITE_DATA_OUT.write_text(json.dumps(summary, indent=2))
     print(f"\nDone! Exported {len(exported)} WebP assets to {release_dir}", flush=True)
     return 0
 

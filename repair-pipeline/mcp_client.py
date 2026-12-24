@@ -8,7 +8,7 @@ import os
 import time
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 import httpx
 from fastmcp import Client
@@ -17,7 +17,50 @@ from fastmcp.client.transports import StreamableHttpTransport
 MCP_URL = "https://dream.vita.day/api/mcp"
 TOKEN_URL = "https://dream.vita.day/api/v1/oauth/token"
 USER_AGENT = "vita-dream-repair/0.2"
-DEFAULT_TOKEN_PATH = Path("/home/opc/dev/ai20/vsf/vita-dream/.mcp-token.json")
+
+
+def _default_token_path() -> Path:
+    repo_parent = Path(__file__).resolve().parents[2] / ".mcp-token.json"
+    if repo_parent.exists():
+        return repo_parent
+    return Path.cwd() / ".mcp-token.json"
+
+
+def _iter_exception_chain(exc: BaseException) -> Iterator[BaseException]:
+    """Walk __cause__, __context__, and BaseExceptionGroup sub-exceptions without cycles."""
+    seen: set[int] = set()
+    stack: list[BaseException] = [exc]
+    while stack:
+        cur = stack.pop()
+        if id(cur) in seen:
+            continue
+        seen.add(id(cur))
+        yield cur
+        if isinstance(cur, BaseExceptionGroup):
+            stack.extend(cur.exceptions)
+        if cur.__cause__ is not None:
+            stack.append(cur.__cause__)
+        if cur.__context__ is not None:
+            stack.append(cur.__context__)
+
+
+def _extract_http_status(exc: BaseException) -> int | None:
+    """Return HTTP status code from httpx / httpx2 HTTPStatusError in an exception chain."""
+    for err in _iter_exception_chain(exc):
+        resp = getattr(err, "response", None)
+        status = getattr(resp, "status_code", None)
+        if isinstance(status, int):
+            return status
+    return None
+
+
+def _is_timeout_error(exc: BaseException) -> bool:
+    for err in _iter_exception_chain(exc):
+        if isinstance(err, (TimeoutError, asyncio.TimeoutError, httpx.TimeoutException)):
+            return True
+        if type(err).__name__.endswith("TimeoutException"):
+            return True
+    return False
 
 
 class VitaDreamClient:
@@ -25,7 +68,7 @@ class VitaDreamClient:
 
     def __init__(self, token_path: Path | str | None = None) -> None:
         self.token_path = Path(
-            token_path or os.environ.get("VITA_DREAM_TOKEN_PATH") or DEFAULT_TOKEN_PATH
+            token_path or os.environ.get("VITA_DREAM_TOKEN_PATH") or _default_token_path()
         )
         self._token_data: dict[str, Any] = json.loads(self.token_path.read_text())
         self._contracts: dict[str, str] = {}
@@ -78,32 +121,47 @@ class VitaDreamClient:
                     return {"rawText": text}
         return {}
 
-    async def _call_with_retry(self, tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    async def _call_tool(
+        self,
+        tool_name: str,
+        arguments: dict[str, Any],
+        client: Client | None = None,
+    ) -> dict[str, Any]:
+        """Execute a FastMCP tool call, reusing `client` when provided and retrying 401/502/504."""
         refreshed = False
         last_err: Exception | None = None
+        active_client = client
+
         for attempt in range(3):
             try:
-                async with Client(self._build_transport()) as client:
-                    res = await client.call_tool(tool_name, arguments)
-                    return self._extract_result_json(res)
+                if active_client is not None:
+                    res = await active_client.call_tool(tool_name, arguments)
+                else:
+                    async with Client(self._build_transport()) as ephemeral:
+                        res = await ephemeral.call_tool(tool_name, arguments)
+                return self._extract_result_json(res)
             except Exception as exc:
                 last_err = exc
-                msg = str(exc)
-                if "401" in msg and not refreshed:
+                status = _extract_http_status(exc)
+                if status == 401 and not refreshed:
                     await self._refresh_token()
                     refreshed = True
+                    # Reconnect with refreshed token rather than reusing stale auth header
+                    active_client = None
                     continue
-                if attempt < 2 and any(code in msg for code in ("502", "504", "Timeout")):
+                if attempt < 2 and (status in (502, 504) or _is_timeout_error(exc)):
                     await asyncio.sleep(2 * (attempt + 1))
                     continue
                 raise
         raise RuntimeError(f"FastMCP call {tool_name} failed after retries: {last_err}")
 
-    async def _ainitialize(self) -> dict[str, str]:
+    async def _load_contracts(self, client: Client) -> dict[str, str]:
         offset = 0
         while True:
-            payload = await self._call_with_retry(
-                "search_operations", {"query": "", "limit": 20, "offset": offset}
+            payload = await self._call_tool(
+                "search_operations",
+                {"query": "", "limit": 20, "offset": offset},
+                client=client,
             )
             ops = payload.get("operations", [])
             for op in ops:
@@ -116,17 +174,21 @@ class VitaDreamClient:
             offset += len(ops)
         return dict(self._contracts)
 
-    async def _aexecute_operation(
+    async def _ainitialize(self) -> dict[str, str]:
+        async with Client(self._build_transport()) as client:
+            return await self._load_contracts(client)
+
+    async def _execute_on_client(
         self,
+        client: Client,
         operation: str,
         arguments: dict[str, Any],
         idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         if not self._contracts:
-            await self._ainitialize()
+            await self._load_contracts(client)
         if operation not in self._contracts:
             raise KeyError(f"Operation {operation} not in contract map: {sorted(self._contracts)}")
-
         call_args: dict[str, Any] = {
             "operation": operation,
             "contractHash": self._contracts[operation],
@@ -134,7 +196,16 @@ class VitaDreamClient:
         }
         if idempotency_key:
             call_args["idempotencyKey"] = idempotency_key
-        return await self._call_with_retry("execute_operation", call_args)
+        return await self._call_tool("execute_operation", call_args, client=client)
+
+    async def _aexecute_operation(
+        self,
+        operation: str,
+        arguments: dict[str, Any],
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        async with Client(self._build_transport()) as client:
+            return await self._execute_on_client(client, operation, arguments, idempotency_key)
 
     async def _agenerate_image_and_download(
         self,
@@ -154,34 +225,38 @@ class VitaDreamClient:
         if refs:
             args["refs"] = refs
 
-        submit = await self._aexecute_operation("generate_image", args, idempotency_key=idem)
-        request_id = (
-            submit.get("requestId")
-            or submit.get("request_id")
-            or submit.get("data", {}).get("requestId")
-        )
+        # Hold one FastMCP session across contract discovery, render submit, and polling loop.
+        async with Client(self._build_transport()) as client:
+            submit = await self._execute_on_client(
+                client, "generate_image", args, idempotency_key=idem
+            )
+            request_id = (
+                submit.get("requestId")
+                or submit.get("request_id")
+                or submit.get("data", {}).get("requestId")
+            )
 
-        final_payload = submit
-        if request_id and not self._find_artifact(submit):
-            deadline = time.monotonic() + poll_timeout_s
-            while time.monotonic() < deadline:
-                await asyncio.sleep(3.0)
-                status_resp = await self._aexecute_operation(
-                    "check_render_status", {"requestId": request_id}
-                )
-                final_payload = status_resp
-                if self._find_artifact(status_resp):
-                    break
-                state = str(
-                    status_resp.get("status")
-                    or status_resp.get("state")
-                    or status_resp.get("data", {}).get("status")
-                    or ""
-                ).lower()
-                if state in ("failed", "error", "cancelled", "canceled"):
-                    raise RuntimeError(
-                        f"Render {request_id} failed: {json.dumps(status_resp)[:400]}"
+            final_payload = submit
+            if request_id and not self._find_artifact(submit):
+                deadline = time.monotonic() + poll_timeout_s
+                while time.monotonic() < deadline:
+                    await asyncio.sleep(3.0)
+                    status_resp = await self._execute_on_client(
+                        client, "check_render_status", {"requestId": request_id}
                     )
+                    final_payload = status_resp
+                    if self._find_artifact(status_resp):
+                        break
+                    state = str(
+                        status_resp.get("status")
+                        or status_resp.get("state")
+                        or status_resp.get("data", {}).get("status")
+                        or ""
+                    ).lower()
+                    if state in ("failed", "error", "cancelled", "canceled"):
+                        raise RuntimeError(
+                            f"Render {request_id} failed: {json.dumps(status_resp)[:400]}"
+                        )
 
         artifact = self._find_artifact(final_payload)
         if not artifact:
