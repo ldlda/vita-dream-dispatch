@@ -1,26 +1,25 @@
 {
   "bridge": "dispatch_bridge.py",
   "upstream": "https://dream.vita.day/api/mcp",
-  "timestampUtc": "2026-12-21T10:32:04Z",
+  "timestampUtc": "2026-12-24T02:19:18Z",
   "tests": {
     "initialize": {
       "ok": true,
-      "latencyMs": 65.13,
+      "latencyMs": 1712.05,
       "serverInfo": {
         "name": "vita-dream-dispatch-bridge",
-        "title": "Vita Dream Dispatch Bridge",
-        "version": "0.1.0"
+        "version": "0.2.0"
       }
     },
     "prompts_list": {
       "ok": true,
-      "latencyMs": 0.07,
+      "latencyMs": 3.47,
       "promptsCount": 0,
       "upstreamBaselineMs": 40000
     },
     "tools_list": {
       "ok": true,
-      "latencyMs": 86.83,
+      "latencyMs": 2.67,
       "totalTools": 18,
       "flatOperationsCount": 16,
       "compiledWorkflows": [
@@ -30,7 +29,7 @@
     },
     "workflow_dry_run_pass": {
       "ok": true,
-      "latencyMs": 0.25,
+      "latencyMs": 1.97,
       "result": {
         "workflowId": "cinematic_color_grade",
         "name": "Cinematic Video Color Grading",
@@ -73,7 +72,7 @@
     },
     "workflow_credit_guard_block": {
       "ok": true,
-      "latencyMs": 0.08,
+      "latencyMs": 1.68,
       "result": {
         "workflowId": "cinematic_color_grade",
         "status": "blocked_by_credit_guard",
@@ -84,12 +83,11 @@
     },
     "live_list_gallery_artifacts": {
       "ok": true,
-      "latencyMs": 66.55,
+      "latencyMs": 2325.65,
       "bridgeMeta": {
-        "status": 200,
-        "latencyMs": 66.3,
+        "latencyMs": 2323.7,
         "attempts": 1,
-        "cfRay": "a6d638835f4662dc-SIN"
+        "transport": "fastmcp-streamable-http"
       },
       "headlessFallback": {
         "panel": "gallery",

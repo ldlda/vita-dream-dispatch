@@ -541,7 +541,7 @@ const DAY4_TRIAGE_SOURCE = `flowchart LR
 
   subgraph ROUTE["Autonomous Action Taken"]
     R1["Tier 3 Constrained Regen<br/>1 call · 22.8s · 1 credit"]
-    R2["Tier 3 x2 + Regression Rollback<br/>v2 regressed -> Guard tripped"]
+    R2["Tier 3 x2 + Regression Rollback<br/>v1 blocking 2->3 rolled back; v2 accepted"]
     R3["Tier 3 Constrained Regen x2<br/>2 calls · 53.1s · 2 credits"]
     R4["Tier 1 Local Luma-Preserving LUT<br/>0 calls · 0.14s · 0 credits"]
   end
