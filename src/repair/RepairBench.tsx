@@ -34,7 +34,7 @@ function statusTone(status: string): string {
 }
 
 export default function RepairBench() {
-  const [caseIdx, setCaseIdx] = useState(0);
+  const [caseIdx, setCaseIdx] = useState(4);
   const [viewMode, setViewMode] = useState<'compare' | 'single'>('compare');
   const [selectedIterIdx, setSelectedIterIdx] = useState<number>(1);
   const [showOverlay, setShowOverlay] = useState(false);
@@ -117,7 +117,7 @@ export default function RepairBench() {
       </div>
 
       {/* Main Bench Grid */}
-      <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 p-4 sm:p-5 lg:grid-cols-12">
         {/* Left: Visual Proof Loupe */}
         <div className="lg:col-span-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
@@ -261,7 +261,7 @@ export default function RepairBench() {
             <p className="mt-1 text-sm text-slate-300">{current.brief.target_intent}</p>
 
             {/* 5-Gate Delta Strip */}
-            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
               <MetricDelta
                 label="Defect score"
                 before={v0.report.composite_defect_score.toFixed(1)}
@@ -289,7 +289,7 @@ export default function RepairBench() {
             </div>
 
             {/* Iteration Timeline */}
-            <div className="mt-5 space-y-2.5">
+            <div className="mt-4 space-y-2">
               <div className="text-xs font-medium text-slate-400">Repair loop progression</div>
               {current.iterations.map((it) => (
                 <div
