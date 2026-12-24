@@ -1,0 +1,10 @@
+{"case_id": "case_01_palette_drift", "version": 0, "event": "inspect", "passed": false, "score": 53.42, "defects": ["PALETTE_DRIFT", "COPY_INTEGRITY", "SAFE_ZONE_COLLISION", "TEXT_CONTRAST"]}
+{"case_id": "case_01_palette_drift", "version": 1, "event": "accept", "tier": "constrained_regen", "passed": true, "score": 0.0}
+{"case_id": "case_02_reels_safezone", "version": 0, "event": "inspect", "passed": false, "score": 56.98, "defects": ["COPY_INTEGRITY", "SAFE_ZONE_COLLISION"]}
+{"case_id": "case_02_reels_safezone", "version": 1, "event": "rollback", "tier": "constrained_regen", "prev_score": 56.98, "cand_score": 31.46}
+{"case_id": "case_02_reels_safezone", "version": 2, "event": "accept", "tier": "constrained_regen", "passed": false, "score": 46.24}
+{"case_id": "case_03_dense_copy_contrast", "version": 0, "event": "inspect", "passed": false, "score": 30.17, "defects": ["PALETTE_DRIFT_MILD", "COPY_INTEGRITY"]}
+{"case_id": "case_03_dense_copy_contrast", "version": 1, "event": "accept", "tier": "constrained_regen", "passed": false, "score": 14.98}
+{"case_id": "case_03_dense_copy_contrast", "version": 2, "event": "accept", "tier": "constrained_regen", "passed": true, "score": 0.0}
+{"case_id": "case_04_hero_can_baseline", "version": 0, "event": "inspect", "passed": false, "score": 0.64, "defects": ["PALETTE_DRIFT_MILD"]}
+{"case_id": "case_04_hero_can_baseline", "version": 1, "event": "local_repair", "ops": ["luma_preserving_brand_lut"], "passed": true, "score": 0.0}
