@@ -307,10 +307,17 @@ class VitaDreamClient:
 
     @staticmethod
     def _find_artifact(payload: dict[str, Any]) -> dict[str, Any] | None:
-        """Recursively locate the first generated image artifact with a downloadable URL."""
+        """Recursively locate the first generated image artifact with a downloadable URL and artifact: ref."""
+        import re
+
         candidates: list[dict[str, Any]] = []
+        all_artifact_refs: list[str] = []
 
         def walk(obj: Any, parent_ref: str = "") -> None:
+            if isinstance(obj, str):
+                if obj.startswith("artifact:") and len(obj) > len("artifact:"):
+                    all_artifact_refs.append(obj)
+                return
             if isinstance(obj, dict):
                 raw_ref = (
                     obj.get("ref")
@@ -324,6 +331,8 @@ class VitaDreamClient:
                     if isinstance(raw_ref, str) and raw_ref.startswith("artifact:")
                     else (f"artifact:{raw_ref}" if isinstance(raw_ref, str) and raw_ref else "")
                 )
+                if norm_ref.startswith("artifact:"):
+                    all_artifact_refs.append(norm_ref)
                 url = (
                     obj.get("previewUrl")
                     or obj.get("downloadUrl")
@@ -337,9 +346,14 @@ class VitaDreamClient:
                     and url.startswith("http")
                     and not url.startswith("https://dream.vita.day/brands/")
                 ):
+                    ref_for_url = norm_ref
+                    if not ref_for_url:
+                        m = re.search(r"/creatives/([0-9a-fA-F-]{16,})\.", url)
+                        if m:
+                            ref_for_url = f"artifact:{m.group(1)}"
                     candidates.append(
                         {
-                            "ref": norm_ref,
+                            "ref": ref_for_url,
                             "url": url,
                             "width": obj.get("width"),
                             "height": obj.get("height"),
@@ -355,6 +369,12 @@ class VitaDreamClient:
                     walk(item, parent_ref)
 
         walk(payload)
+        # Backfill ref from any sibling artifact:<id> found in the same payload
+        fallback_ref = all_artifact_refs[0] if all_artifact_refs else ""
+        for c in candidates:
+            if not c["ref"] and fallback_ref:
+                c["ref"] = fallback_ref
+
         for c in candidates:
             if "s3." in c["url"] and c["ref"].startswith("artifact:"):
                 return c

@@ -8,3 +8,7 @@
 {"case_id": "case_03_dense_copy_contrast", "version": 2, "event": "accept", "tier": "constrained_regen", "passed": true, "score": 0.0}
 {"case_id": "case_04_hero_can_baseline", "version": 0, "event": "inspect", "passed": false, "score": 0.64, "defects": ["PALETTE_DRIFT_MILD"]}
 {"case_id": "case_04_hero_can_baseline", "version": 1, "event": "local_repair", "ops": ["luma_preserving_brand_lut"], "passed": true, "score": 0.0}
+{"ts": 1798079932.766, "case_id": "case_05_surgical_typo", "event": "generate_start", "version": 0, "action": "initial_gen"}
+{"ts": 1798079962.217, "case_id": "case_05_surgical_typo", "event": "inspect_complete", "version": 0, "passed": false, "blocking": 1, "warn": 0, "score": 28.0, "defects": ["SAFE_ZONE_COLLISION"]}
+{"ts": 1798079962.218, "case_id": "case_05_surgical_typo", "event": "triage_decision", "version": 1, "tier": "surgical_edit", "reason": "Localized defect (SAFE_ZONE_COLLISION) on otherwise usable composition; routing to artifact-anchored surgical edit."}
+{"ts": 1798079998.576, "case_id": "case_05_surgical_typo", "event": "repair_accepted", "version": 1, "tier": "surgical_edit", "passed": true, "score": 0.0}

@@ -61,8 +61,8 @@ export const HUB_ENTRIES: HubEntry[] = [
     title: 'Triage the defect before you touch the pixels',
     href: '/vita-dream-dispatch/repair/',
     summary:
-      'A closed-loop self-correcting creative pipeline over Vita Dream’s /api/mcp: 5 deterministic brand/OCR/safe-zone/WCAG gates, 3-tier repair triage (0-credit luminance-preserving LUT, surgical edit, constrained regen), and a monotonic regression guard validated across 4 live Solis Botanicals renders.',
-    artifacts: ['4 Live Repair Loops', '5-Gate Detector', 'Monotonic Guard'],
+      'A closed-loop self-correcting creative pipeline over Vita Dream’s /api/mcp: 5 deterministic brand/OCR/safe-zone/WCAG gates, 3-tier repair triage (0-credit luminance-preserving LUT, artifact-anchored surgical edit, constrained regen), and a monotonic regression guard validated across 5 live Solis Botanicals renders (4/5 converged).',
+    artifacts: ['5 Live Repair Loops', 'All 3 Repair Tiers', 'Monotonic Guard'],
   },
   {
     day: 5,
