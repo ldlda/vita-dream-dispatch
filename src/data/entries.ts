@@ -56,7 +56,13 @@ export const HUB_ENTRIES: HubEntry[] = [
     day: 4,
     date: '2026-12-24',
     dateLabel: 'Dec 24, 2026',
-    status: 'scheduled',
+    status: 'published',
+    option: 'Option A',
+    title: 'Triage the defect before you touch the pixels',
+    href: '/vita-dream-dispatch/repair/',
+    summary:
+      'A closed-loop self-correcting creative pipeline over Vita Dream’s /api/mcp: 5 deterministic brand/OCR/safe-zone/WCAG gates, 3-tier repair triage (0-credit luminance-preserving LUT, surgical edit, constrained regen), and a monotonic regression guard validated across 4 live Solis Botanicals renders.',
+    artifacts: ['4 Live Repair Loops', '5-Gate Detector', 'Monotonic Guard'],
   },
   {
     day: 5,

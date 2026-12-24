@@ -1,0 +1,42 @@
+---
+import SiteTopBar from '@/components/SiteTopBar.astro';
+import RepairArticle from '@/repair/article.mdx';
+import { renderDay4Diagrams } from '@/lib/diagrams';
+import '@/styles/shadcn.css';
+import '@/repair/styles.css';
+
+const diagrams = await renderDay4Diagrams();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Self-Correcting Creative Pipeline — 5-Gate QA, 3-Tier Triage & Monotonic Guard</title>
+    <meta
+      name="description"
+      content="Closed-loop self-correcting creative pipeline over Vita Dream's /api/mcp: five deterministic brand/OCR/safe-zone/WCAG gates, 3-tier repair triage, and a monotonic regression guard validated on 4 live Solis Botanicals renders."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <SiteTopBar
+      dayLabel="Day 4"
+      accent="#3B49DF"
+      sections={[
+        { label: 'Repair bench', href: '#bench' },
+        { label: 'Architecture', href: '#architecture' },
+        { label: 'Telemetry', href: '#telemetry' },
+        { label: 'Findings', href: '#findings' },
+        { label: 'Trace ledger', href: '#ledger' },
+      ]}
+    />
+    <RepairArticle diagrams={diagrams} />
+  </body>
+</html>

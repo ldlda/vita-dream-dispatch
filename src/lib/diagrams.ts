@@ -22,6 +22,11 @@ export interface Day3Diagrams {
   loop: PreRenderedDiagram;
 }
 
+export interface Day4Diagrams {
+  loop: PreRenderedDiagram;
+  triage: PreRenderedDiagram;
+}
+
 const require = createRequire(import.meta.url);
 const MERMAID_BUNDLE_PATH = require.resolve('mermaid/dist/mermaid.min.js');
 
@@ -463,6 +468,116 @@ export async function renderDay3Diagrams(): Promise<Day3Diagrams> {
     loop: {
       source: DAY3_LOOP_SOURCE,
       svg: rendered.vdfn_day3_loop,
+    },
+  };
+}
+
+const DAY4_THEME: Record<string, string> = {
+  background: '#ffffff',
+  primaryColor: '#eef0ff',
+  primaryTextColor: '#0f172a',
+  primaryBorderColor: '#3b49df',
+  secondaryColor: '#ecfdf5',
+  secondaryTextColor: '#0f172a',
+  secondaryBorderColor: '#059669',
+  tertiaryColor: '#fffbeb',
+  tertiaryTextColor: '#0f172a',
+  tertiaryBorderColor: '#d97706',
+  lineColor: '#475569',
+  textColor: '#0f172a',
+  mainBkg: '#ffffff',
+  nodeBorder: '#cbd5e1',
+  clusterBkg: '#f7f8fa',
+  clusterBorder: '#dce1e8',
+  edgeLabelBackground: '#ffffff',
+  fontFamily: "'DM Sans', system-ui, sans-serif",
+  fontSize: '13px',
+};
+
+const DAY4_LOOP_SOURCE = `flowchart TD
+  BRIEF["Creative Brief + Solis Brand Kit<br/>Required copy · Aspect ratio · Safe zones"] --> GEN["Vita Dream generate_image<br/>POST /api/mcp (idempotencyKey)"]
+  GEN --> DET
+
+  subgraph DET["5 Deterministic Defect Gates (CPU · 0 VLM cost)"]
+    direction LR
+    D1["D1 Brand ΔE<br/>CIELAB <= 24"]
+    D2["D2 Copy OCR<br/>4-pass recall = 1.0"]
+    D3["D3 Safe Zone<br/>0 UI overlaps"]
+    D4["D4 WCAG Text<br/>Contrast >= 3.5:1"]
+    D5["D5 Exposure<br/>Clip & Sharpness"]
+  end
+
+  DET -- "0 defects (score = 0)" --> SHIP["Ship Approved Creative<br/>Zero human touch"]
+  DET -- "Defects found" --> ROUTER{"3-Tier Repair Triage"}
+
+  ROUTER -- "Mild ΔE / clip / blur" --> T1["Tier 1: Local Pixel Repair<br/>Luma-preserving LUT · 0 credits · <150ms"]
+  ROUTER -- "Localized copy / safe-zone" --> T2["Tier 2: Surgical Edit<br/>generate_image + refs:[artifact]"]
+  ROUTER -- "Severe ΔE > 30 / structural" --> T3["Tier 3: Constrained Regen<br/>Drop broken ref + inject defect guards"]
+
+  T1 --> RECHK["Re-run All 5 Gates<br/>+ Monotonic Regression Guard"]
+  T2 --> RECHK
+  T3 --> RECHK
+
+  RECHK -- "Improved & 0 defects" --> SHIP
+  RECHK -- "Regressed (score worse)" --> RB["Rollback to v(t)<br/>Escalate tier · Budget cap <= 2"]
+  RB --> ROUTER
+  RECHK -- "Budget exhausted" --> ESC["Flag for Human CD Review<br/>Best non-regressed candidate"]
+
+  style BRIEF fill:#f7f8fa,stroke:#94a3b8,color:#0f172a
+  style SHIP fill:#ecfdf5,stroke:#059669,color:#064e3b
+  style T1 fill:#ecfdf5,stroke:#059669,color:#064e3b
+  style T2 fill:#eef0ff,stroke:#3b49df,color:#1e1b4b
+  style T3 fill:#fffbeb,stroke:#d97706,color:#78350f
+  style RB fill:#fef2f2,stroke:#dc2626,color:#7f1d1d
+  style ESC fill:#fffbeb,stroke:#d97706,color:#78350f`;
+
+const DAY4_TRIAGE_SOURCE = `flowchart LR
+  subgraph CASES["4 Live Vita Dream Cases (v0 -> vFinal)"]
+    C1["Case 01: Palette Drift<br/>v0 ΔE 35.0 · Score 53.42"]
+    C2["Case 02: Reels 9:16 Safe Zone<br/>v0 3 UI overlaps · Score 56.98"]
+    C3["Case 03: Sunlit Copy Contrast<br/>v0 Recall 0.33 · Score 30.17"]
+    C4["Case 04: Brand Hero Control<br/>v0 ΔE 24.46 · Score 0.64"]
+  end
+
+  subgraph ROUTE["Autonomous Action Taken"]
+    R1["Tier 3 Constrained Regen<br/>1 call · 22.8s · 1 credit"]
+    R2["Tier 3 x2 + Regression Rollback<br/>v2 regressed -> Guard tripped"]
+    R3["Tier 3 Constrained Regen x2<br/>2 calls · 53.1s · 2 credits"]
+    R4["Tier 1 Local Luma-Preserving LUT<br/>0 calls · 0.14s · 0 credits"]
+  end
+
+  subgraph OUT["Verified Outcome"]
+    O1["PASSED · Score 0.0<br/>ΔE 22.0 · Recall 1.0"]
+    O2["ESCALATED · Score 46.24<br/>Blocked broken CTA from shipping"]
+    O3["PASSED · Score 0.0<br/>WCAG 10.02:1 · Recall 1.0"]
+    O4["PASSED · Score 0.0<br/>ΔE 20.85 · Contrast 13.0:1"]
+  end
+
+  C1 --> R1 --> O1
+  C2 --> R2 --> O2
+  C3 --> R3 --> O3
+  C4 --> R4 --> O4
+
+  style O1 fill:#ecfdf5,stroke:#059669,color:#064e3b
+  style O2 fill:#fffbeb,stroke:#d97706,color:#78350f
+  style O3 fill:#ecfdf5,stroke:#059669,color:#064e3b
+  style O4 fill:#ecfdf5,stroke:#059669,color:#064e3b
+  style R4 fill:#eef0ff,stroke:#3b49df,color:#1e1b4b`;
+
+export async function renderDay4Diagrams(): Promise<Day4Diagrams> {
+  const rendered = await renderBatchWithMermaid([
+    { id: 'vdfn_day4_loop', source: DAY4_LOOP_SOURCE, themeVariables: DAY4_THEME },
+    { id: 'vdfn_day4_triage', source: DAY4_TRIAGE_SOURCE, themeVariables: DAY4_THEME },
+  ]);
+
+  return {
+    loop: {
+      source: DAY4_LOOP_SOURCE,
+      svg: rendered.vdfn_day4_loop,
+    },
+    triage: {
+      source: DAY4_TRIAGE_SOURCE,
+      svg: rendered.vdfn_day4_triage,
     },
   };
 }
