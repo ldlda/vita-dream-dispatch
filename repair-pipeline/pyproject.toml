@@ -2,12 +2,12 @@
 name = "vita-dream-repair-pipeline"
 version = "0.2.0"
 description = "Self-correcting creative pipeline over Vita Dream Dispatch MCP using FastMCP."
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
-    "fastmcp>=2.10.0",
-    "httpx>=0.28.0",
-    "numpy>=1.26.0",
-    "pillow>=10.0.0",
+    "fastmcp>=4.2.0",
+    "httpx>=0.29.0",
+    "numpy>=2.5.0",
+    "pillow>=13.0.0",
 ]
 
 [tool.uv]
