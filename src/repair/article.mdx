@@ -3,9 +3,10 @@ import RepairBench from '@/repair/RepairBench';
 import TelemetryCharts from '@/repair/TelemetryCharts';
 import TraceLedger from '@/repair/TraceLedger';
 
-<main class="repair-shell">
   <header class="repair-hero">
-    <h1>Triage the defect before you touch the pixels</h1>
+
+# Triage the defect before you touch the pixels
+
     <p class="repair-lead">Five local CPU gates inspect every Vita Dream <code>/api/mcp</code> render, route each failure to the cheapest repair tier, and roll back any edit that worsens a blocking check.</p>
     <div class="repair-spec-rail" role="list" aria-label="Pipeline benchmark summary">
       <div class="repair-spec-cell" role="listitem">
@@ -31,10 +32,10 @@ import TraceLedger from '@/repair/TraceLedger';
     <RepairBench client:load />
   </section>
 
-  <section id="architecture" class="repair-section">
+  <section class="repair-section">
     <div class="repair-prose">
 
-## Split detection, triage, and rollback
+## Split detection, triage, and rollback [#architecture]
 
 Blind prompt re-rolls burn credits on color drift a 140 ms pixel pass fixes, and trade spelling fixes for safe-zone collisions. Here, `detector.py` scores five deterministic gates on CPU, `repair_engine.py` dispatches the lowest tier that can clear the defect, and a lexicographic guard blocks regressions.
 
@@ -50,10 +51,10 @@ Blind prompt re-rolls burn credits on color drift a 140 ms pixel pass fixes, and
     </div>
   </section>
 
-  <section id="telemetry" class="repair-section">
+  <section class="repair-section">
     <div class="repair-prose">
 
-## Five live Solis Botanicals briefs
+## Five live Solis Botanicals briefs [#telemetry]
 
 End-to-end results against Vita Dream’s live Dispatch MCP across all three repair tiers—local LUT, artifact-anchored surgical edit (`refs: [artifact:<id>]`), and constrained regen.
 
@@ -71,10 +72,10 @@ End-to-end results against Vita Dream’s live Dispatch MCP across all three rep
     </div>
   </section>
 
-  <section id="findings" class="repair-section">
+  <section class="repair-section">
     <div class="repair-prose">
 
-## Four things that broke first
+## Four things that broke first [#findings]
 
     </div>
 
@@ -98,10 +99,10 @@ End-to-end results against Vita Dream’s live Dispatch MCP across all three rep
     </div>
   </section>
 
-  <section id="ledger" class="repair-section">
+  <section class="repair-section">
     <div class="repair-prose" style={{ marginBottom: 16 }}>
 
-## Routing rules and execution trace
+## Routing rules and execution trace [#ledger]
 
 Full triage table and per-iteration prompts, local ops, and gate measurements from `repair_results.json` and `trace.jsonl`.
 
@@ -109,4 +110,3 @@ Full triage table and per-iteration prompts, local ops, and gate measurements fr
 
     <TraceLedger client:load />
   </section>
-</main>

@@ -13,6 +13,13 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import evalData from './eval_results.json';
 
 export default function ArenaComparison() {
@@ -175,34 +182,36 @@ export default function ArenaComparison() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="block text-xs font-medium text-[#4d5966]">
-              Clip A
-              <select
-                value={clipAId}
-                onChange={(e) => setClipAId(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-[#d2d8dc] bg-white px-3 py-2 text-sm text-[#14191f]"
-              >
-                {clips.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label} ({c.tier1.pass ? 'T1 Pass' : 'T1 Fail'})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block text-xs font-medium text-[#4d5966]">
-              Clip B
-              <select
-                value={clipBId}
-                onChange={(e) => setClipBId(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-[#d2d8dc] bg-white px-3 py-2 text-sm text-[#14191f]"
-              >
-                {clips.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label} ({c.tier1.pass ? 'T1 Pass' : 'T1 Fail'})
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="block text-xs font-medium text-[#4d5966]">
+              <div className="mb-1">Clip A</div>
+              <Select value={clipAId} onValueChange={setClipAId}>
+                <SelectTrigger className="w-full border-[#d2d8dc] bg-white text-sm text-[#14191f]" aria-label="Select Clip A">
+                  <SelectValue placeholder="Select Clip A" />
+                </SelectTrigger>
+                <SelectContent position="popper">
+                  {clips.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.label} ({c.tier1.pass ? 'T1 Pass' : 'T1 Fail'})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="block text-xs font-medium text-[#4d5966]">
+              <div className="mb-1">Clip B</div>
+              <Select value={clipBId} onValueChange={setClipBId}>
+                <SelectTrigger className="w-full border-[#d2d8dc] bg-white text-sm text-[#14191f]" aria-label="Select Clip B">
+                  <SelectValue placeholder="Select Clip B" />
+                </SelectTrigger>
+                <SelectContent position="popper">
+                  {clips.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.label} ({c.tier1.pass ? 'T1 Pass' : 'T1 Fail'})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">

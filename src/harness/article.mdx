@@ -6,7 +6,6 @@ import {
 import { LiveTraceTimeline } from './components/LiveTraceTimeline';
 import { CAPTURE_METADATA } from './data/harnessData';
 
-<main class="page-shell">
   <section class="hero">
 
 # Reverse engineering Vita Dream's agent harness
@@ -22,11 +21,11 @@ import { CAPTURE_METADATA } from './data/harnessData';
 
   </section>
 
-  <section id="architecture" class="section-block">
+  <section class="section-block">
     <div class="section-header">
       <div>
 
-## Five-layer harness schematic
+## Five-layer harness schematic [#architecture]
 
 <p class="section-lead">How requests move from four client surfaces through sequenced orchestration, bifurcated web/MCP tooling, tiered brand memory, and safety plus human-in-the-loop gates.</p>
 
@@ -36,11 +35,11 @@ import { CAPTURE_METADATA } from './data/harnessData';
     <ArchitectureDiagramIsland client:load diagrams={props.diagrams} />
   </section>
 
-  <section id="trace" class="section-block">
+  <section class="section-block">
     <div class="section-header">
       <div>
 
-## Live chat turn waterfall
+## Live chat turn waterfall [#trace]
 
 <p class="section-lead">Measured wire timing from a real 12,242 ms Dream chat turn inspecting brand assets, playbooks, and memory with zero media generation. Click any span to inspect its frame behavior.</p>
 
@@ -50,11 +49,11 @@ import { CAPTURE_METADATA } from './data/harnessData';
     <LiveTraceTimeline client:load />
   </section>
 
-  <section id="telemetry" class="section-block">
+  <section class="section-block">
     <div class="section-header">
       <div>
 
-## Captured telemetry & coverage
+## Captured telemetry & coverage [#telemetry]
 
 <p class="section-lead">Quantitative breakdown of the 48-model org policy, all captured SSE frames from the live turn, and evidence coverage across the five harness subsystems.</p>
 
@@ -64,11 +63,11 @@ import { CAPTURE_METADATA } from './data/harnessData';
     <TelemetryChartsIsland client:load />
   </section>
 
-  <section id="hypotheses" class="section-block">
+  <section class="section-block">
     <div class="section-header">
       <div>
 
-## Evidence-tagged hypothesis ledger
+## Evidence-tagged hypothesis ledger [#hypotheses]
 
 <p class="section-lead">Thirteen falsifiable claims spanning orchestration, tool interfaces, context and memory, guardrails, and human handoffs. Each entry separates direct wire observations from inferences and opens its captured receipt.</p>
 
@@ -77,11 +76,3 @@ import { CAPTURE_METADATA } from './data/harnessData';
 
     <HypothesisLedgerIsland client:load />
   </section>
-
-  <footer class="page-footer">
-    <span>
-      Built from read-only captures of <code>dream.vita.day</code> (brand {CAPTURE_METADATA.brandSampled}) and official docs. Zero credentials stored.
-    </span>
-    <a href="../">All field notes</a>
-  </footer>
-</main>

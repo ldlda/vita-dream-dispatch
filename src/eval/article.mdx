@@ -4,9 +4,10 @@ import ScreeningRoom from '@/eval/ScreeningRoom';
 import ArenaComparison from '@/eval/ArenaComparison';
 import ValidationDashboard from '@/eval/ValidationDashboard';
 
-<main class="eval-shell">
 <header class="eval-hero">
-<h1>Gate the brand first. Rank winners with anchored Elo.</h1>
+
+# Gate the brand first. Rank winners with anchored Elo.
+
 <p class="eval-lead">
   Pure pairwise Elo (Chatbot Arena, Artificial Analysis) tells you which video looks punchier, not whether a brand can safely publish it. A 3-tier stack — deterministic brand/broadcast gates, an anchored Bradley-Terry arena, and failure-to-agent-knob routing — turns every rejected clip into an engineering fix.
 </p>
@@ -27,10 +28,10 @@ import ValidationDashboard from '@/eval/ValidationDashboard';
 <ScreeningRoom client:load />
 </section>
 
-<section id="architecture" class="eval-section">
+<section class="eval-section">
 <div class="eval-prose">
 
-## Why Elo alone ships broken ads
+## Why Elo alone ships broken ads [#architecture]
 
 Evaluating AI-generated branded video creatives has two distinct jobs: predicting whether a clip is **publish-ready** (an absolute bar) and telling engineers **which agent knob to fix next** (diagnostic attribution).
 
@@ -53,10 +54,10 @@ In our 8-clip real Vita Dream AI corpus for **Solis Botanicals** above (6 clips 
 </div>
 </section>
 
-<section id="arena" class="eval-section">
+<section class="eval-section">
 <div class="eval-prose">
 
-## Turning relative Elo into an absolute publish gate
+## Turning relative Elo into an absolute publish gate [#arena]
 
 Pairwise preference scales (Bradley-Terry / Elo) beat 1–5 Likert rubrics on creative taste because judges calibrate much better on "which hook grabs you faster?" than on "is this a 3.8 or a 4.2?" — especially when every pair is evaluated in both orders (`A/B` and `B/A`) to cancel position bias.
 
@@ -74,10 +75,10 @@ The classic flaw of Elo is that it is purely relative: if an agent regression ma
 <ArenaComparison client:load />
 </section>
 
-<section id="validation" class="eval-section">
+<section class="eval-section">
 <div class="eval-prose">
 
-## Validating the evaluator itself
+## Validating the evaluator itself [#validation]
 
 An eval system is only trustworthy when you evaluate the evaluator. Before trusting any automated judge to gate ad spend, we run a **controlled perturbation suite** where each failure mode is injected independently into real 9:16 renders and scored against human creative-director gold labels.
 
@@ -94,10 +95,10 @@ On the 6 candidate clips in this repo, an unguarded **Elo-Only Proxy Arena** hit
 <ValidationDashboard client:load />
 </section>
 
-<section id="attribution" class="eval-section">
+<section class="eval-section">
 <div class="eval-prose">
 
-## Guiding agent improvements without guesswork
+## Guiding agent improvements without guesswork [#attribution]
 
 A composite quality score ("74/100") tells nobody what code to change. Because every rejection in this architecture emits a typed failure code from either a deterministic gate or a pairwise hook loss, failures map 1-to-1 to an agent subsystem:
 
@@ -125,13 +126,3 @@ Generating the 8-clip corpus exposed an unorthodox production quirk worth docume
 />
 </div>
 </section>
-
-<footer class="eval-footer">
-  <div>
-    Reproducible Python harness: <a href="https://github.com/ldlda/vita-dream-dispatch/tree/main/eval-harness" target="_blank" rel="noopener noreferrer">eval-harness/run_eval.py</a> · Video corpus release (0 B in git): <a href="https://github.com/ldlda/vita-dream-dispatch/releases/tag/day-3-eval-assets" target="_blank" rel="noopener noreferrer">day-3-eval-assets</a>
-  </div>
-  <div>
-    <a href="/vita-dream-dispatch/">Back to Field Notes Archive</a>
-  </div>
-</footer>
-</main>

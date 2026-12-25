@@ -37,6 +37,16 @@ const diagrams = await renderDay3Diagrams();
         { label: 'Agent knobs', href: '#attribution' },
       ]}
     />
-    <EvalArticle diagrams={diagrams} />
+    <main class="eval-shell">
+      <EvalArticle diagrams={diagrams} />
+      <footer class="eval-footer">
+        <div>
+          Reproducible Python harness: <a href="https://github.com/ldlda/vita-dream-dispatch/tree/main/eval-harness" target="_blank" rel="noopener noreferrer">eval-harness/run_eval.py</a> · Video corpus release (0 B in git): <a href="https://github.com/ldlda/vita-dream-dispatch/releases/tag/day-3-eval-assets" target="_blank" rel="noopener noreferrer">day-3-eval-assets</a>
+        </div>
+        <div>
+          <a href="/vita-dream-dispatch/">Back to Field Notes Archive</a>
+        </div>
+      </footer>
+    </main>
   </body>
 </html>

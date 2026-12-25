@@ -37,6 +37,8 @@ const diagrams = await renderDay4Diagrams();
         { label: 'Trace ledger', href: '#ledger' },
       ]}
     />
-    <RepairArticle diagrams={diagrams} />
+    <main class="repair-shell">
+      <RepairArticle diagrams={diagrams} />
+    </main>
   </body>
 </html>
