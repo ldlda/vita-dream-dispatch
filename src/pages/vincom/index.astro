@@ -1,0 +1,42 @@
+---
+import SiteTopBar from '@/components/SiteTopBar.astro';
+import VincomArticle from '@/vincom/article.mdx';
+import { renderDay5Diagrams } from '@/lib/diagrams';
+import '@/styles/shadcn.css';
+import '@/vincom/styles.css';
+
+const diagrams = await renderDay5Diagrams();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sell Dream to Vincom Retail — Land, Habit & 88-Mall Expansion Playbook</title>
+    <meta
+      name="description"
+      content="Enterprise GTM and expansion playbook for selling Vita Dream to Vincom Retail: 1-mall seasonal wedge, weekly Routines habit loop, 4 format-tiered workspaces, tenant co-op monetization, and credit/governance simulator."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <SiteTopBar
+      dayLabel="Day 5"
+      accent="#9E1B24"
+      sections={[
+        { label: 'Deal simulator', href: '#simulator' },
+        { label: '3-phase playbook', href: '#playbook' },
+        { label: 'Workflows', href: '#workflows' },
+        { label: 'Governance', href: '#governance' },
+        { label: 'Expansion', href: '#expansion' },
+      ]}
+    />
+    <VincomArticle diagrams={diagrams} />
+  </body>
+</html>

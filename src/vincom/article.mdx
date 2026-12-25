@@ -1,0 +1,96 @@
+import { DiagramViewer } from '@/components/DiagramViewer';
+import { ExpansionWorkbench } from './ExpansionWorkbench';
+import { PlaybookExplorer } from './PlaybookExplorer';
+import { ExpansionCharts } from './ExpansionCharts';
+
+<main className="vc-shell">
+  <header className="vc-header">
+    <h1>Win one flagship mall, then automate all 88.</h1>
+    <p className="vc-header-sub">
+      Why <strong>Vincom Retail</strong> is Vita Dream’s highest-retention Vingroup account:
+      88 malls across 48 provinces running non-stop seasonal, weekend, and tenant co-op promos —
+      and the 3-phase playbook that turns a 2-week localization pilot into a 10M+ credit Enterprise org.
+    </p>
+  </header>
+
+  <div id="simulator" style={{ scrollMarginTop: '76px' }}>
+    <ExpansionWorkbench client:load />
+  </div>
+
+  <section className="vc-section" id="playbook">
+    <div className="vc-section-head">
+      <h2>The 3-phase Land, Habit & Expand playbook</h2>
+      <p>
+        Pitching an 88-mall AI transformation on Day 1 stalls in Vingroup procurement for nine months.
+        Instead, land on one peak-season localization bottleneck at a flagship Mega Mall, lock in
+        weekly <strong>Routines</strong> by Day 45 so usage never cliffs after Tet, then expand
+        horizontally across all four retail formats and vertically into tenant co-marketing.
+      </p>
+    </div>
+
+    <PlaybookExplorer client:load />
+
+    <div className="vc-diagram-card">
+      <DiagramViewer
+        client:load
+        svg={props.diagrams.flywheel.svg}
+        source={props.diagrams.flywheel.source}
+        title="Vincom Retail land-and-expand flywheel"
+        caption="Each phase has a hard proof gate before pitching the next credit tier — culminating in a warm Vingroup cross-sell to Vinhomes and GSM."
+      />
+    </div>
+  </section>
+
+  <section className="vc-section" id="governance">
+    <div className="vc-section-head">
+      <h2>Governance architecture: how HQ keeps 88 malls on-brand and on-budget</h2>
+      <p>
+        Enterprise retail deals don’t churn because the AI draws ugly pictures — they churn when
+        branch teams go rogue on brand rules, leak unapproved ad spend, or burn the central budget
+        in week one. Vita Dream’s real RBAC, Org credit caps, and sequential approvals close all three
+        risks out of the box.
+      </p>
+    </div>
+
+    <div className="vc-prose">
+      <p>
+        Under one <strong>Vincom Retail Organization</strong>, HQ Brand Operations holds{' '}
+        <code>Admin</code> across four format-tiered Brand workspaces (Center, Mega Mall, Plaza,
+        Vincom+), controlling the 60,000-character Brand Guidelines, master 500 MP PSD/Figma assets,
+        48-model router toggles, and Content Safety thresholds. Local mall coordinators operate as{' '}
+        <code>Editor</code>: they run locked <code>Ask → Repeat</code> Workflows without touching
+        guidelines or model policies. Mall Directors and anchor tenant brand managers join as{' '}
+        <code>Viewer</code> approvers — zero spend risk, full <code>One after another</code>{' '}
+        sign-off trail, and every external ad action pauses in <code>Off, not running</code> state
+        with a hash-chained <code>/audit</code> record.
+      </p>
+    </div>
+
+    <div className="vc-diagram-card">
+      <DiagramViewer
+        client:load
+        svg={props.diagrams.governance.svg}
+        source={props.diagrams.governance.source}
+        title="Multi-mall RBAC, credit caps & sequential approval topology"
+        caption="One central Org credit pool governs 4 format-tiered Brands, preventing budget blowups across 48 provinces while letting anchor tenants approve co-op kits safely."
+      />
+    </div>
+  </section>
+
+  <section className="vc-section" id="expansion">
+    <div className="vc-section-head">
+      <h2>12-month credit expansion & churn-defense playbook</h2>
+      <p>
+        Static localization wins the pilot, but <strong>Routines</strong> drive weekly retention
+        and <strong>DOOH video + Tenant Co-Op</strong> drive Net Revenue Retention past 5×.
+      </p>
+    </div>
+
+    <ExpansionCharts client:load />
+  </section>
+
+  <footer className="vc-footer">
+    <span>Day 5 · Sell Dream to a Vin brand — Vincom Retail GTM & Expansion Strategy</span>
+    <span>Grounded in verified Vita Dream platform limits, credit ranges, RBAC & Routines specs</span>
+  </footer>
+</main>
