@@ -1,7 +1,7 @@
 import { DiagramViewer } from '@/components/DiagramViewer';
 import { ExpansionWorkbench } from './ExpansionWorkbench';
-import { PlaybookExplorer } from './PlaybookExplorer';
-import { ExpansionCharts } from './ExpansionCharts';
+import { ExpansionChart } from './ExpansionChart';
+import { MdxAccordionDeck, MdxTabDeck } from './MdxDecks';
 
 # Win one flagship mall, then automate all 88.
 
@@ -15,7 +15,67 @@ Why **Vincom Retail** is Vita Dream’s highest-retention Vingroup account: 88 m
 
 Pitching an 88-mall AI transformation on Day 1 stalls in Vingroup procurement for nine months. Instead, land on one peak-season localization bottleneck at a flagship Mega Mall, lock in weekly **Routines** by Day 45 so usage never cliffs after Tet, then expand horizontally across all four retail formats and vertically into tenant co-marketing.
 
-<PlaybookExplorer client:load />
+<MdxTabDeck
+  client:load
+  ariaLabel="Select rollout phase"
+  items={[
+    { id: 'wedge', label: 'Phase 1 (Days 1–30)' },
+    { id: 'habit', label: 'Phase 2 (Days 31–90)' },
+    { id: 'expand', label: 'Phase 3 (Months 4–12)' },
+  ]}
+>
+  <div slot="wedge">
+
+### Land on one seasonal bottleneck, not a platform pitch
+
+**Buyer & champion:** HQ Brand Operations Manager + Flagship Mega Mall Marketing Lead.
+**Objective:** Take 1 agency Master KV and ship 40 localized mall + tenant assets in **48 hours** instead of 10 business days.
+
+**Exact Vita Dream primitives deployed:**
+- **Brand Guidelines** (60k char limit) loaded with Vincom Mega Mall palette, typography & safe-zone rules.
+- **Brand Assets** holding master PSD / `.fig` / `.ttf` fonts (up to 500 MP / 2 GB) so local staff never touch raw files.
+- **1 reusable Playbook (`SKILL.md`)** encoding LED, standee, Zalo OA & 9:16 Reels layout rules.
+- **1 Workflow DAG:** `Ask` (mall, dates, tenant offer) → `Repeat` (formats) → `Image` → `Approval` → `Finalize`.
+
+> **Why they come back:** Side-by-side bake-off during a live retail peak — cut HQ rejection rounds from 3+ down to 0–1.
+> **Graduation gate:** Pilot mall ships ≥30 approved assets with &lt;10% HQ rework → unlock 12-mall regional cluster (`Welcome 100K` → `Starter 500K cr/mo`).
+
+  </div>
+  <div slot="habit">
+
+### Turn one-off prompting into weekly automated Routines
+
+**Buyer & champion:** Regional Marketing Directors (North & South) + Creative Ops Lead.
+**Objective:** Make Dream the Monday-morning operating system for 12 flagship malls so usage survives after the seasonal spike.
+
+**Exact Vita Dream primitives deployed:**
+- **Scheduled Routine (Wed 09:00):** generates Weekend Footfall Packs for all 12 malls automatically.
+- **Data-Change Routine (Open-Meteo poll):** triggers Rainy-Day Cinema + Indoor F&B bundles when rain hits HCMC/Hanoi.
+- **Sequential Approval Queue (`One after another`):** Local Editor → HQ Brand Admin → Mall Director (`Viewer`).
+- **Gallery + Tags** replacing chaotic Zalo/Drive folders as the single source of approved mall creative.
+
+> **Why they come back:** Routines drop ready-to-approve weekend packs into each Mall Director’s inbox every Wednesday. Switching away means going back to manual resizing.
+> **Graduation gate:** 80%+ weekly active mall teams across the 12-mall cluster and 3+ live Routines (`Pro 2M` → `Advanced 5M cr/mo` with per-mall credit caps).
+
+  </div>
+  <div slot="expand">
+
+### Roll out all 88 malls, monetize tenants, and cross-sell Vingroup
+
+**Buyer & champion:** Vincom Retail CMO, Procurement & Vingroup Digital Transformation.
+**Objective:** Scale across all 48 provinces while adding new credit-consuming modalities (DOOH video, voiceover, paid social) and tenant co-op seats.
+
+**Exact Vita Dream primitives deployed:**
+- **4 format-tiered Brand workspaces** under 1 Org credit pool with per-brand and per-member spend caps.
+- **Tenant Co-Op Portal:** anchor tenants (Uniqlo, CGV, Haidilao, Highlands) invited as `Viewer` approvers on co-branded promos.
+- **Facebook Ads & TikTok Ads Connectors** with default `Off, not running` HITL spend guardrails.
+- **Hash-chained `/audit` ledger + Content Safety thresholds** satisfying Vingroup corporate compliance.
+
+> **Why they come back:** Multi-year Gallery memory + 10+ institutional Playbooks + a tenant co-op loop that makes Dream self-funding.
+> **Graduation gate:** Enterprise contract (`10M+ cr/mo`) + warm intro from Vincom Retail CMO to **Vinhomes** (co-located townships) and **GSM** (mall pickup co-promos).
+
+  </div>
+</MdxTabDeck>
 
 <div className="vc-diagram-card">
   <DiagramViewer
@@ -27,11 +87,87 @@ Pitching an 88-mall AI transformation on Day 1 stalls in Vingroup procurement fo
   />
 </div>
 
+## Four Vincom workflows mapped to real Dream primitives
+
+Every workflow below uses capabilities verified on live `dream.vita.day` — and flags the real platform limits we must design around so the rollout does not stall.
+
+<MdxTabDeck
+  client:load
+  ariaLabel="Select Vincom workflow blueprint"
+  desktopCols={4}
+  items={[
+    { id: 'seasonal', label: '1. 88-Mall Seasonal Cascade' },
+    { id: 'rainy', label: '2. Rainy-Day Indoor Push' },
+    { id: 'coop', label: '3. Tenant Co-Op Portal' },
+    { id: 'dooh', label: '4. DOOH & 9:16 Reels' },
+  ]}
+>
+  <div slot="seasonal">
+
+**Trigger:** HQ Master KV drops (Tet, 8/3, Black Friday, Christmas) · **Surface:** Workflow DAG (`Ask → Repeat → Image → Approval → Finalize`) · **Footprint:** `~5,200 cr / mall pack`
+
+1. HQ uploads master PSD/PNG to Brand Assets (up to 500 MP preserved).
+2. Local Editor fills `Ask` form: mall name, promo dates, participating tenants, required aspect ratios.
+3. `Repeat` node fans out 8 placements with `@Brand guidelines` + `vincom-localization` Playbook pinned.
+4. Sequential Approval pauses run: HQ Brand Ops → Mall Director → Finalize to Gallery.
+
+> **Verified Dream caveat:** Workflows do **not** auto-inject Brand Guidelines. Explicitly pin `@Brand guidelines (whole document)` on every `Image`/`Write` node in the HQ template.
+
+  </div>
+  <div slot="rainy">
+
+**Trigger:** Data-Change Routine polls Open-Meteo JSON every 30 min · **Surface:** Routine (`When data changes`) + Ad Connector draft · **Footprint:** `~2,600 cr / city bundle`
+
+1. Routine polls Open-Meteo precipitation threshold for HCMC/Hanoi districts.
+2. Cold-start brief loads `rainy-day-indoor` Playbook + F&B/Cinema tenant vouchers.
+3. Generates 4:5 Facebook post + 9:16 Story + Zalo OA banner.
+4. Ad Connector drafts campaign as `Off, not running` — Local Editor clicks **Approve** to activate spend.
+
+> **Verified Dream caveat:** Data-change Routines enforce a `≥60 min` cooldown and max `20` active Routines per brand — group malls by city weather zone (Hanoi, HCMC, Da Nang, Hai Phong) instead of 1 routine per mall.
+
+  </div>
+  <div slot="coop">
+
+**Trigger:** Webhook Routine from Vincom Tenant Portal / CRM · **Surface:** Routine Webhook (`Bearer` / `X-PAM-Secret` + `Idempotency-Key`) + `Viewer` Approval · **Footprint:** `~3,250 cr / co-op kit`
+
+1. Tenant submits offer + logo via Vincom portal → `POST` webhook with `Idempotency-Key`.
+2. Dream runs `tenant-cobrand` Playbook balancing Vincom crimson header + tenant hero product.
+3. Sequential Approval routes to Tenant `Viewer` first, then Vincom Mall Manager.
+4. Approved kit exports with public expiring share link for mall LED + tenant social.
+
+> **Verified Dream caveat:** Routine webhooks rate-limit at `1 run / 10 min` per routine and Cloudflare WAF blocks default `Python-urllib` User-Agents. Pass a custom `User-Agent` + `Idempotency-Key`.
+
+  </div>
+  <div slot="dooh">
+
+**Trigger:** Monthly festival & mega-sale motion push · **Surface:** Workflow (`Image → Video + Voiceover + Music → Approval`) · **Footprint:** `~5,000 cr / 6s clip + VO/music`
+
+1. Select approved static KV from Gallery as first-frame anchor.
+2. Generate 6s 9:16 motion clip + `<200 cr/min` Vietnamese VO + `72 cr` background track.
+3. Review inside Approval queue alongside static formats before atrium LED upload.
+4. Archive superseded cuts via `unkeep` without losing audit history.
+
+> **Verified Dream caveat:** Model policy (`/model-policy`) lets HQ pin native-audio video models (e.g., Veo 3.1 Lite) and block runaway high-cost models for local mall teams.
+
+  </div>
+</MdxTabDeck>
+
+## Why 4 format-tiered Brand workspaces beat 88 separate brands
+
+Spinning up 88 independent Dream brands fragments guidelines and blows up admin overhead. Grouping Vincom Retail’s 88 malls into 4 format-tiered Brand workspaces under one Organization keeps HQ governance tight while matching each tier’s creative tempo.
+
+| Vincom Format | Malls | Retail Positioning | Dream Workspace Setup | Primary Outputs |
+| :--- | ---: | :--- | :--- | :--- |
+| **Vincom Center** | `6` | CBD luxury & flagship retail (Dong Khoi, Ba Trieu, Metropolis) | Brand #1 · Luxury Guidelines + strict serif/editorial Playbook | High-res LED atrium, VIP Zalo OA, luxury tenant lookbooks |
+| **Vincom Mega Mall** | `7` | Destination townships (Royal City, Times City, Ocean City, Smart City, Grand Park) | Brand #2 · Event & Family Playbook + 9:16 Reels video templates | Mega facade DOOH, weekend festival kits, cinema/F&B bundles |
+| **Vincom Plaza** | `61` | Provincial anchors across 48 cities — highest localization volume | Brand #3 · Locked Localization Workflow (`Ask → Repeat → Approval`) | Local Facebook pages, elevator LCDs, regional holiday standees |
+| **Vincom+** | `14` | Neighborhood convenience hubs with lean local staffing | Brand #4 · Zero-design-skill Routine packs (scheduled weekly) | In-mall posters, Zalo local promos, WinMart/F&B cross-coupons |
+
 ## Governance architecture: how HQ keeps 88 malls on-brand and on-budget
 
 Enterprise retail deals don’t churn because the AI draws ugly pictures — they churn when branch teams go rogue on brand rules, leak unapproved ad spend, or burn the central budget in week one. Vita Dream’s real RBAC, Org credit caps, and sequential approvals close all three risks out of the box.
 
-Under one **Vincom Retail Organization**, HQ Brand Operations holds `Admin` across four format-tiered Brand workspaces (Center, Mega Mall, Plaza, Vincom+), controlling the 60,000-character Brand Guidelines, master 500 MP PSD/Figma assets, 48-model router toggles, and Content Safety thresholds. Local mall coordinators operate as `Editor`: they run locked `Ask → Repeat` Workflows without touching guidelines or model policies. Mall Directors and anchor tenant brand managers join as `Viewer` approvers — zero spend risk, full `One after another` sign-off trail, and every external ad action pauses in `Off, not running` state with a hash-chained `/audit` record.
+Under one **Vincom Retail Organization**, HQ Brand Operations holds `Admin` across four format-tiered Brand workspaces, controlling the 60,000-character Brand Guidelines, master 500 MP PSD/Figma assets, 48-model router toggles, and Content Safety thresholds. Local mall coordinators operate as `Editor`: they run locked `Ask → Repeat` Workflows without touching guidelines or model policies. Mall Directors and anchor tenant brand managers join as `Viewer` approvers — zero spend risk, full `One after another` sign-off trail, and every external ad action pauses in `Off, not running` state with a hash-chained `/audit` record.
 
 <div className="vc-diagram-card">
   <DiagramViewer
@@ -47,4 +183,55 @@ Under one **Vincom Retail Organization**, HQ Brand Operations holds `Admin` acro
 
 Static localization wins the pilot, but **Routines** drive weekly retention and **DOOH video + Tenant Co-Op** drive Net Revenue Retention past 5×.
 
-<ExpansionCharts client:load />
+<div className="vc-chart-grid">
+  <ExpansionChart client:load />
+
+  <MdxAccordionDeck
+    client:load
+    heading="Objection & churn-defense playbook"
+    subtitle="The four conversations that stall Vingroup deals — and the exact Dream controls that close them."
+    items={[
+      { id: 'canva', badge: 'HQ Marketing Lead', title: '“Our local mall coordinators already resize templates in Canva.”' },
+      { id: 'budget', badge: 'Vingroup Procurement & Finance', title: '“If 88 mall teams get AI video tools, they’ll burn our monthly credit pool in week one.”' },
+      { id: 'brand', badge: 'Corporate Brand & Legal', title: '“What stops a provincial coordinator from publishing an unapproved promo or leaking spend?”' },
+      { id: 'churn', badge: 'Vita Dream Sales / CS (Internal Risk)', title: '“What if Vincom runs one big Tet sprint on Dream and goes quiet in March?”' },
+    ]}
+  >
+    <div slot="canva">
+
+**Underlying fear:** Paying for overlapping seat licenses while staff still fall back to Canva.
+
+**Response:** Keep Canva or agencies for bespoke one-offs. Dream owns the 88-mall localization cascade, scheduled weekly Routines, and sequential HQ sign-off that Canva templates cannot run autonomously — and Dream even connects to Canva via its built-in Connector.
+
+*Dream proof:* Workflow DAG `Repeat` node + scheduled Routines + Canvas Editor layer tweaks.
+
+    </div>
+    <div slot="budget">
+
+**Underlying fear:** Uncapped usage-based spend and surprise overages across provincial branches.
+
+**Response:** Dream’s single Organization credit pool supports hard per-brand and per-member caps, plus Admin model policies (`/model-policy`) that restrict provincial teams to cost-efficient image models while reserving video credits for Center & Mega Mall teams.
+
+*Dream proof:* Org credit pool + per-brand/per-member caps + 48-model router toggles.
+
+    </div>
+    <div slot="brand">
+
+**Underlying fear:** Public brand embarrassment or unauthorized Meta/TikTok ad spend.
+
+**Response:** Role separation is hard-enforced: local staff are `Editor`s (cannot touch Brand Guidelines or Content Safety). External ad connectors default every new campaign to `Off, not running` until an explicit human Approve click — and every governance action is logged in a hash-chained `/audit` trail.
+
+*Dream proof:* `Viewer`/`Editor`/`Admin` RBAC + Content Safety + Off-by-default ad HITL + `/audit`.
+
+    </div>
+    <div slot="churn">
+
+**Underlying fear:** Post-campaign usage cliff — the #1 killer of creative AI SaaS.
+
+**Response:** Never declare victory after a seasonal campaign. By Day 45, wire at least 3 recurring Routines (Wednesday Weekend Pack, Weather-triggered F&B/Cinema push, Tenant Grand Opening webhook) so Dream delivers ready-to-approve drafts every week without anyone remembering to open a chat.
+
+*Dream proof:* Routines (schedule + data-change + webhook) + Gallery institutional memory.
+
+    </div>
+  </MdxAccordionDeck>
+</div>

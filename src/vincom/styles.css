@@ -135,6 +135,111 @@ body {
   scroll-margin-top: 76px;
 }
 
+/* Native Markdown elements inside MDX panels, accordions, and article body */
+.vc-article > table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--vc-surface);
+  border: 1px solid var(--vc-line);
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 0.88rem;
+  margin-top: 16px;
+  display: block;
+  overflow-x: auto;
+}
+
+.vc-article > table thead th {
+  text-align: left;
+  font-weight: 650;
+  color: var(--vc-ink);
+  background: #f6f4ef;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--vc-line);
+  white-space: nowrap;
+}
+
+.vc-article > table tbody td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--vc-line);
+  color: var(--vc-muted);
+  vertical-align: top;
+}
+
+.vc-article > table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.vc-article > table tbody td:first-child {
+  color: var(--vc-ink);
+  white-space: nowrap;
+}
+
+.vc-article > table tbody td:nth-child(2) code {
+  color: var(--vc-crimson);
+  font-weight: 700;
+  background: var(--vc-crimson-soft);
+  border-color: var(--vc-crimson-border);
+}
+
+.vc-mdx-panel h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 10px;
+  color: var(--vc-ink);
+}
+
+.vc-mdx-panel p,
+.vc-mdx-accordion p {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+  line-height: 1.58;
+  color: #26272b;
+}
+
+.vc-mdx-panel ul,
+.vc-mdx-panel ol {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: #26272b;
+}
+
+.vc-mdx-panel ul {
+  list-style: disc;
+}
+
+.vc-mdx-panel ol {
+  list-style: decimal;
+}
+
+.vc-mdx-panel blockquote {
+  margin: 14px 0 0;
+  border-left: 3px solid var(--vc-brass);
+  background: var(--vc-brass-soft);
+  padding: 10px 14px;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.85rem;
+  color: #46351a;
+  line-height: 1.55;
+}
+
+.vc-mdx-panel blockquote p:last-child,
+.vc-mdx-accordion p:last-child {
+  margin-bottom: 0;
+}
+
+.vc-mdx-accordion em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--vc-crimson);
+  font-size: 0.82rem;
+}
+
 .vc-section-head {
   max-width: 72ch;
   margin-bottom: 20px;
