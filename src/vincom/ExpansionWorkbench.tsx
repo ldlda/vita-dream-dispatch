@@ -2,6 +2,14 @@ import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Slider } from '@/components/ui/slider';
+import {
   CREDIT_UNIT_COSTS,
   DREAM_PLANS,
   ROLLOUT_PRESETS,
@@ -29,13 +37,15 @@ export function ExpansionWorkbench() {
     setVideoMix(preset.videoMix);
   };
 
+  const applyPresetById = (id: string) => {
+    const found = ROLLOUT_PRESETS.find((p) => p.id === id);
+    if (found) applyPreset(found);
+  };
+
   const calc = useMemo(() => {
-    // 8 localized static placements per mall campaign (LED, standee, elevator, Zalo, FB, Story, voucher, tent card)
     const staticAssets = malls * campaignsPerMonth * 8;
-    // Tenant co-op campaigns add 4 extra localized assets per co-op campaign
     const coopCampaigns = Math.round(malls * campaignsPerMonth * (tenantCoopRatio / 100));
     const coopAssets = coopCampaigns * 4;
-    // Video/DOOH mix converts a fraction of campaigns into 6s motion clips + VO/music
     const videoClips = Math.max(1, Math.round(malls * campaignsPerMonth * (videoMix / 100)));
 
     const staticCredits = staticAssets * CREDIT_UNIT_COSTS.imageVariant;
@@ -50,16 +60,13 @@ export function ExpansionWorkbench() {
 
     const utilizationPct = Math.min(100, Math.round((totalCredits / plan.monthlyCredits) * 100));
 
-    // Role topology
     const admins = malls <= 3 ? 2 : malls <= 15 ? 4 : 8;
     const editors = Math.max(3, Math.round(malls * 1.4));
     const viewers = Math.max(3, malls + Math.round(malls * (tenantCoopRatio / 100) * 2));
 
-    // Legacy turnaround vs Dream workflow
     const legacyDays = malls <= 3 ? '10 business days' : malls <= 15 ? '14 business days' : '3+ weeks';
     const dreamTime = malls <= 3 ? '48 hours' : malls <= 15 ? '4 hours (Routine)' : 'Same-day cascade';
 
-    // Next expansion trigger
     let expansionTrigger =
       'Pilot gate: hit >=30 approved assets with <10% HQ rework -> unlock 12-mall Hanoi/HCMC Pro cluster.';
     if (malls > 3 && malls <= 20) {
@@ -100,7 +107,25 @@ export function ExpansionWorkbench() {
         <div className="vc-workbench-title">
           Vincom Retail Deal-Desk Simulator · Land → Habit → 88-Mall Expansion
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+
+        {/* Mobile shadcn Select */}
+        <div className="w-full sm:hidden">
+          <Select value={activePreset} onValueChange={applyPresetById}>
+            <SelectTrigger className="w-full bg-white" aria-label="Choose rollout preset">
+              <SelectValue placeholder="Choose rollout stage" />
+            </SelectTrigger>
+            <SelectContent position="popper">
+              {ROLLOUT_PRESETS.map((preset) => (
+                <SelectItem key={preset.id} value={preset.id}>
+                  {preset.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Desktop preset buttons */}
+        <div className="hidden sm:flex sm:flex-wrap sm:gap-2">
           {ROLLOUT_PRESETS.map((preset) => (
             <Button
               key={preset.id}
@@ -124,78 +149,68 @@ export function ExpansionWorkbench() {
 
           <div className="vc-slider-row">
             <div className="vc-slider-head">
-              <label htmlFor="vc-malls" className="vc-slider-label">
-                Active Vincom malls
-              </label>
+              <span className="vc-slider-label">Active Vincom malls</span>
               <span className="vc-slider-val">{malls} / 88 malls</span>
             </div>
-            <input
-              id="vc-malls"
-              type="range"
+            <Slider
+              aria-label="Active Vincom malls"
               min={1}
               max={88}
-              value={malls}
-              onChange={(e) => {
+              step={1}
+              value={[malls]}
+              onValueChange={([v]) => {
                 setActivePreset('pilot');
-                setMalls(Number(e.target.value));
+                setMalls(v);
               }}
-              className="vc-range"
+              className="py-1.5"
             />
           </div>
 
           <div className="vc-slider-row">
             <div className="vc-slider-head">
-              <label htmlFor="vc-campaigns" className="vc-slider-label">
-                Campaigns per mall / month
-              </label>
+              <span className="vc-slider-label">Campaigns per mall / month</span>
               <span className="vc-slider-val">{campaignsPerMonth} / mo</span>
             </div>
-            <input
-              id="vc-campaigns"
-              type="range"
+            <Slider
+              aria-label="Campaigns per mall per month"
               min={2}
               max={12}
-              value={campaignsPerMonth}
-              onChange={(e) => setCampaignsPerMonth(Number(e.target.value))}
-              className="vc-range"
+              step={1}
+              value={[campaignsPerMonth]}
+              onValueChange={([v]) => setCampaignsPerMonth(v)}
+              className="py-1.5"
             />
           </div>
 
           <div className="vc-slider-row">
             <div className="vc-slider-head">
-              <label htmlFor="vc-coop" className="vc-slider-label">
-                Tenant co-op campaign share
-              </label>
+              <span className="vc-slider-label">Tenant co-op campaign share</span>
               <span className="vc-slider-val">{tenantCoopRatio}% co-branded</span>
             </div>
-            <input
-              id="vc-coop"
-              type="range"
+            <Slider
+              aria-label="Tenant co-op campaign share"
               min={0}
               max={80}
               step={5}
-              value={tenantCoopRatio}
-              onChange={(e) => setTenantCoopRatio(Number(e.target.value))}
-              className="vc-range"
+              value={[tenantCoopRatio]}
+              onValueChange={([v]) => setTenantCoopRatio(v)}
+              className="py-1.5"
             />
           </div>
 
           <div className="vc-slider-row">
             <div className="vc-slider-head">
-              <label htmlFor="vc-video" className="vc-slider-label">
-                DOOH & 9:16 Reels video mix
-              </label>
+              <span className="vc-slider-label">DOOH & 9:16 Reels video mix</span>
               <span className="vc-slider-val">{videoMix}% motion</span>
             </div>
-            <input
-              id="vc-video"
-              type="range"
+            <Slider
+              aria-label="DOOH and 9:16 Reels video mix"
               min={0}
               max={60}
               step={5}
-              value={videoMix}
-              onChange={(e) => setVideoMix(Number(e.target.value))}
-              className="vc-range"
+              value={[videoMix]}
+              onValueChange={([v]) => setVideoMix(v)}
+              className="py-1.5"
             />
           </div>
 
@@ -247,6 +262,8 @@ export function ExpansionWorkbench() {
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '6px',
                 fontSize: '0.82rem',
                 marginBottom: '6px',
               }}

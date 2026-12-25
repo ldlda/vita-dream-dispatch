@@ -1,5 +1,12 @@
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Table,
@@ -11,17 +18,46 @@ import {
 } from '@/components/ui/table';
 import { PLAYBOOK_PHASES, VINCOM_FORMATS, WORKFLOW_BLUEPRINTS } from './data';
 
+const BLUEPRINT_LABELS: Record<string, string> = {
+  'seasonal-cascade': '1. 88-Mall Seasonal Cascade',
+  'rainy-day-footfall': '2. Rainy-Day Indoor Push',
+  'tenant-coop': '3. Tenant Co-Op Portal',
+  'dooh-reels': '4. DOOH & 9:16 Reels',
+};
+
 export function PlaybookExplorer() {
-  const [selectedBlueprint, setSelectedBlueprint] = useState(WORKFLOW_BLUEPRINTS[0].id);
+  const [selectedPhase, setSelectedPhase] = useState<string>('wedge');
+  const [selectedBlueprint, setSelectedBlueprint] = useState<string>(WORKFLOW_BLUEPRINTS[0].id);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '36px' }}>
       {/* 3-Phase Land / Habit / Expand Stepper */}
       <div>
-        <Tabs defaultValue="wedge">
-          <TabsList className="w-full justify-start flex-wrap h-auto gap-1 p-1">
+        <Tabs value={selectedPhase} onValueChange={setSelectedPhase}>
+          {/* Mobile shadcn Select */}
+          <div className="mb-2 sm:hidden">
+            <Select value={selectedPhase} onValueChange={setSelectedPhase}>
+              <SelectTrigger className="w-full bg-white" aria-label="Select rollout phase">
+                <SelectValue placeholder="Select rollout phase" />
+              </SelectTrigger>
+              <SelectContent position="popper">
+                {PLAYBOOK_PHASES.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.phase} ({p.window})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Desktop shadcn TabsList */}
+          <TabsList className="hidden sm:grid sm:w-full sm:grid-cols-3 group-data-[orientation=horizontal]/tabs:h-auto gap-1 p-1">
             {PLAYBOOK_PHASES.map((p) => (
-              <TabsTrigger key={p.id} value={p.id} className="text-sm px-3 py-1.5">
+              <TabsTrigger
+                key={p.id}
+                value={p.id}
+                className="h-auto whitespace-normal py-2 px-3 text-sm"
+              >
                 {p.phase} ({p.window})
               </TabsTrigger>
             ))}
@@ -110,11 +146,33 @@ export function PlaybookExplorer() {
         </div>
 
         <Tabs value={selectedBlueprint} onValueChange={setSelectedBlueprint}>
-          <TabsList className="w-full justify-start flex-wrap h-auto gap-1 p-1">
-            <TabsTrigger value="seasonal-cascade">1. 88-Mall Seasonal Cascade</TabsTrigger>
-            <TabsTrigger value="rainy-day-footfall">2. Rainy-Day Indoor Push</TabsTrigger>
-            <TabsTrigger value="tenant-coop">3. Tenant Co-Op Portal</TabsTrigger>
-            <TabsTrigger value="dooh-reels">4. DOOH & 9:16 Reels</TabsTrigger>
+          {/* Mobile shadcn Select */}
+          <div className="mb-2 sm:hidden">
+            <Select value={selectedBlueprint} onValueChange={setSelectedBlueprint}>
+              <SelectTrigger className="w-full bg-white" aria-label="Select Vincom workflow blueprint">
+                <SelectValue placeholder="Select workflow blueprint" />
+              </SelectTrigger>
+              <SelectContent position="popper">
+                {WORKFLOW_BLUEPRINTS.map((bp) => (
+                  <SelectItem key={bp.id} value={bp.id}>
+                    {BLUEPRINT_LABELS[bp.id]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Desktop shadcn TabsList */}
+          <TabsList className="hidden sm:grid sm:w-full sm:grid-cols-2 lg:grid-cols-4 group-data-[orientation=horizontal]/tabs:h-auto gap-1 p-1">
+            {WORKFLOW_BLUEPRINTS.map((bp) => (
+              <TabsTrigger
+                key={bp.id}
+                value={bp.id}
+                className="h-auto whitespace-normal py-2 px-3 text-sm"
+              >
+                {BLUEPRINT_LABELS[bp.id]}
+              </TabsTrigger>
+            ))}
           </TabsList>
 
           {WORKFLOW_BLUEPRINTS.map((bp) => (
