@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import data from '@/repair/repair_results.json';
+import data from './repair_results.json';
 
 type Iteration = (typeof data.cases)[number]['iterations'][number];
 type CaseItem = (typeof data.cases)[number];

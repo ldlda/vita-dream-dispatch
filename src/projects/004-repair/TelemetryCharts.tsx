@@ -9,7 +9,7 @@ import {
   YAxis,
 } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import data from '@/repair/repair_results.json';
+import data from './repair_results.json';
 
 const scoreRows = data.cases.map((c, idx) => {
   const v0 = c.iterations[0];

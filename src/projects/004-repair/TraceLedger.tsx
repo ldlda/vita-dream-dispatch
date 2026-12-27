@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import data from '@/repair/repair_results.json';
+import data from './repair_results.json';
 
 const ROUTING_RULES = [
   {

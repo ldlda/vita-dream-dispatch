@@ -1,9 +1,9 @@
 ---
 import SiteTopBar from '@/components/SiteTopBar.astro';
-import HarnessArticle from '@/harness/article.mdx';
-import { CAPTURE_METADATA } from '@/harness/data/harnessData';
+import HarnessArticle from '@/projects/002-harness/article.mdx';
+import { CAPTURE_METADATA } from '@/projects/002-harness/data/harnessData';
 import { renderDay2Diagrams } from '@/lib/diagrams';
-import '@/harness/styles.css';
+import '@/projects/002-harness/styles.css';
 
 const diagrams = await renderDay2Diagrams();
 ---

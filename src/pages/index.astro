@@ -5,8 +5,10 @@ import '@/hub/styles.css';
 
 const publishedEntries = HUB_ENTRIES.filter((entry) => entry.status === 'published');
 const upcomingEntries = HUB_ENTRIES.filter((entry) => entry.status === 'scheduled');
-const totalCount = HUB_ENTRIES.length;
-const publishedCount = publishedEntries.length;
+const challengeEntries = HUB_ENTRIES.filter((entry) => entry.kind === 'challenge');
+const totalCount = challengeEntries.length;
+const publishedCount = challengeEntries.filter((entry) => entry.status === 'published').length;
+const bonusCount = publishedEntries.filter((entry) => entry.kind === 'bonus').length;
 ---
 
 <!doctype html>
@@ -46,13 +48,13 @@ const publishedCount = publishedEntries.length;
           <div class="hub-progress" aria-label={`${publishedCount} of ${totalCount} dispatches published`}>
             <div class="hub-track" aria-hidden="true">
               {
-                HUB_ENTRIES.map((entry) => (
+                challengeEntries.map((entry) => (
                   <span class="hub-track-seg" data-state={entry.status} />
                 ))
               }
             </div>
             <span class="hub-progress-caption">
-              {publishedCount} of {totalCount} dispatches published
+              {publishedCount} of {totalCount} challenge dispatches published{bonusCount > 0 ? ` · +${bonusCount} bonus` : ''}
             </span>
           </div>
         </section>
@@ -64,7 +66,7 @@ const publishedCount = publishedEntries.length;
               publishedEntries.map((entry) => (
                 <li class="hub-entry">
                   <div class="hub-entry-meta">
-                    <span class="hub-day-badge">Day {entry.day}</span>
+                    <span class="hub-day-badge">{entry.badge}</span>
                     <time class="hub-entry-date" datetime={entry.date}>
                       {entry.dateLabel}
                     </time>
@@ -109,7 +111,7 @@ const publishedCount = publishedEntries.length;
               <ol class="hub-schedule">
                 {upcomingEntries.map((entry) => (
                   <li class="hub-schedule-row">
-                    <span class="hub-schedule-day">Day {entry.day}</span>
+                    <span class="hub-schedule-day">{entry.badge}</span>
                     <time class="hub-schedule-date" datetime={entry.date}>
                       {entry.dateLabel}
                     </time>

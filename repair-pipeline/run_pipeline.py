@@ -15,7 +15,7 @@ from repair_engine import CreativeBrief, run_self_correcting_case
 
 WORK_DIR = Path("/home/opc/dev/ai20/vsf/vita-dream/repair-probe")
 PIPELINE_DIR = Path(__file__).resolve().parent
-SITE_DATA_OUT = PIPELINE_DIR.parent / "src" / "repair" / "repair_results.json"
+SITE_DATA_OUT = PIPELINE_DIR.parent / "src" / "projects" / "004-repair" / "repair_results.json"
 
 BRIEFS: list[CreativeBrief] = [
     CreativeBrief(
