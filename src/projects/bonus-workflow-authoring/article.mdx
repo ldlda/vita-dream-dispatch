@@ -48,15 +48,14 @@ Four live observations stand out:
 3. **Optimistic-locked `PUT` sync already exists.** Calling `PUT /api/v1/brands/:id/workflows/:wfId` rejected a missing revision with `"revision: Send the revision returned when the workflow was last read."`—and the UI already ships **Import JSON** and **Export as JSON**.
 4. **The chat loop pays a heavy regeneration tax.** After `check_changes` validated all 9 ops in `92 ms`, `propose_changes` spent `4,165 ms` streaming `186` `tool-input-delta` chunks just to re-emit the exact same 9-op JSON payload because `check_changes` returns no proposal handle. A trivial 1-field edit (`aspectRatio: "4:5"`) still took `7,194 ms` before clicking Apply.
 
-<div class="wa-diagram-frame">
-  <DiagramViewer
-    client:load
-    svg={props.diagrams.todaySplit.svg}
-    source={props.diagrams.todaySplit.source}
-    title="Today's split brain: private Ask Dream loop vs. starved Dispatch /api/mcp"
-    caption="Vita Dream already built the schema, 42 ms validator, and versioned PUT endpoint—then fenced external coding agents off behind /api/mcp."
-  />
-</div>
+<DiagramViewer
+  client:load
+  className="wa-diagram-frame"
+  svg={props.diagrams.todaySplit.svg}
+  source={props.diagrams.todaySplit.source}
+  title="Today's split brain: private Ask Dream loop vs. starved Dispatch /api/mcp"
+  caption="Vita Dream already built the schema, 42 ms validator, and versioned PUT endpoint—then fenced external coding agents off behind /api/mcp."
+/>
 
 <AuthoringCostChart client:load />
 
@@ -89,19 +88,30 @@ Four concrete lessons—proven the hard way in agent-authored workflow trials—
   ]}
 >
   <div slot="schema">
-    <p><strong>What already exists:</strong> <code>read_node_catalog</code> already emits JSON Schema Draft 2020-12 definitions for every step type (<code>ask</code>, <code>text</code>, <code>if</code>, <code>image</code>, <code>video</code>, <code>foreach</code>, …).</p>
-    <p><strong>What to ship:</strong> Publish <code>GET /schemas/workflow.v1.json</code> (unauthenticated, versioned) plus a compact outline mode (<code>dream wf schema &lt;node&gt;</code>) and a workspace-scoped capability manifest listing enabled models, connectors, and playbooks. Agents get local autocomplete and structure checks without a 57 KB catalog dump.</p>
+
+**What already exists:** `read_node_catalog` already emits JSON Schema Draft 2020-12 definitions for every step type (`ask`, `text`, `if`, `image`, `video`, `foreach`, …).
+
+**What to ship:** Publish `GET /schemas/workflow.v1.json` (unauthenticated, versioned) plus a compact outline mode (`dream wf schema <node>`) and a workspace-scoped capability manifest listing enabled models, connectors, and playbooks. Agents get local autocomplete and structure checks without a 57 KB catalog dump.
+
   </div>
   <div slot="validate">
-    <p><strong>What already exists:</strong> <code>POST /api/v1/brands/:id/workflows/validate</code> validates <code>&#123; nodes, edges &#125;</code> in <code>41–42 ms</code> and catches both broken <code>@step:</code> references and workspace model-policy violations.</p>
-    <p><strong>What to ship:</strong> Run local structural checks first (skipping remote calls on typo'd paths or overlapping output writes), then deduplicate server policy errors into stable codes (<code>invalid_source_path</code>, <code>source_drift_model_unavailable</code>) with <code>allowedReplacements</code>, advisory <code>next_actions</code>, and per-branch credit estimates.</p>
+
+**What already exists:** `POST /api/v1/brands/:id/workflows/validate` validates `{ nodes, edges }` in `41–42 ms` and catches both broken `@step:` references and workspace model-policy violations.
+
+**What to ship:** Run local structural checks first (skipping remote calls on typo'd paths or overlapping output writes), then deduplicate server policy errors into stable codes (`invalid_source_path`, `source_drift_model_unavailable`) with `allowedReplacements`, advisory `next_actions`, and per-branch credit estimates.
+
   </div>
   <div slot="sync">
-    <p><strong>What already exists:</strong> <code>GET /workflows/:id</code> returns <code>&#123; draft, revision &#125;</code>, <code>PUT /workflows/:id</code> enforces optimistic locking via <code>revision</code>, and <code>/versions</code> stores immutable snapshots. A working internal API still fails agents when the public front door omits it.</p>
-    <p><strong>What to ship:</strong> Expose those exact endpoints under <code>workflows:author</code>, keep <code>workflow.json</code> coordinate-free (server auto-layout already ran on Apply!), and separate artifact version saves from workspace deployment bindings.</p>
+
+**What already exists:** `GET /workflows/:id` returns `{ draft, revision }`, `PUT /workflows/:id` enforces optimistic locking via `revision`, and `/versions` stores immutable snapshots. A working internal API still fails agents when the public front door omits it.
+
+**What to ship:** Expose those exact endpoints under `workflows:author`, keep `workflow.json` coordinate-free (server auto-layout already ran on Apply!), and separate artifact version saves from workspace deployment bindings.
+
   </div>
   <div slot="codemode">
-    <p><strong>Why CLI + minimal Code-mode beats 27 tools:</strong> In Claude Code, Codex, Cursor, or CI, a single <code>dream wf</code> CLI (or a 3-verb authoring MCP: <code>workflow_pull</code>, <code>workflow_validate</code>, <code>workflow_push</code>) lets the agent batch 20 edits locally, run local schema checks or <code>jq</code> transforms, review a real <code>git diff</code> in a PR, and push once—preserving human visual review on the Dream canvas whenever desired.</p>
+
+**Why CLI + minimal Code-mode beats 27 tools:** In Claude Code, Codex, Cursor, or CI, a single `dream wf` CLI (or a 3-verb authoring MCP: `workflow_pull`, `workflow_validate`, `workflow_push`) lets the agent batch 20 edits locally, run local schema checks or `jq` transforms, review a real `git diff` in a PR, and push once—preserving human visual review on the Dream canvas whenever desired.
+
   </div>
 </MdxTabDeck>
 
@@ -118,15 +128,14 @@ Day 1 was wrong only in assuming that *because* execution MCP shouldn't mutate g
 | **OAuth scope & blast radius** | `workflows:author` (mutates drafts & versions; **0 render credits spent** during authoring/validate) | `workflows:<id>:run` + hard server-side `maxCredits` cap (**0 graph-edit access**) |
 | **Visual UI role** | Optional inspection, auto-layout canvas review, and live `/live` collaboration | Optional progressive enhancement (`open_panel`), never a headless blocker |
 
-<div class="wa-diagram-frame">
-  <DiagramViewer
-    client:load
-    svg={props.diagrams.proposedSplit.svg}
-    source={props.diagrams.proposedSplit.source}
-    title="Split-surface architecture: local-first authoring into compiled, credit-capped execution"
-    caption="Authoring stays fast, diffable, and zero-credit on local workflow.json; publishing freezes an immutable artifact and compiles it into a least-privilege execution tool."
-  />
-</div>
+<DiagramViewer
+  client:load
+  className="wa-diagram-frame"
+  svg={props.diagrams.proposedSplit.svg}
+  source={props.diagrams.proposedSplit.source}
+  title="Split-surface architecture: local-first authoring into compiled, credit-capped execution"
+  caption="Authoring stays fast, diffable, and zero-credit on local workflow.json; publishing freezes an immutable artifact and compiles it into a least-privilege execution tool."
+/>
 
 <MdxAccordionDeck
   client:load
@@ -151,12 +160,18 @@ Day 1 was wrong only in assuming that *because* execution MCP shouldn't mutate g
   ]}
 >
   <div slot="obj-canvas">
-    <p>Not at all. In our live trace, clicking Apply in Ask Dream already committed semantic ops on the server and broadcast <code>node.put</code> / <code>edge.put</code> events over <code>GET /live</code> so open browser tabs updated in real time. A <code>PUT /workflows/:id</code> from a CLI or authoring MCP feeds that exact same live-sync layer—non-technical creative directors keep dragging nodes and using Ask Dream while engineers version-control complex 13-step pipelines in Git.</p>
+
+Not at all. In our live trace, clicking Apply in Ask Dream already committed semantic ops on the server and broadcast `node.put` / `edge.put` events over `GET /live` so open browser tabs updated in real time. A `PUT /workflows/:id` from a CLI or authoring MCP feeds that exact same live-sync layer—non-technical creative directors keep dragging nodes and using Ask Dream while engineers version-control complex 13-step pipelines in Git.
+
   </div>
   <div slot="obj-coords">
-    <p>Only if you couple layout to logic. Notice that Ask Dream’s <code>check_changes</code> and <code>propose_changes</code> payloads omit <code>position</code> entirely—the server computed clean coordinates (<code>x: 80, y: 200</code>, <code>x: 440, y: 200</code>) on commit. Keep <code>workflow.json</code> coordinate-free (or store UI layout in a separate ignored sidecar) so diffs contain pure graph intent.</p>
+
+Only if you couple layout to logic. Notice that Ask Dream’s `check_changes` and `propose_changes` payloads omit `position` entirely—the server computed clean coordinates (`x: 80, y: 200`, `x: 440, y: 200`) on commit. Keep `workflow.json` coordinate-free (or store UI layout in a separate ignored sidecar) so diffs contain pure graph intent.
+
   </div>
   <div slot="obj-security">
-    <p>Less dangerous than today’s blanket <code>mcp</code> OAuth token. Splitting <code>workflows:author</code> (draft-only, zero render spend, requires explicit <code>publish</code> or canvas approval before updating production) from <code>workflows:&lt;id&gt;:run</code> (strict <code>maxCredits</code> cap, zero graph mutation) enforces real least privilege—something an iframe wall around <code>upload_image</code> never provided.</p>
+
+Less dangerous than today’s blanket `mcp` OAuth token. Splitting `workflows:author` (draft-only, zero render spend, requires explicit `publish` or canvas approval before updating production) from `workflows:<id>:run` (strict `maxCredits` cap, zero graph mutation) enforces real least privilege—something an iframe wall around `upload_image` never provided.
+
   </div>
 </MdxAccordionDeck>
