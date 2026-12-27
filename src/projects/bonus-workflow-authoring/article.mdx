@@ -1,0 +1,161 @@
+---
+order: 101
+badge: Bonus
+kind: bonus
+date: "2026-12-28"
+dateLabel: "Dec 28, 2026"
+status: published
+option: "Bonus Essay"
+title: "Don't punt workflow authoring to the GUI"
+href: /vita-dream-dispatch/workflow-authoring/
+summary: "Correcting Day 1 with live wire captures of Ask Dream: Vita Dream already has JSON Schema Draft 2020-12 node specs, a 42 ms stateless /workflows/validate endpoint, and optimistic-locked PUT sync—it just keeps them locked behind a private chat loop. Why local workflow.json + thin sync + split Authoring/Execution MCPs beats both GUI-only authoring and chatty graph RPCs."
+artifacts:
+  - Live Ask Dream Wire Trace
+  - 42 ms Validator Sandbox
+  - Split-MCP Architecture
+---
+
+import { DiagramViewer } from '@/components/DiagramViewer';
+import { WireWorkbench } from './WireWorkbench';
+import { AuthoringCostChart } from './AuthoringCostChart';
+import { MdxAccordionDeck, MdxTabDeck } from './MdxDecks';
+
+# Don't punt workflow authoring to the GUI.
+
+On [Day 1](/vita-dream-dispatch/dispatch/), I argued that Vita Dream should keep workflow authoring inside its visual canvas and only expose compiled workflows over Dispatch MCP. That conceded too much: live captures of **Ask Dream** show Vita Dream *already* built the JSON Schema Draft 2020-12 catalog, a 42 ms stateless validator, and an optimistic-locked `PUT` endpoint—it just sealed them inside a private browser chat loop.
+
+<WireWorkbench client:load />
+
+## Is Ask Dream using `/api/mcp`? No. [#wire-trace]
+
+To check whether Vita Dream's built-in Workflow Assistant shares Dispatch's tool surface, I created a scratch workflow on live `dream.vita.day`, intercepted `fetch` and SSE streams, asked **Ask Dream** to build a 5-step branching pipeline (`Ask` → `Write` → `Decide` → `Image` / `Video`), clicked **Apply**, ran a 1-field edit, probed `POST /workflows/validate` and `PUT /workflows/:id` directly, and deleted the scratch workflow afterward.
+
+**Ask Dream never touches `/api/mcp`.** It runs on a separate cookie-authenticated endpoint (`POST /api/v1/brands/:id/workflows/:wfId/assistant`) paired with a live CRDT/presence stream (`GET .../live?fromSeq=1`), using four private server-side tools—only one of which (`search_workspace_resources`) overlaps with Dispatch MCP.
+
+| Dimension | Ask Dream (Live Web Capture) | Dispatch `/api/mcp` (Day 1 Capture) |
+| :--- | :--- | :--- |
+| **Endpoint & Auth** | `POST /api/v1/brands/:id/workflows/:wfId/assistant` (browser cookie) | `POST /api/mcp` (OAuth 2.1 PKCE, single coarse `mcp` scope) |
+| **Workflow operations** | 4 private tools: `read_node_catalog`, `search_workspace_resources`, `check_changes`, `propose_changes` | **0 / 16** operations mention workflows |
+| **Schema discovery** | `read_node_catalog` returns **JSON Schema Draft 2020-12** + `ResourceRef` URI docs | `search_operations` returns a `57.3 KB` page with 64-hex `contractHash` tokens |
+| **Model pinning** | Directly sets `config.model` (`claude-sonnet-5-5`, `gpt-image-2.5-flare`, `veo-3.1-lite`) | `generate_image` / `generate_video` enforce `additionalProperties: false` with **no `model` param** |
+| **Dry-run validation** | `check_changes` (`92 ms` on 9 ops, `77 ms` on 1 op) + stateless `POST /workflows/validate` (`41–42 ms`) | No dry-run endpoint; mistakes fail at runtime or burn credits |
+| **Commit & sync** | Client tool-output resume (`approved: true`) → `/live` CRDT `node.put` + `edge.put`; `PUT /workflows/:id` enforces `revision` lock | No workflow read/write; upload/approve trapped in `194.8 KB` `mcp-app.html` iframe |
+
+Four live observations stand out:
+
+1. **The JSON Schema already exists.** `read_node_catalog` returned valid Draft 2020-12 schemas (`additionalProperties: false`, field patterns, `ResourceRef` URI conventions) for `ask`, `text`, `if`, `image`, and `video`. External agents simply cannot fetch them.
+2. **The validator already catches broken references and Source Drift in 42 ms.** Sending a deliberately broken `@step:ask-brief/nonexistent_field` plus a deleted model slug (`vsf-prod/fake/deleted-model-v0`) to `POST /api/v1/brands/:id/workflows/validate` returned HTTP 200 in `[42, 41, 42] ms` flagging both `{ nodeId: "write-brief", field: "prompt" }` and `{ nodeId: "poster-image", field: "model" }`.
+3. **Optimistic-locked `PUT` sync already exists.** Calling `PUT /api/v1/brands/:id/workflows/:wfId` rejected a missing revision with `"revision: Send the revision returned when the workflow was last read."`—and the UI already ships **Import JSON** and **Export as JSON**.
+4. **The chat loop pays a heavy regeneration tax.** After `check_changes` validated all 9 ops in `92 ms`, `propose_changes` spent `4,165 ms` streaming `186` `tool-input-delta` chunks just to re-emit the exact same 9-op JSON payload because `check_changes` returns no proposal handle. A trivial 1-field edit (`aspectRatio: "4:5"`) still took `7,194 ms` before clicking Apply.
+
+<div class="wa-diagram-frame">
+  <DiagramViewer
+    client:load
+    svg={props.diagrams.todaySplit.svg}
+    source={props.diagrams.todaySplit.source}
+    title="Today's split brain: private Ask Dream loop vs. starved Dispatch /api/mcp"
+    caption="Vita Dream already built the schema, 42 ms validator, and versioned PUT endpoint—then fenced external coding agents off behind /api/mcp."
+  />
+</div>
+
+<AuthoringCostChart client:load />
+
+## Why local `workflow.json` + Schema + thin sync beats chatty MCP [#local-json]
+
+Once you see that Ask Dream's backend already runs on JSON graphs, 2020-12 schemas, a 42 ms validator, and revision-locked `PUT`, the temptation is to expose Ask Dream's graph mutations as MCP tools (`add_step`, `update_step`, `connect`, `remove_edge`, `set_route`, `bind`, `branch`…).
+
+**Do not build a chatty graph-mutation MCP.** Experience building typed workflow-engine APIs shows what happens when you mirror fine-grained draft mutations over RPC: a single authoring namespace easily balloons to **25–30 separate mutation verbs** (`create_empty`, `add_step`, `remove_step`, `bind`, `remove_binding`, `branch`, `set_route`, `remove_route`, `set_contract`, `set_step_input_bindings`, `compile`, …). Every small refactor turns into a brittle chain of 8–12 serial tool calls juggling revision locks, while flooding the model's context with redundant schemas.
+
+Modern coding agents (Claude Code, Codex, Cursor, Windsurf) are already tuned for one authoring workflow above all others: **editing a declarative local file, checking it against a schema, reading `git diff`, and running one CLI or sync call.**
+
+> Give external agents `workflow.json` on disk, a published JSON Schema, a 42 ms `/validate` dry-run, and a revision-locked `PUT`. Let the agent's native `edit`, `jq`, and `git diff` do the graph surgery locally—never over 12 serial MCP round-trips.
+
+Three structural upgrades turn Vita Dream's existing JSON draft into a first-class agent authoring format:
+
+1. **Replace prose-embedded `@step:` strings with canonical binding lists.** Today, Vita Dream's real workflow JSON embeds references like `@step:ask-brief/product_name` inside free-text prompt strings (`write-brief.config.prompt`). That forces regex scanning over prose and hides data dependencies during diffs. Using canonical binding structs—`inputs: [{ target: "product_name", path: "step.ask-brief.product_name" }]` and `outputs: [{ source: "brief_markdown", target: "state.creative_brief" }]` plus finite JSON input expressions—puts every structural path inside typed fields that JSON Schema, static analyzers, and LLMs can validate cleanly without inventing custom map keys.
+2. **Treat Source Drift as a first-class, repairable validation failure.** In our live probe, passing a stale model slug (`vsf-prod/fake/deleted-model-v0`) produced two overlapping errors (`"Invalid input"` followed by `"not allowed in this workspace"`) with no machine-readable code or replacement list. Separating an **immutable Workflow Artifact** (logical capability requirements like `brand.image.poster`) from a **Deployment Binding Contract** (mapping logical capabilities to workspace-enabled models/connectors) makes workflows portable across brands. When a model is disabled or a connector schema changes, `/validate` should return a **repairable diagnostic**: `{ code, nodeId, jsonPointer, badValue, allowedReplacements, nextAction }`.
+3. **Collapse authoring transport to 3 verbs (CLI, SDK, or Code-mode MCP).** Whether driven by `dream wf pull / validate / push`, a thin TypeScript/Python SDK, or a 3-tool Code-mode MCP, the remote surface stays tiny: fetch the graph + schema, run deterministic validation against live workspace policy, and push atomically with optimistic concurrency (`revision`).
+
+<MdxTabDeck
+  client:load
+  ariaLabel="Four primitives for local-first workflow authoring"
+  desktopCols={4}
+  items={[
+    { id: 'schema', label: '1. Publish 2020-12 Schema' },
+    { id: 'validate', label: '2. Repairable /validate' },
+    { id: 'sync', label: '3. Thin pull / push sync' },
+    { id: 'codemode', label: '4. CLI & Code-mode MCP' },
+  ]}
+>
+  <div slot="schema">
+    <p><strong>What already exists:</strong> <code>read_node_catalog</code> already emits JSON Schema Draft 2020-12 definitions for every step type (<code>ask</code>, <code>text</code>, <code>if</code>, <code>image</code>, <code>video</code>, <code>foreach</code>, …).</p>
+    <p><strong>What to ship:</strong> Publish <code>GET /schemas/workflow.v1.json</code> (unauthenticated, versioned) plus a workspace-scoped capability manifest listing enabled models, connectors, and playbooks. Any editor or agent gets instant local validation and autocomplete via <code>"$schema"</code>—zero tokens spent calling a discovery tool.</p>
+  </div>
+  <div slot="validate">
+    <p><strong>What already exists:</strong> <code>POST /api/v1/brands/:id/workflows/validate</code> validates <code>&#123; nodes, edges &#125;</code> in <code>41–42 ms</code> and catches both broken <code>@step:</code> references and workspace model-policy violations.</p>
+    <p><strong>What to ship:</strong> Deduplicate overlapping Zod/policy errors, add stable error codes (<code>BINDING_PATH_NOT_FOUND</code>, <code>SOURCE_DRIFT_MODEL_UNAVAILABLE</code>), attach <code>availablePaths</code> / <code>allowedReplacements</code>, and return estimated per-branch credits so coding agents self-heal in one pass.</p>
+  </div>
+  <div slot="sync">
+    <p><strong>What already exists:</strong> <code>GET /workflows/:id</code> returns <code>&#123; draft, revision &#125;</code>, <code>PUT /workflows/:id</code> enforces optimistic locking via <code>revision</code>, and <code>/versions</code> stores immutable snapshots.</p>
+    <p><strong>What to ship:</strong> Expose those exact endpoints under a dedicated authoring OAuth scope (<code>workflows:author</code>), strip visual canvas <code>position: &#123; x, y &#125;</code> from required inputs (server auto-layout already exists—we saw it run on Apply!), and return a clean structural diff on push.</p>
+  </div>
+  <div slot="codemode">
+    <p><strong>Why CLI + minimal Code-mode beats 27 tools:</strong> In Claude Code, Cursor, or CI, a single <code>dream wf</code> CLI (or a 3-verb authoring MCP: <code>workflow_pull</code>, <code>workflow_validate</code>, <code>workflow_push</code>) lets the agent batch 20 edits locally, run unit fixtures or <code>jq</code> transforms, review a real <code>git diff</code> in a PR, and push once—preserving human visual review on the Dream canvas whenever desired.</p>
+  </div>
+</MdxTabDeck>
+
+## Split the MCP in two: Authoring vs. Compiled Execution [#split-mcp]
+
+This reconciles Day 1 with real developer ergonomics. Day 1 was right about **execution**: a marketer, Slack bot, or production Shopify webhook running a creative pipeline should never see raw graph-mutation tools or blanket `mcp` OAuth scopes. It should call one compiled, credit-capped `workflow_<id>` tool whose inputs come directly from the workflow's `Ask` nodes.
+
+Day 1 was wrong only in assuming that *because* execution MCP shouldn't mutate graphs, AI authoring had to stay trapped in a browser sidebar. **The fix is to split the surface cleanly along the publish boundary:**
+
+| Property | Surface A: Authoring (Local-First + Sync) | Surface B: Compiled Execution MCP (Day 1) |
+| :--- | :--- | :--- |
+| **Primary clients** | Claude Code, Codex, Cursor, GitHub Actions, Studio Engineers | Claude.ai, Slack bots, n8n, Shopify/CMS hooks, Agency partners |
+| **Core primitives** | Published `workflow.v1.json` Schema · `pull` · `validate` (`42 ms`) · `push` (`revision` lock) · `publish` | Compiled `workflow_<id>` tools · `check_render_status` · signed artifact URLs |
+| **OAuth scope & blast radius** | `workflows:author` (mutates drafts & versions; **0 render credits spent** during authoring/validate) | `workflows:<id>:run` + hard server-side `maxCredits` cap (**0 graph-edit access**) |
+| **Visual UI role** | Optional inspection, auto-layout canvas review, and live `/live` collaboration | Optional progressive enhancement (`open_panel`), never a headless blocker |
+
+<div class="wa-diagram-frame">
+  <DiagramViewer
+    client:load
+    svg={props.diagrams.proposedSplit.svg}
+    source={props.diagrams.proposedSplit.source}
+    title="Split-surface architecture: local-first authoring into compiled, credit-capped execution"
+    caption="Authoring stays fast, diffable, and zero-credit on local workflow.json; publishing freezes an immutable artifact and compiles it into a least-privilege execution tool."
+  />
+</div>
+
+<MdxAccordionDeck
+  client:load
+  heading="Three objections—answered by the wire capture"
+  subtitle="Why this is a one-sprint product unlock, not a rewrite of Vita Dream."
+  items={[
+    {
+      id: 'obj-canvas',
+      badge: 'Canvas UX',
+      title: 'Does local JSON break the visual node editor or Ask Dream?',
+    },
+    {
+      id: 'obj-coords',
+      badge: 'Layout Noise',
+      title: 'Won’t pixel coordinates (x, y) pollute git diffs?',
+    },
+    {
+      id: 'obj-security',
+      badge: 'Blast Radius',
+      title: 'Isn’t giving external agents workflow write access dangerous?',
+    },
+  ]}
+>
+  <div slot="obj-canvas">
+    <p>Not at all. In our live trace, clicking Apply in Ask Dream already committed semantic ops on the server and broadcast <code>node.put</code> / <code>edge.put</code> events over <code>GET /live</code> so open browser tabs updated in real time. A <code>PUT /workflows/:id</code> from a CLI or authoring MCP feeds that exact same live-sync layer—non-technical creative directors keep dragging nodes and using Ask Dream while engineers version-control complex 13-step pipelines in Git.</p>
+  </div>
+  <div slot="obj-coords">
+    <p>Only if you couple layout to logic. Notice that Ask Dream’s <code>check_changes</code> and <code>propose_changes</code> payloads omit <code>position</code> entirely—the server computed clean coordinates (<code>x: 80, y: 200</code>, <code>x: 440, y: 200</code>) on commit. Keep <code>workflow.json</code> coordinate-free (or store UI layout in a separate ignored sidecar) so diffs contain pure graph intent.</p>
+  </div>
+  <div slot="obj-security">
+    <p>Less dangerous than today’s blanket <code>mcp</code> OAuth token. Splitting <code>workflows:author</code> (draft-only, zero render spend, requires explicit <code>publish</code> or canvas approval before updating production) from <code>workflows:&lt;id&gt;:run</code> (strict <code>maxCredits</code> cap, zero graph mutation) enforces real least privilege—something an iframe wall around <code>upload_image</code> never provided.</p>
+  </div>
+</MdxAccordionDeck>
