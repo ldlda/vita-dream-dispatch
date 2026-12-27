@@ -1,5 +1,7 @@
 /// <reference types="astro/client" />
 
+export { REPO_URL, SHIM_URL } from './site';
+
 export type EntryStatus = 'published' | 'scheduled';
 export type EntryKind = 'challenge' | 'bonus';
 
@@ -22,13 +24,11 @@ export interface HubEntry {
   artifacts?: string[];
 }
 
-export const REPO_URL = 'https://github.com/ldlda/vita-dream-dispatch';
-export const SHIM_URL = 'https://github.com/ldlda/vita-dream-dispatch/tree/main/shim';
-
-const projectModules = import.meta.glob<{ meta: HubEntry }>('../projects/*/meta.ts', {
+const frontmatters = import.meta.glob<HubEntry>('../projects/*/article.mdx', {
   eager: true,
+  import: 'frontmatter',
 });
 
-export const HUB_ENTRIES: HubEntry[] = Object.values(projectModules)
-  .map((mod) => mod.meta)
+export const HUB_ENTRIES: HubEntry[] = Object.values(frontmatters)
+  .filter((entry): entry is HubEntry => Boolean(entry && typeof entry.order === 'number'))
   .sort((a, b) => a.order - b.order);
