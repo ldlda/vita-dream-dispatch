@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DiagramViewer } from '@/components/DiagramViewer';
-import type { Day1Diagrams } from '@/lib/diagrams';
+import type { Day1Diagrams } from './diagrams';
 
 type CompareView = 'spec' | 'flow';
 

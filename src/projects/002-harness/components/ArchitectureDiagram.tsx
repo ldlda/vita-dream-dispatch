@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DiagramViewer } from '@/components/DiagramViewer';
-import type { Day2Diagrams } from '@/lib/diagrams';
+import type { Day2Diagrams } from '../diagrams';
 import type { ArchitectureLayer, ArchitectureNode } from '../data/harnessData';
 
 interface ArchitectureDiagramProps {

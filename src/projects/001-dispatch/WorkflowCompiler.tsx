@@ -15,7 +15,7 @@ import {
   LIVE_SMOKE_TEST,
   WORKFLOWS,
   type WorkflowSpec,
-} from '../data/dispatchData';
+} from './dispatchData';
 
 type HostMode = 'headless' | 'widget';
 type OutputTab = 'schema' | 'plan' | 'response';

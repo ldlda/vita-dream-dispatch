@@ -1,4 +1,4 @@
-import type { Day2Diagrams } from '@/lib/diagrams';
+import type { Day2Diagrams } from '../diagrams';
 import { ARCHITECTURE_LAYERS, HYPOTHESES } from '../data/harnessData';
 import { harnessActions, useHarnessState } from '../harnessStore';
 import { ArchitectureDiagram } from './ArchitectureDiagram';

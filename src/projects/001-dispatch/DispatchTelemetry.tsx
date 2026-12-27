@@ -16,7 +16,7 @@ import {
   PAYLOAD_TAX,
   type LatencyBenchmark,
   type PayloadTaxItem,
-} from '@/data/dispatchData';
+} from './dispatchData';
 
 type ScaleMode = 'log' | 'linear';
 

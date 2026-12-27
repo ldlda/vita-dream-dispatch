@@ -1,4 +1,4 @@
-import { FIELD_EVIDENCE } from '../data/dispatchData';
+import { FIELD_EVIDENCE } from './dispatchData';
 
 export function FieldEvidence() {
   return (
