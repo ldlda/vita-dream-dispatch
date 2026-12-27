@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "tsc --noEmit"
+    "check": "astro sync && tsc --noEmit"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.1",

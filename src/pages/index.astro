@@ -1,7 +1,16 @@
 ---
+import { getCollection } from 'astro:content';
 import SiteTopBar from '@/components/SiteTopBar.astro';
-import { HUB_ENTRIES, REPO_URL, SHIM_URL } from '@/data/entries';
+import { REPO_URL, SHIM_URL } from '@/data/site';
 import '@/hub/styles.css';
+
+const HUB_ENTRIES = (await getCollection('projects'))
+  .map((item) => item.data)
+  .sort((a, b) => {
+    const byDate = a.date.localeCompare(b.date);
+    if (byDate !== 0) return byDate;
+    return (a.order ?? 999) - (b.order ?? 999);
+  });
 
 const publishedEntries = HUB_ENTRIES.filter((entry) => entry.status === 'published');
 const upcomingEntries = HUB_ENTRIES.filter((entry) => entry.status === 'scheduled');
