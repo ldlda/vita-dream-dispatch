@@ -1,0 +1,49 @@
+---
+import SiteTopBar from '@/components/SiteTopBar.astro';
+import WorkflowAuthoringArticle from '@/projects/bonus-workflow-authoring/article.mdx';
+import { renderBonusWorkflowAuthoringDiagrams } from '@/lib/diagrams';
+import '@/styles/shadcn.css';
+import '@/projects/bonus-workflow-authoring/styles.css';
+
+const diagrams = await renderBonusWorkflowAuthoringDiagrams();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Don't Punt Workflow Authoring to the GUI — Vita Dream Field Notes</title>
+    <meta
+      name="description"
+      content="Live wire teardown of Vita Dream's Ask Dream workflow assistant vs. Dispatch /api/mcp, and why local workflow.json + JSON Schema + 42 ms /validate + split Authoring/Execution MCPs beats both GUI-only authoring and chatty graph RPCs."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <SiteTopBar
+      dayLabel="Bonus"
+      accent="#C2591A"
+      sections={[
+        { label: 'Wire workbench', href: '#wire-workbench' },
+        { label: 'Ask Dream vs MCP', href: '#wire-trace' },
+        { label: 'Local JSON + Sync', href: '#local-json' },
+        { label: 'Split MCP', href: '#split-mcp' },
+      ]}
+    />
+    <main class="wa-shell">
+      <article class="wa-article">
+        <WorkflowAuthoringArticle diagrams={diagrams} />
+      </article>
+      <footer class="wa-footer">
+        <span>Bonus Dispatch · Correcting Day 1 with live Ask Dream wire captures</span>
+        <span>Measured on dream.vita.day (Dec 28, 2026) · Scratch workflow created &amp; deleted cleanly</span>
+      </footer>
+    </main>
+  </body>
+</html>
