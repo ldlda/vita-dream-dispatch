@@ -302,21 +302,25 @@ export const VALIDATOR_SCENARIOS: ValidatorScenario[] = [
     },
     repairableResponse: {
       valid: false,
+      remoteStatus: 'not_run (caught locally before HTTP call)',
       issues: [
         {
-          code: 'BINDING_PATH_NOT_FOUND',
+          code: 'invalid_source_path',
           severity: 'blocking',
           nodeId: 'write-brief',
-          jsonPointer: '/nodes/1/config/inputs/0/path',
+          path: 'nodes[1].inputs[0].path',
           badValue: 'step.ask-brief.nonexistent_field',
           availablePaths: [
             'step.ask-brief.product_name',
             'step.ask-brief.format',
             'step.ask-brief.launch_date',
           ],
-          nextAction: 'Replace path with one of availablePaths and re-run validate.',
         },
       ],
+      nextActions: {
+        canContinue: true,
+        recommendedNextStep: 'Replace path with an availablePath locally and re-run validate.',
+      },
     },
     summaryLine: 'Live /validate already catches broken @step paths; structured availablePaths lets a coding agent self-heal in one deterministic edit.',
   },
@@ -493,17 +497,18 @@ workflow.draft_workspaces.compile(workspace_id=...)
 # Every tiny refactor = 6–12 serial tool calls + revision lock retries`,
   },
   localJson: {
-    title: 'Local workflow.json + 2020-12 Schema + Thin Sync',
-    meta: '3 sync verbs · 42 ms validate · native edit / jq / git diff / PR review',
-    code: `# 1. Pull graph + published JSON Schema Draft 2020-12
-$ dream wf pull 4ad54b89 --out workflows/launch.workflow.json
+    title: 'Local workflow.json + Compact/Full 2020-12 Schema + Thin Sync',
+    meta: '3 sync verbs · compact schema outline · local check -> 42 ms server /validate',
+    code: `# 1. Inspect compact node schema (or --verbose for full Draft 2020-12 JSON Schema)
+$ dream wf schema image
 
-# 2. Coding agent edits locally with native write/edit/jq + git diff
+# 2. Pull graph and edit locally with native write / edit / jq + git diff
+$ dream wf pull 4ad54b89 --out workflows/launch.workflow.json
 $ git diff --stat workflows/launch.workflow.json
 
-# 3. Deterministic dry-run against live brand policy (measured: 42 ms)
+# 3. Two-tier dry-run: local structure/binding check first, then 42 ms live policy check
 $ dream wf validate workflows/launch.workflow.json
-✓ schema ok · 0 broken bindings · 0 drifted models · est. 1–8 credits
+✓ local ok (0 invalid paths, 0 overlapping outputs) · remote 42 ms · 0 drifted models
 
 # 4. Atomic optimistic-locked push (already supported by PUT /workflows/:id!)
 $ dream wf push workflows/launch.workflow.json --revision 2 --publish v2

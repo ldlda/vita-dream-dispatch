@@ -68,39 +68,40 @@ Once you see that Ask Dream's backend already runs on JSON graphs, 2020-12 schem
 
 Modern coding agents (Claude Code, Codex, Cursor, Windsurf) are already tuned for one authoring workflow above all others: **editing a declarative local file, checking it against a schema, reading `git diff`, and running one CLI or sync call.**
 
-> Give external agents `workflow.json` on disk, a published JSON Schema, a 42 ms `/validate` dry-run, and a revision-locked `PUT`. Let the agent's native `edit`, `jq`, and `git diff` do the graph surgery locally—never over 12 serial MCP round-trips.
+> Give external agents `workflow.json` on disk, a compact + full Draft 2020-12 JSON Schema, two-tier validation (local structure check first, 42 ms server `/validate` second), and a revision-locked `PUT`. Let the agent's native `edit`, `jq`, and `git diff` do the graph surgery locally—never over 12 serial MCP round-trips.
 
-Three structural upgrades turn Vita Dream's existing JSON draft into a first-class agent authoring format:
+Four concrete lessons—proven the hard way in agent-authored workflow trials—turn Vita Dream's existing JSON draft into a first-class agent authoring format:
 
-1. **Replace prose-embedded `@step:` strings with canonical binding lists.** Today, Vita Dream's real workflow JSON embeds references like `@step:ask-brief/product_name` inside free-text prompt strings (`write-brief.config.prompt`). That forces regex scanning over prose and hides data dependencies during diffs. Using canonical binding structs—`inputs: [{ target: "product_name", path: "step.ask-brief.product_name" }]` and `outputs: [{ source: "brief_markdown", target: "state.creative_brief" }]` plus finite JSON input expressions—puts every structural path inside typed fields that JSON Schema, static analyzers, and LLMs can validate cleanly without inventing custom map keys.
-2. **Treat Source Drift as a first-class, repairable validation failure.** In our live probe, passing a stale model slug (`vsf-prod/fake/deleted-model-v0`) produced two overlapping errors (`"Invalid input"` followed by `"not allowed in this workspace"`) with no machine-readable code or replacement list. Separating an **immutable Workflow Artifact** (logical capability requirements like `brand.image.poster`) from a **Deployment Binding Contract** (mapping logical capabilities to workspace-enabled models/connectors) makes workflows portable across brands. When a model is disabled or a connector schema changes, `/validate` should return a **repairable diagnostic**: `{ code, nodeId, jsonPointer, badValue, allowedReplacements, nextAction }`.
-3. **Collapse authoring transport to 3 verbs (CLI, SDK, or Code-mode MCP).** Whether driven by `dream wf pull / validate / push`, a thin TypeScript/Python SDK, or a 3-tool Code-mode MCP, the remote surface stays tiny: fetch the graph + schema, run deterministic validation against live workspace policy, and push atomically with optimistic concurrency (`revision`).
+1. **Public schema discovery is part of the product contract (compact first, `--verbose` on demand).** When a platform hides its schemas, coding agents burn tokens guessing field names or probing errors blindly. Conversely, dumping a `57.3 KB` catalog on every turn (Dispatch's `search_operations`) bloats context. Expose a compact outline by default (`dream wf schema <node>` with fuzzy suggestions) plus `--verbose` for the complete Draft 2020-12 JSON Schema so `$schema` autocomplete and local validation cost zero round-trips.
+2. **Replace prose-embedded `@step:` strings with canonical binding lists.** Today, Vita Dream's real workflow JSON embeds references like `@step:ask-brief/product_name` inside free-text prompt strings (`write-brief.config.prompt`). That forces regex scanning over prose and hides data dependencies during diffs. Canonical binding structs—`inputs: [{ target: "product_name", path: "step.ask-brief.product_name" }]` and `outputs: [{ source: "brief_markdown", target: "state.creative_brief" }]` plus finite JSON input expressions—let local validation catch misspelled paths (`invalid_source_path`) and overlapping output destinations *before* a single network call is even sent (`remote_status: "not_run"`).
+3. **Separate immutable Workflow Artifacts from Deployment Binding Contracts—and make Source Drift repairable.** In our live probe, passing a stale model slug (`vsf-prod/fake/deleted-model-v0`) produced two overlapping errors (`"Invalid input"` followed by `"not allowed in this workspace"`) with no machine-readable code or replacement list. Keeping logical capability requirements (`brand.image.poster`) inside the immutable artifact and mapping them to workspace-enabled models/connectors in a deployment binding makes workflows portable across brands. When a model is disabled or a connector contract changes, `/validate` should return a **repairable diagnostic** (`{ code, path, message, allowedReplacements }`) plus advisory `next_actions` (guidance, not authority) so the agent self-heals in one edit.
+4. **Edit whole files locally to avoid half-built intermediate drafts.** Step-by-step RPC authoring constantly hits forward-route errors when step A routes to step B before step B exists, forcing servers to juggle broken intermediate states. Authoring a local `workflow.json` file and syncing via 3 thin verbs (`pull`, `validate`, `push` via CLI, SDK, or minimal Code-mode MCP) keeps every remote mutation atomic and reviewable as a plain `git diff`.
 
 <MdxTabDeck
   client:load
   ariaLabel="Four primitives for local-first workflow authoring"
   desktopCols={4}
   items={[
-    { id: 'schema', label: '1. Publish 2020-12 Schema' },
-    { id: 'validate', label: '2. Repairable /validate' },
+    { id: 'schema', label: '1. Compact + 2020-12 Schema' },
+    { id: 'validate', label: '2. Two-tier /validate' },
     { id: 'sync', label: '3. Thin pull / push sync' },
     { id: 'codemode', label: '4. CLI & Code-mode MCP' },
   ]}
 >
   <div slot="schema">
     <p><strong>What already exists:</strong> <code>read_node_catalog</code> already emits JSON Schema Draft 2020-12 definitions for every step type (<code>ask</code>, <code>text</code>, <code>if</code>, <code>image</code>, <code>video</code>, <code>foreach</code>, …).</p>
-    <p><strong>What to ship:</strong> Publish <code>GET /schemas/workflow.v1.json</code> (unauthenticated, versioned) plus a workspace-scoped capability manifest listing enabled models, connectors, and playbooks. Any editor or agent gets instant local validation and autocomplete via <code>"$schema"</code>—zero tokens spent calling a discovery tool.</p>
+    <p><strong>What to ship:</strong> Publish <code>GET /schemas/workflow.v1.json</code> (unauthenticated, versioned) plus a compact outline mode (<code>dream wf schema &lt;node&gt;</code>) and a workspace-scoped capability manifest listing enabled models, connectors, and playbooks. Agents get local autocomplete and structure checks without a 57 KB catalog dump.</p>
   </div>
   <div slot="validate">
     <p><strong>What already exists:</strong> <code>POST /api/v1/brands/:id/workflows/validate</code> validates <code>&#123; nodes, edges &#125;</code> in <code>41–42 ms</code> and catches both broken <code>@step:</code> references and workspace model-policy violations.</p>
-    <p><strong>What to ship:</strong> Deduplicate overlapping Zod/policy errors, add stable error codes (<code>BINDING_PATH_NOT_FOUND</code>, <code>SOURCE_DRIFT_MODEL_UNAVAILABLE</code>), attach <code>availablePaths</code> / <code>allowedReplacements</code>, and return estimated per-branch credits so coding agents self-heal in one pass.</p>
+    <p><strong>What to ship:</strong> Run local structural checks first (skipping remote calls on typo'd paths or overlapping output writes), then deduplicate server policy errors into stable codes (<code>invalid_source_path</code>, <code>source_drift_model_unavailable</code>) with <code>allowedReplacements</code>, advisory <code>next_actions</code>, and per-branch credit estimates.</p>
   </div>
   <div slot="sync">
-    <p><strong>What already exists:</strong> <code>GET /workflows/:id</code> returns <code>&#123; draft, revision &#125;</code>, <code>PUT /workflows/:id</code> enforces optimistic locking via <code>revision</code>, and <code>/versions</code> stores immutable snapshots.</p>
-    <p><strong>What to ship:</strong> Expose those exact endpoints under a dedicated authoring OAuth scope (<code>workflows:author</code>), strip visual canvas <code>position: &#123; x, y &#125;</code> from required inputs (server auto-layout already exists—we saw it run on Apply!), and return a clean structural diff on push.</p>
+    <p><strong>What already exists:</strong> <code>GET /workflows/:id</code> returns <code>&#123; draft, revision &#125;</code>, <code>PUT /workflows/:id</code> enforces optimistic locking via <code>revision</code>, and <code>/versions</code> stores immutable snapshots. A working internal API still fails agents when the public front door omits it.</p>
+    <p><strong>What to ship:</strong> Expose those exact endpoints under <code>workflows:author</code>, keep <code>workflow.json</code> coordinate-free (server auto-layout already ran on Apply!), and separate artifact version saves from workspace deployment bindings.</p>
   </div>
   <div slot="codemode">
-    <p><strong>Why CLI + minimal Code-mode beats 27 tools:</strong> In Claude Code, Cursor, or CI, a single <code>dream wf</code> CLI (or a 3-verb authoring MCP: <code>workflow_pull</code>, <code>workflow_validate</code>, <code>workflow_push</code>) lets the agent batch 20 edits locally, run unit fixtures or <code>jq</code> transforms, review a real <code>git diff</code> in a PR, and push once—preserving human visual review on the Dream canvas whenever desired.</p>
+    <p><strong>Why CLI + minimal Code-mode beats 27 tools:</strong> In Claude Code, Codex, Cursor, or CI, a single <code>dream wf</code> CLI (or a 3-verb authoring MCP: <code>workflow_pull</code>, <code>workflow_validate</code>, <code>workflow_push</code>) lets the agent batch 20 edits locally, run local schema checks or <code>jq</code> transforms, review a real <code>git diff</code> in a PR, and push once—preserving human visual review on the Dream canvas whenever desired.</p>
   </div>
 </MdxTabDeck>
 
