@@ -330,8 +330,8 @@ body {
 }
 
 .vl-diagram-frame {
-  margin: 1.25rem 0 0;
-  padding: 0.95rem 1rem;
+  margin: 1.25rem 0 1.5rem;
+  padding: 1rem 1.1rem;
   background: var(--vl-surface);
   border: 1px solid var(--vl-border);
   border-radius: 0.65rem;

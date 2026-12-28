@@ -772,7 +772,8 @@ pre,
 
 /* Diagram & TabDeck & Accordion containers */
 .wb-diagram-frame {
-  margin: 16px 0 24px;
+  margin: 18px 0 24px;
+  padding: 16px;
   border-radius: 8px;
   border: 1px solid var(--wb-line);
   background: var(--wb-surface);

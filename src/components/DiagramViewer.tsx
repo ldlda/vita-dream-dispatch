@@ -115,7 +115,7 @@ export function DiagramViewer({
       </div>
 
       <style>{`
-        .vdfn-diagram-wrap {
+        :where(.vdfn-diagram-wrap) {
           margin: 0;
         }
         .vdfn-diagram-svg svg {
@@ -148,7 +148,7 @@ export function DiagramViewer({
           borderRadius: '8px',
           background: '#ffffff',
           border: '1px solid rgba(15, 23, 42, 0.08)',
-          padding: '12px',
+          padding: '16px',
         }}
       >
         <div
