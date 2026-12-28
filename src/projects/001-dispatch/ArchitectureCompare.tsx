@@ -109,6 +109,7 @@ export function ArchitectureCompare({ diagrams }: ArchitectureCompareProps) {
         <div className="arch-mermaid-grid" role="tabpanel">
           <div className="arch-mermaid-pane arch-mermaid-today">
             <DiagramViewer
+              bare
               svg={diagrams.today.svg}
               source={diagrams.today.source}
               title="Today: UI-Streaming Proxy"
@@ -118,6 +119,7 @@ export function ArchitectureCompare({ diagrams }: ArchitectureCompareProps) {
           </div>
           <div className="arch-mermaid-pane arch-mermaid-proposed">
             <DiagramViewer
+              bare
               svg={diagrams.proposed.svg}
               source={diagrams.proposed.source}
               title="Proposed: Compiled Workflow Tool"

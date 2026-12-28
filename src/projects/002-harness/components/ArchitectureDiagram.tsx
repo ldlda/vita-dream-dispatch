@@ -268,6 +268,7 @@ export function ArchitectureDiagram({
       ) : activeView === 'topology' ? (
         <div className="mermaid-plate">
           <DiagramViewer
+            bare
             svg={diagrams.topology.svg}
             source={diagrams.topology.source}
             title="Vita Dream (pam) system topology"
@@ -277,6 +278,7 @@ export function ArchitectureDiagram({
       ) : (
         <div className="mermaid-plate">
           <DiagramViewer
+            bare
             svg={diagrams.sequence.svg}
             source={diagrams.sequence.source}
             title="Live SSE wire turn and Dispatch HITL approval sequence"

@@ -62,6 +62,7 @@ Blind prompt re-rolls burn credits on color drift a 140 ms pixel pass fixes, and
     <div class="diagram-grid">
       <DiagramViewer
         client:load
+        bare
         svg={props.diagrams.loop.svg}
         title="Closed-loop 3-tier self-correcting creative pipeline"
         caption="Five CPU gates run on every candidate; defects route to the lowest-cost repair tier, and the monotonic guard rolls back any edit that worsens blocking defects."
@@ -83,6 +84,7 @@ End-to-end results against Vita Dream’s live Dispatch MCP across all three rep
     <div class="diagram-grid">
       <DiagramViewer
         client:load
+        bare
         svg={props.diagrams.triage.svg}
         title="Observed triage and convergence across all five live cases"
         caption="Four cases converged autonomously to 0.0 across all three tiers; Case 02 tripped the regression guard on v1 (blocking defects 2 → 3), accepted v2 at 46.24, and escalated at the retry cap."

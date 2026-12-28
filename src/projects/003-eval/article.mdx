@@ -62,6 +62,7 @@ In our 8-clip real Vita Dream AI corpus for **Solis Botanicals** above (6 clips 
 <div class="mt-6">
 <DiagramViewer
   client:load
+  bare
   title="3-Tier Branded Video Evaluation Funnel"
   caption="Tier 1 blocks technical and brand-kit violations at zero VLM cost (exact thresholds from solis_brand_kit.json). Tier 2 ranks passing clips against the fixed 1500 Publish Anchor. Tier 3 validates the judge against human creative directors."
   svg={props.diagrams.funnel.svg}
@@ -135,6 +136,7 @@ Generating the 8-clip corpus exposed an unorthodox production quirk worth docume
 <div class="mt-6">
 <DiagramViewer
   client:load
+  bare
   title="Failure-to-Agent-Knob Feedback Loop"
   caption="Measured failure codes route directly to the owning subsystem, while the fixed 1500 Publish Anchor verifies genuine release-over-release lift from v1 to v4."
   svg={props.diagrams.loop.svg}

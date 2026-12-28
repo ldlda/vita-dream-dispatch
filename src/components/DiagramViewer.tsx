@@ -9,6 +9,8 @@ export interface DiagramViewerProps {
   title?: string;
   caption?: string;
   className?: string;
+  /** Strip default outer margin/padding when already inside a padded wrapper card. */
+  bare?: boolean;
 }
 
 export function DiagramViewer({
@@ -17,6 +19,7 @@ export function DiagramViewer({
   title,
   caption,
   className = '',
+  bare = false,
 }: DiagramViewerProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showSource, setShowSource] = useState(false);
@@ -53,7 +56,7 @@ export function DiagramViewer({
   };
 
   return (
-    <figure className={`vdfn-diagram-wrap ${className}`.trim()}>
+    <figure className={`vdfn-diagram-wrap ${bare ? 'vdfn-diagram-bare ' : ''}${className}`.trim()}>
       <div
         style={{
           display: 'flex',
@@ -116,7 +119,12 @@ export function DiagramViewer({
 
       <style>{`
         :where(.vdfn-diagram-wrap) {
+          margin: 1.25rem 0;
+          padding: 1rem;
+        }
+        :where(.vdfn-diagram-bare) {
           margin: 0;
+          padding: 0;
         }
         .vdfn-diagram-svg svg {
           max-width: 100%;
