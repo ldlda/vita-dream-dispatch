@@ -50,6 +50,8 @@ Five live observations stand out:
 4. **The chat loop pays a heavy regeneration tax.** After `check_changes` validated all 9 ops in `92 ms`, `propose_changes` spent `4,165 ms` streaming `186` `tool-input-delta` chunks just to re-emit the exact same 9-op JSON payload because `check_changes` returns no proposal handle. A trivial 1-field edit (`aspectRatio: "4:5"`) still took `7,194 ms` before clicking Apply.
 5. **Ask Dream explicitly bans `Repeat` (`foreach`), even though the backend accepts it.** Out of all 12 catalog node types, `foreach` is the only one blocked by `check_changes` with `code: "repeat_not_allowed"` (*"Vita Dream does not create, remove or re-aim a Repeat step. Build one item's chain of steps and tell the author to wrap it in a Repeat themselves."*). Yet calling `POST /workflows/validate` (`33 ms`) and `PUT /workflows/:id` (`200 OK`, `revision: 2`) directly with a `foreach` node (`over: "@step:write-1"`) plus a child `image` (`parentId: "loop-1"`, `@step:item`) succeeds with `issues: []`. Blocking loops (`maxItems: 100`) at authoring time is a misplaced cost-blast guard—that policy belongs at the **execution `maxCredits` boundary**, not as a rule that forces humans to hand-drag nodes into a Repeat box.
 
+> **Too many bugs for one sidebar:** Sweeping all 12 node types at 0 render credits turned up so many validator, schema, and UI-vs-assistant bugs (a silent dot-suffix `@step:` validator bypass, a ghost `approval` node missing from the UI, boolean `outputSchema: true/false` passing, missing `Decide` edge schemas, self-failing defaults) that we spun them out into a dedicated [Workflow Wire Bug Dossier](/vita-dream-dispatch/workflow-bugs/) with 8 reproducible tickets.
+
 <DiagramViewer
   client:load
   className="wa-diagram-frame"
