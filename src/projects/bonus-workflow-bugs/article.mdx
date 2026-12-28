@@ -1,0 +1,173 @@
+---
+order: 102
+badge: "Bonus"
+kind: "bonus"
+date: "2026-12-28"
+dateLabel: "Dec 28, 2026"
+status: "published"
+option: "0-Credit Wire Bug Audit"
+title: "8 Verified 0-Credit Bugs in Vita Dream's Workflow Engine"
+href: /vita-dream-dispatch/workflow-bugs/
+summary: "Reproducible QA bug-triage sheet from live dream.vita.day wire probes (0 render credits spent): a P0 dot-suffix @step: validator bypass (28–96 ms), an exact UI-vs-Ask-Dream split-brain (Repeat vs Approve), boolean outputSchema false passes, undocumented Decide edge keys, self-failing defaults, and an unbounded agent node schema."
+artifacts:
+  - Interactive 8-Bug Wire Reproducer
+  - 12-Node Parity Matrix
+  - Exact Validator & Schema Fixes
+---
+
+import { DiagramViewer } from '@/components/DiagramViewer';
+import { MdxTabDeck } from '@/components/MdxTabDeck';
+import MdxAccordion from '@/components/MdxAccordion.astro';
+import { siteUrl } from '@/lib/urls';
+import { BugReproducer } from './BugReproducer';
+import { NodeParityMatrix } from './NodeParityMatrix';
+
+<div class="wb-header">
+  <div class="wb-header-main">
+    <div class="wb-kicker">
+      <span class="wb-kicker-dot" aria-hidden="true"></span>
+      <span>QA Triage Dossier · Live dream.vita.day Wire Audit · 0 Render Credits Spent</span>
+    </div>
+    <h1>8 Verified 0-Credit Bugs in Vita Dream's Workflow Engine</h1>
+    <div class="wb-lead">
+      Every payload, status code, and millisecond timing below was captured live against <code>POST /workflows/validate</code>, <code>PUT /workflows/:id</code>, <code>read_node_catalog</code>, <code>check_changes</code>, and the canvas UI. Companion to the <a href={siteUrl('workflow-authoring')}>Workflow Authoring wire teardown</a>.
+    </div>
+  </div>
+  <div class="wb-header-pills" aria-label="Severity summary">
+    <span class="wb-stat-pill wb-stat-pill--p0">1 P0 Silent Bypass</span>
+    <span class="wb-stat-pill wb-stat-pill--p1">5 P1 Split-Brain &amp; Schema</span>
+    <span class="wb-stat-pill wb-stat-pill--p2">2 P2 Graph &amp; Safety</span>
+  </div>
+</div>
+
+<BugReproducer client:load />
+
+## 12-Node Surface Parity Matrix [#parity-matrix]
+
+Auditing all 12 node types returned by `read_node_catalog` against the empty-canvas 11-card grid, the **"+ Add step"** dialog, Ask Dream's `check_changes`, and stateless `POST /workflows/validate` exposes an exact symmetry bug: **Repeat (`foreach`)** is in the UI and passes `/validate` + `PUT` yet is banned in Ask Dream, while **Approve (`approval`)** is allowed in Ask Dream yet completely absent from the UI. Click any `BUG-XX` chip to load its live wire probe above.
+
+<NodeParityMatrix client:load />
+
+## Why These Bugs Happen: Two Root Causes [#root-cause]
+
+Almost all eight tickets collapse into two architectural defects: (1) a regex-style `@step:` extractor that truncates at `.` instead of parsing a complete reference grammar, and (2) three separate node/schema registries (UI picker, `read_node_catalog`, and Ask Dream's `check_changes`) that drifted out of sync with `POST /workflows/validate`.
+
+<DiagramViewer
+  client:load
+  className="wb-diagram-frame"
+  svg={props.diagrams.rootCauseMap.svg}
+  source={props.diagrams.rootCauseMap.source}
+  title="Root-cause map: dot-suffix parser truncation (BUG-01) and three drifting registries (BUG-02/05/06)"
+  caption="Proved with zero render credits: @step:ghost-step.steps resolves only @step:ghost-step, confirming the tokenizer stops at '.' and skips downstream field and list-type validation on existing steps."
+/>
+
+## Ticket-Ready Patch Specs [#patch-specs]
+
+Three focused PRs close all 8 bugs without breaking existing saved workflows:
+
+<MdxTabDeck
+  client:load
+  className="wb-tab-deck"
+  panelClassName="wb-tab-panel"
+  ariaLabel="Ticket-ready engineering patch specs"
+  items={[
+    { id: 'validator', label: '1. Validator & Ref Parser (BUG-01, 07)' },
+    { id: 'parity', label: '2. Catalog & UI Parity (BUG-02–06)' },
+    { id: 'safety', label: '3. Agent Bounds & Prose Regex (BUG-08)' },
+  ]}
+>
+<div slot="validator">
+
+### Fix BUG-01: Stop truncating `@step:` references at `.`
+
+Right now, `over: "@step:ghost-step.steps"` returns `"Unresolved reference: @step:ghost-step"` — proving the extractor stops at `.` and silently drops the rest of the token. On any existing step (`write-1` or `item`), `@step:write-1.steps` (`96 ms`), `@step:write-1.title` (`30 ms`, a string!), `@step:write-1.nonexistent` (`29 ms`, plain markdown with no `outputSchema`), and `@step:item.nonexistent` (`28 ms`) all return `issues: []`.
+
+- **Parse the full reference token:** Match `@step:([a-zA-Z0-9_-]+)((?:[./][a-zA-Z0-9_-]+)*)` so dot-suffixed segments are never silently ignored.
+- **Unify `.` and `/` semantics:** Either reject `.` delimiters with the same `Invalid result path` diagnostic that `/steps` already returns in `84 ms`, **or** resolve both `.field` and `/field` against the producer's `outputSchema` and enforce `ForEach` list-type checking on the resolved sub-schema.
+- **Regression tests:** Add 0-credit unit tests asserting non-empty `issues` for `@step:write-1.title` (string in `foreach`), `@step:write-1.nonexistent` (plain `text`), and `@step:item.nonexistent` inside `foreach`.
+
+### Fix BUG-07: Enforce one graph-wiring contract for `edges: []`
+
+Today `transcribe` (`audio: "@step:s1"`) and `foreach` (`over: "@step:write-1"`) pass `/validate` with `edges: []`, while `approval` hard-blocks without an explicit incoming edge.
+
+- Decide whether `@step:` data refs imply an edge or require a matching control edge, then enforce that single rule uniformly across all 12 node types.
+
+</div>
+<div slot="parity">
+
+### Fix BUG-02: Single source of truth for the 12-node registry
+
+- **UI Canvas & "+ Add step" dialog:** Render from the same 12-node catalog so **Approve (`approval`)** is no longer invisible to human editors.
+- **Ask Dream `check_changes`:** Remove the `repeat_not_allowed` ban on `foreach` (the only banned node out of 12; `/validate` already accepts it in `33 ms` and `PUT /workflows/:id` persists `revision: 2` with `parentId` children). Move loop-cost protection to an execution-time `maxCredits` budget instead of blocking authoring.
+
+### Fix BUG-03 & BUG-04: Tighten `text.config.outputSchema`
+
+- **Disallow boolean schemas (`BUG-04`):** Reject `outputSchema: true` and `outputSchema: false` (currently `200 OK`, `issues: []` in `31–33 ms`) with the existing `"Use a supported JSON Schema for the structured output."` error.
+- **Fix `Write` → `Repeat` ergonomics (`BUG-03`):** Either allow `foreach.over` to target an array property on an object `outputSchema` (e.g., `@step:write-1/steps`) or expose a first-class `outputMode: "document" | "record" | "list"` field in `read_node_catalog` and ensure clicking **List** in the UI persists a valid `{ type: "array", items: ... }` schema even before custom fields are added.
+
+### Fix BUG-05 & BUG-06: Publish edge schemas & eliminate self-failing defaults
+
+- **Edge schema (`BUG-05`):** Include the full workflow edge schema in `read_node_catalog` (exact branch keys for `if` / **Decide** so clients don't hit `400 Bad Request: Unrecognized key` on `sourceHandle`/`branch` or `"Connect the Then branch."`).
+- **Schema parity (`BUG-06`):** Add `minItems: 1` to `approval.config.approvers` in JSON Schema so it matches `/validate` (`"Choose at least one person to approve this step."`), and add a CI contract check verifying that every catalog `defaults` object either satisfies its own JSON Schema (`media.defaults.sources: []` currently contradicts `minItems: 1`) or is marked as an incomplete UI template.
+
+</div>
+<div slot="safety">
+
+### Fix BUG-08: Bound `agent` step execution in schema
+
+Currently `agent`'s catalog schema sets `additionalProperties: false` with only `{ prompt, model }`. There is no way to declare tool allowlists, playbook bindings, turn limits, or spend caps in workflow JSON.
+
+```json
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["prompt", "model"],
+  "properties": {
+    "prompt": { "type": "string" },
+    "model": { "type": "string" },
+    "tools": { "type": "array", "items": { "type": "string" } },
+    "playbooks": { "type": "array", "items": { "type": "string" } },
+    "maxTurns": { "type": "integer", "minimum": 1, "maximum": 50 },
+    "maxCredits": { "type": "number", "minimum": 0 }
+  }
+}
+```
+
+### Footnote: Prose-embedded `@step:` regexes trip probabilistic models
+
+As documented in our companion <a href={siteUrl('workflow-authoring')}>Workflow Authoring teardown</a>, scanning raw prompt prose for `@step:` tokens causes `check_changes` to reject even plain-English TODO comments like `"(replace with @step:item)"` outside a Repeat (`"@step:item is only available inside ForEach"`). Moving data references out of free-text prose into structured `inputs[]` bindings eliminates both BUG-01's dot-truncation class and accidental prose-regex false positives at the same time.
+
+</div>
+</MdxTabDeck>
+
+## Reproduction & Audit Notes [#repro-notes]
+
+<MdxAccordion
+  className="wb-accordion-box"
+  name="wb-repro-notes"
+  openFirst={false}
+  items={[
+    { id: 'scope', badge: '0 Credits', title: 'How these 8 bugs were verified without spending a single render credit' },
+    { id: 'endpoints', badge: 'Live Wire', title: 'Exact endpoints & UI surfaces probed on dream.vita.day' },
+    { id: 'cleanup', badge: 'Hygiene', title: 'Scratch workflow cleanup & companion reference' },
+  ]}
+>
+<div slot="scope">
+
+Every probe targeted stateless validation, catalog inspection, draft persistence, and DOM inspection—zero workflow executions or media generations were triggered (`0` render credits spent). Latencies (`28–96 ms` on `/validate`, `33 ms` on `foreach`, `84 ms` on slash path rejection, `93 ms` on top-level array `outputSchema`) were measured directly on live `dream.vita.day`.
+
+</div>
+<div slot="endpoints">
+
+- `POST /api/v1/brands/:id/workflows/validate` — stateless graph & reference validator (`BUG-01`, `BUG-02`, `BUG-03`, `BUG-04`, `BUG-05`, `BUG-06`, `BUG-07`).
+- `PUT /api/v1/brands/:id/workflows/:id` — optimistic-locked workflow persistence (`200 OK`, `revision: 2` for `foreach` + `parentId` child in `BUG-02`).
+- Ask Dream private server tools `read_node_catalog` and `check_changes` (`BUG-02`, `BUG-03`, `BUG-05`, `BUG-06`, `BUG-08`).
+- Empty-canvas 11-card step grid and **"+ Add step"** dialog DOM (`BUG-02`, `BUG-03`).
+
+</div>
+<div slot="cleanup">
+
+All live probes ran against a temporary scratch workflow on `dream.vita.day` that was deleted after capture. For the broader architectural context—including Ask Dream SSE traces, `42 ms` validator benchmarks, and why local `workflow.json` + thin sync beats chatty graph RPCs—see <a href={siteUrl('workflow-authoring')}>Don't Punt Workflow Authoring to the GUI</a>.
+
+</div>
+</MdxAccordion>

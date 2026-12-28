@@ -1,0 +1,49 @@
+---
+import SiteTopBar from '@/components/SiteTopBar.astro';
+import WorkflowBugsArticle from '@/projects/bonus-workflow-bugs/article.mdx';
+import { renderBonusWorkflowBugsDiagrams } from '@/projects/bonus-workflow-bugs/diagrams';
+import '@/styles/shadcn.css';
+import '@/projects/bonus-workflow-bugs/styles.css';
+
+const diagrams = await renderBonusWorkflowBugsDiagrams();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>8 Verified 0-Credit Bugs in Vita Dream's Workflow Engine — QA Triage Sheet</title>
+    <meta
+      name="description"
+      content="Reproducible 0-credit QA bug-triage sheet from live dream.vita.day wire probes: P0 dot-suffix @step: validator bypass, UI-vs-Ask-Dream split-brain (Repeat vs Approve), 12-node parity matrix, and exact validator/schema fixes."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <SiteTopBar
+      dayLabel="Bonus · QA Triage"
+      accent="#be123c"
+      sections={[
+        { label: '8-Bug Reproducer', href: '#bug-reproducer' },
+        { label: '12-Node Matrix', href: '#parity-matrix' },
+        { label: 'Root Cause', href: '#root-cause' },
+        { label: 'Patch Specs', href: '#patch-specs' },
+      ]}
+    />
+    <main class="wb-shell">
+      <article class="wb-article">
+        <WorkflowBugsArticle diagrams={diagrams} />
+      </article>
+      <footer class="wb-footer">
+        <span>Bonus QA Triage · 0-Credit Live Wire Bug Audit</span>
+        <span>Verified on dream.vita.day (Dec 28, 2026) · 0 render credits spent</span>
+      </footer>
+    </main>
+  </body>
+</html>
