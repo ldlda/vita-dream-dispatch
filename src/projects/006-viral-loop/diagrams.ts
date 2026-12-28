@@ -58,21 +58,21 @@ const LOOP_COMPARISON_SOURCE = `flowchart LR
   style P4 fill:#f0fdfa,stroke:#0d9488,color:#0f172a
   style P5 fill:#eff6ff,stroke:#0b5fff,color:#0f172a`;
 
-const HANDOFF_ARCH_SOURCE = `flowchart TD
-  AG["Agency / Power User Org<br/>Builds Brand Kit + Playbooks + Campaign"]
-  RR["Public Review Room (/share/:token)<br/>Zero-login timecoded comments + Guest Approve"]
-  CL["External Stakeholder<br/>Client CMO · Legal · Partner Brand"]
-  IMP["60s Brand Auto-Import<br/>Website URL · Brand PDF · Figma -> Guidelines + Assets"]
-  WS["Pre-Warmed Client Brand Workspace<br/>100k Welcome Grant + Locked Recipe + Audit Log"]
-  CR["Activated-Team Credit Mint<br/>+150k to Sender & Receiver ONLY after 1st Approved Asset"]
+const HANDOFF_ARCH_SOURCE = `flowchart LR
+  subgraph ENTRY["1. External Pull-In"]
+    direction TB
+    AG["Agency / Power User Org<br/>Brand Kit + Playbooks"] --> RR["Review / Referral Link<br/>Live actions + Guest Approve"]
+    RR --> CL["External Stakeholder<br/>CMO · Legal · Partner"]
+  end
 
-  AG -- "Editor creates Review Link<br/>(no Admin gate)" --> RR
-  RR -- "Approve / Comment<br/>inside Dream UI" --> CL
-  CL -- "Path A: Remix this workflow" --> IMP
-  CL -- "Path B: Claim Agency Brand Handoff" --> WS
-  IMP -- "First on-brand video<br/>in < 2 minutes" --> WS
-  WS -- "2+ seats active &<br/>1st approval logged" --> CR
-  CR -. "Compounds next client<br/>or partner share" .-> AG
+  subgraph ACTIVATE["2. Pre-Warmed Activation & Compounding"]
+    direction TB
+    IMP["60s Brand Auto-Import<br/>URL / PDF -> Guidelines + Assets"] --> WS["Pre-Warmed Client Workspace<br/>100k Welcome + Audit Log"]
+    WS --> CR["Calibrated 2-Sided Credits<br/>+150k each after 1st Approval"]
+  end
+
+  ENTRY -- "Path A: Lazy-Auth Remix<br/>Path B: Claim Brand Handoff" --> ACTIVATE
+  ACTIVATE -. "Sharer keeps sharing<br/>next client cut" .-> ENTRY
 
   style AG fill:#eff6ff,stroke:#0b5fff,color:#0f172a
   style RR fill:#eff6ff,stroke:#0b5fff,color:#0f172a

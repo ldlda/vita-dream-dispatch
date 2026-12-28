@@ -121,7 +121,7 @@ export function LoopWorkbench() {
             onValueChange={(v) => setSurface(v as SurfaceKey)}
             className="flex-1 flex flex-col"
           >
-            <TabsList className="hidden sm:grid sm:grid-cols-3 w-full mb-4 group-data-[orientation=horizontal]/tabs:h-auto p-1 bg-[var(--vl-surface-subtle)]">
+            <TabsList className="hidden sm:grid sm:grid-cols-3 w-full mb-4 p-1 bg-[var(--vl-surface-subtle)]">
               {SURFACE_OPTIONS.map((opt) => (
                 <TabsTrigger
                   key={opt.value}

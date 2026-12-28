@@ -17,12 +17,12 @@ artifacts:
 ---
 
 import { DiagramViewer } from '@/components/DiagramViewer';
-import { SpecSheet } from './SpecSheet';
+import { MdxTabDeck } from '@/components/MdxTabDeck';
 import TearSheet from './TearSheet.astro';
 import SeamCard from './SeamCard.astro';
 
 <TearSheet id="audit">
-  <div slot="rail">
+<div slot="rail">
 
 ## Five seams where Dream leaks teams today
 
@@ -39,75 +39,75 @@ Dream doesn't lack sharing or templates—it loses momentum at the exact boundar
   caption="Every shared deliverable carries live actions, a server-side intent_id, and calibrated two-sided credits."
 />
 
-  </div>
-  <div slot="cards">
+</div>
+<div slot="cards">
 
 <SeamCard name="1. /about Hero Prompt Box → Product Handoff" tag="Live bug">
-  <div slot="today">
+<div slot="today">
 
 **Today:** `dream.vita.day/about` mounts a hero prompt input (*"What should Vita Dream design today?"*), but handing off across login bugs out and drops the user's intent.
 
-  </div>
-  <div slot="patch">
+</div>
+<div slot="patch">
 
 **Patch:** Persist `prompt`, `recipeId`, `brandUrl`, and `refCode` in a server-side `intent_id` (24h TTL) before OAuth/magic-link, then auto-run it on first workspace load.
 
-  </div>
+</div>
 </SeamCard>
 
 <SeamCard name="2. Public Share Links & Embeds (/docs/artifacts)" tag="Dead-end player">
-  <div slot="today">
+<div slot="today">
 
 **Today:** `Anyone with the link` plays videos and shows a generic *"create your own with Vita Dream"* end-card. Outsiders cannot comment, tweak, or fork the workflow.
 
-  </div>
-  <div slot="patch">
+</div>
+<div slot="patch">
 
 **Patch:** Upgrade `/share/:token` into a live referral surface: actions like *Nudge lighting* or *Run on my brand* feel alive first, then catch intent into lazy login.
 
-  </div>
+</div>
 </SeamCard>
 
 <SeamCard name="3. Approval Invites (/docs/work/approval)" tag="Admin bottleneck">
-  <div slot="today">
+<div slot="today">
 
 **Today:** Only an `Owner` or `Admin` can email-invite external reviewers (and only inside Workflows, not Gallery). Editors download MP4s for Zalo/Slack instead.
 
-  </div>
-  <div slot="patch">
+</div>
+<div slot="patch">
 
 **Patch:** Let `Editor`s issue scoped Guest Review Links with expiry + watermark toggle; email-verified Guest Approvals write directly to `?tab=audit`.
 
-  </div>
+</div>
 </SeamCard>
 
 <SeamCard name="4. Inspiration Board (/artifacts & /workflows)" tag="Trapped behind login">
-  <div slot="today">
+<div slot="today">
 
 **Today:** Curated studio workflows (*Suýt nữa #1*, *Cinematic Color Grading*) sit behind login with `2–15` tries—invisible to non-users.
 
-  </div>
-  <div slot="patch">
+</div>
+<div slot="patch">
 
 **Patch:** Unlock public recipe cards that pipe straight into **60-second Brand Auto-Import** (URL, Brandbook PDF, or Figma) and render a first cut using the `100k` Welcome Grant.
 
-  </div>
+</div>
 </SeamCard>
 
 <SeamCard name="5. TikTok → 50k Credits Bounty" tag="One-sided bribe">
-  <div slot="today">
+<div slot="today">
 
 **Today:** Rewards posting a flat video, not pulling in a retained team. Viewers have zero context and credit hunters rarely invite coworkers.
 
-  </div>
-  <div slot="patch">
+</div>
+<div slot="patch">
 
 **Patch:** Generous **two-sided referral credits** calibrated over time—high early generosity so sharers keep sharing, shifting to team-activation milestones as volume scales.
 
-  </div>
+</div>
 </SeamCard>
 
-  </div>
+</div>
 </TearSheet>
 
 ## Why corporate teams actually stick: Agency Brand Handoff [#handoff-flow]
@@ -125,7 +125,22 @@ Solo signups churn when they hit an empty 60,000-character Brand Guidelines doc.
 
 ## Executable spec: calibration, RBAC & 90-day rollout [#spec]
 
-<SpecSheet client:load>
+<MdxTabDeck
+  client:load
+  id="spec-sheet"
+  ariaLabel="Executable viral-loop specification"
+  desktopCols={3}
+  className="my-6 rounded-xl border border-[var(--vl-border)] bg-white p-4 sm:p-5"
+  selectTriggerClassName="bg-[var(--vl-paper)]"
+  listClassName="bg-[var(--vl-surface-subtle)]"
+  triggerClassName="text-xs font-semibold data-[state=active]:bg-white data-[state=active]:text-[var(--vl-ink)]"
+  panelClassName="vl-slot-prose"
+  items={[
+    { id: 'calibration', label: 'Credit calibration over time' },
+    { id: 'governance', label: 'RBAC & anti-abuse spec' },
+    { id: 'rollout', label: '90-day rollout & kill switches' },
+  ]}
+>
 <div slot="calibration">
 
 Two-sided referral credits must be **generous enough that sharers keep sharing**, then dynamically calibrated across three growth stages so unit GPU margin holds as volume scales:
@@ -166,4 +181,4 @@ Ship the loop in four 3-week slices, each gated by a clear kill/iterate threshol
 | **Weeks 10–12** | **Agency Brand Handoff + Phase 2 Team-Activated Credits (`+150k / +150k`)**. | D30 multi-seat team retention & effective viral `K` | `K < 0.5` or D30 `< 35%` → co-design handoff packs with 10 Vietnamese creative agencies. |
 
 </div>
-</SpecSheet>
+</MdxTabDeck>
