@@ -123,6 +123,7 @@ export function DiagramViewer({
           flex: 1 1 240px;
         }
         :where(.vdfn-diagram-title) {
+          font-family: var(--font-display, inherit);
           font-weight: 600;
           font-size: 0.95rem;
           line-height: 1.3;
@@ -177,11 +178,15 @@ export function DiagramViewer({
           margin-top: 12px;
           padding: 12px 14px;
           border-radius: 8px;
+          font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
           font-size: 0.78rem;
           line-height: 1.5;
           overflow-x: auto;
           background: rgba(15, 23, 42, 0.04);
           border: 1px solid rgba(15, 23, 42, 0.12);
+        }
+        :where(.vdfn-diagram-source code) {
+          font-family: inherit;
         }
         .vdfn-diagram-svg svg {
           max-width: 100%;
@@ -292,6 +297,7 @@ export function DiagramViewer({
                       <div style={{ minWidth: 0 }}>
                         <div
                           style={{
+                            fontFamily: 'var(--font-display, inherit)',
                             fontWeight: 600,
                             fontSize: '0.94rem',
                             color: '#0f172a',

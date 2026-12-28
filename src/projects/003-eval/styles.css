@@ -33,6 +33,10 @@
   --fail: #be123c;
   --fail-soft: #fff1f2;
 
+  --font-display: 'Instrument Sans', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
   --topbar-bg: rgba(246, 247, 245, 0.92);
   --topbar-border: #dde2e5;
   --topbar-ink: #14191f;

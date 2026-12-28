@@ -34,6 +34,10 @@
   --fail: #dc2626;
   --fail-soft: #fef2f2;
 
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
   --topbar-bg: rgba(247, 248, 250, 0.92);
   --topbar-border: #dce1e8;
   --topbar-ink: #0f172a;

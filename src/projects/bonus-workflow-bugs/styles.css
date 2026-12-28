@@ -42,6 +42,10 @@
   --wb-ok-bg: #f0fdfa;
   --wb-ok-border: #99f6e4;
 
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
   --topbar-bg: rgba(245, 246, 248, 0.94);
   --topbar-border: #d5dce4;
   --topbar-ink: #0f172a;
