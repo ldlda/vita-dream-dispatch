@@ -1,0 +1,330 @@
+:root {
+  --vl-stage: #0b1020;
+  --vl-stage-card: #121a30;
+  --vl-stage-border: #253252;
+  --vl-paper: #f4f6fa;
+  --vl-surface: #ffffff;
+  --vl-surface-subtle: #e9eef6;
+  --vl-ink: #0f172a;
+  --vl-muted: #4b5a72;
+  --vl-border: #d5dfec;
+  --vl-accent: #1d63ff;
+  --vl-accent-soft: #e8f0ff;
+  --vl-signal: #0ea5a0;
+  --vl-signal-soft: #e6f8f7;
+  --vl-leak: #e11d48;
+  --vl-leak-soft: #fff1f2;
+
+  /* Map shadcn + SiteTopBar tokens */
+  --background: var(--vl-paper);
+  --foreground: var(--vl-ink);
+  --card: var(--vl-surface);
+  --card-foreground: var(--vl-ink);
+  --popover: var(--vl-surface);
+  --popover-foreground: var(--vl-ink);
+  --primary: var(--vl-accent);
+  --primary-foreground: #ffffff;
+  --secondary: var(--vl-surface-subtle);
+  --secondary-foreground: var(--vl-ink);
+  --muted: var(--vl-surface-subtle);
+  --muted-foreground: var(--vl-muted);
+  --accent: var(--vl-accent-soft);
+  --accent-foreground: var(--vl-ink);
+  --border: var(--vl-border);
+  --input: var(--vl-border);
+  --ring: var(--vl-accent);
+  --radius: 0.6rem;
+}
+
+body {
+  background: var(--vl-paper);
+  color: var(--vl-ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.58;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Full-bleed dark studio stage band */
+.vl-stage-band {
+  background-color: var(--vl-stage);
+  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: #f8fafc;
+  border-bottom: 1px solid var(--vl-stage-border);
+  padding: 1.75rem 1.25rem 2.25rem;
+}
+
+@media (min-width: 768px) {
+  .vl-stage-band {
+    padding: 2.25rem 2rem 2.75rem;
+  }
+}
+
+.vl-stage-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+}
+
+.vl-stage-title {
+  font-family: 'Syne', system-ui, sans-serif;
+  font-size: clamp(2rem, 4.4vw, 3.35rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  max-width: 20ch;
+  margin: 0 0 0.65rem;
+}
+
+.vl-stage-deck {
+  font-size: clamp(0.98rem, 1.3vw, 1.1rem);
+  color: #cbd5e1;
+  max-width: 68ch;
+  margin: 0 0 1.4rem;
+  line-height: 1.52;
+}
+
+.vl-shell {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 2.25rem 1.25rem 4rem;
+}
+
+@media (min-width: 768px) {
+  .vl-shell {
+    padding: 2.75rem 2rem 5rem;
+  }
+}
+
+/* Asymmetric 2-column field tear-sheet */
+.vl-tearsheet {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .vl-tearsheet {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.35fr);
+    gap: 2.5rem;
+  }
+  .vl-sticky-rail {
+    position: sticky;
+    top: 4.5rem;
+  }
+}
+
+.vl-article > h2 {
+  font-family: 'Syne', system-ui, sans-serif;
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--vl-ink);
+  margin: 3rem 0 0.75rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--vl-border);
+  scroll-margin-top: 4.5rem;
+}
+
+.vl-article h2 {
+  font-family: 'Syne', system-ui, sans-serif;
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--vl-ink);
+  margin: 0 0 0.75rem;
+  scroll-margin-top: 4.5rem;
+}
+
+.vl-article h3 {
+  font-family: 'Syne', system-ui, sans-serif;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--vl-ink);
+  margin: 1.25rem 0 0.4rem;
+}
+
+.vl-article p {
+  max-width: 70ch;
+  margin: 0 0 0.9rem;
+  color: var(--vl-ink);
+}
+
+.vl-article ul,
+.vl-article ol {
+  max-width: 70ch;
+  margin: 0 0 1rem;
+  padding-left: 1.3rem;
+}
+
+.vl-article li {
+  margin-bottom: 0.4rem;
+}
+
+.vl-article blockquote {
+  margin: 1.15rem 0;
+  padding: 0.9rem 1.1rem;
+  background: var(--vl-surface);
+  border-left: 3px solid var(--vl-accent);
+  border-top: 1px solid var(--vl-border);
+  border-right: 1px solid var(--vl-border);
+  border-bottom: 1px solid var(--vl-border);
+  border-radius: 0 0.6rem 0.6rem 0;
+  font-size: 0.94rem;
+}
+
+.vl-article blockquote p {
+  margin: 0;
+}
+
+.vl-article code {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.85em;
+  background: var(--vl-surface-subtle);
+  padding: 0.1rem 0.34rem;
+  border-radius: 0.25rem;
+  color: var(--vl-ink);
+}
+
+/* Native Markdown tables inside prose or slot tabs */
+.vl-article table,
+.vl-slot-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.25rem;
+  background: var(--vl-surface);
+  border: 1px solid var(--vl-border);
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.vl-article table thead,
+.vl-slot-prose table thead {
+  background: var(--vl-surface-subtle);
+}
+
+.vl-article table th,
+.vl-article table td,
+.vl-slot-prose table th,
+.vl-slot-prose table td {
+  text-align: left;
+  padding: 0.68rem 0.85rem;
+  border-bottom: 1px solid var(--vl-border);
+  vertical-align: top;
+}
+
+.vl-article table th,
+.vl-slot-prose table th {
+  font-family: 'Syne', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--vl-ink);
+  white-space: nowrap;
+}
+
+.vl-article table tr:last-child td,
+.vl-slot-prose table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Seam / Patch Cards */
+.vl-seam-stack {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.vl-seam-card {
+  background: var(--vl-surface);
+  border: 1px solid var(--vl-border);
+  border-radius: 0.65rem;
+  padding: 1rem 1.1rem;
+}
+
+.vl-seam-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.vl-seam-name {
+  font-family: 'Syne', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--vl-ink);
+}
+
+.vl-seam-tag {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.74rem;
+  padding: 0.14rem 0.45rem;
+  border-radius: 999px;
+  background: var(--vl-leak-soft);
+  color: var(--vl-leak);
+  border: 1px solid rgba(225, 29, 72, 0.22);
+}
+
+.vl-seam-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+  font-size: 0.89rem;
+}
+
+@media (min-width: 640px) {
+  .vl-seam-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+  }
+}
+
+.vl-seam-col-leak {
+  border-left: 2px solid var(--vl-leak);
+  padding-left: 0.7rem;
+  color: var(--vl-muted);
+}
+
+.vl-seam-col-fix {
+  border-left: 2px solid var(--vl-signal);
+  padding-left: 0.7rem;
+  color: var(--vl-ink);
+}
+
+.vl-mono {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.vl-display {
+  font-family: 'Syne', system-ui, sans-serif;
+}
+
+.vl-diagram-frame {
+  margin: 1.25rem 0 0;
+  background: var(--vl-surface);
+  border: 1px solid var(--vl-border);
+  border-radius: 0.65rem;
+}
+
+.vl-section-spacer {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--vl-border);
+}
+
+.vl-footer {
+  margin-top: 3.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--vl-border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.84rem;
+  color: var(--vl-muted);
+}

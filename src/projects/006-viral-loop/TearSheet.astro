@@ -1,0 +1,16 @@
+---
+interface Props {
+  id?: string;
+}
+
+const { id } = Astro.props;
+---
+
+<section id={id} class="vl-tearsheet">
+  <div class="vl-sticky-rail">
+    <slot name="rail" />
+  </div>
+  <div class="vl-seam-stack">
+    <slot name="cards" />
+  </div>
+</section>

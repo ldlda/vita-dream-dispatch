@@ -1,0 +1,169 @@
+---
+order: 6
+day: 6
+badge: Day 6
+kind: challenge
+date: "2026-12-28"
+dateLabel: "Dec 28, 2026"
+status: published
+option: "Product-Pull Loop"
+title: "Product pull, not credit bribes"
+href: /vita-dream-dispatch/viral-loop/
+summary: "Why Vita Dream's current TikTok 50k-credit bounty, login-gated Inspiration board, passive share links, and buggy /about prompt handoff leak outside teams—and a 3-gear product-pull loop (Interactive Lazy-Auth Referral Links, 60s Brand Auto-Import, Agency Brand Handoffs, and Calibrated Two-Sided Credits)."
+artifacts:
+  - Interactive Lazy-Auth Referral Stage
+  - K-Factor & Credit Calibration Dial
+  - 5-Seam Audit & RBAC Spec Sheet
+---
+
+import { DiagramViewer } from '@/components/DiagramViewer';
+import { SpecSheet } from './SpecSheet';
+import TearSheet from './TearSheet.astro';
+import SeamCard from './SeamCard.astro';
+
+<TearSheet id="audit">
+  <div slot="rail">
+
+## Five seams where Dream leaks teams today
+
+Dream doesn't lack sharing or templates—it loses momentum at the exact boundary between an existing user's output and an outsider's first action. Fix these five seams before spending another credit on social bounties.
+
+> The fatal cliff of B2B creative tools is **download-and-Zalo**: the second an Editor exports an MP4 to get sign-off in chat, Dream vanishes from the client's field of view.
+
+<DiagramViewer
+  client:load
+  className="vl-diagram-frame"
+  svg={props.diagrams.loopComparison.svg}
+  source={props.diagrams.loopComparison.source}
+  title="Leaky broadcast vs. closed product-pull loop"
+  caption="Every shared deliverable carries live actions, a server-side intent_id, and calibrated two-sided credits."
+/>
+
+  </div>
+  <div slot="cards">
+
+<SeamCard name="1. /about Hero Prompt Box → Product Handoff" tag="Live bug">
+  <div slot="today">
+
+**Today:** `dream.vita.day/about` mounts a hero prompt input (*"What should Vita Dream design today?"*), but handing off across login bugs out and drops the user's intent.
+
+  </div>
+  <div slot="patch">
+
+**Patch:** Persist `prompt`, `recipeId`, `brandUrl`, and `refCode` in a server-side `intent_id` (24h TTL) before OAuth/magic-link, then auto-run it on first workspace load.
+
+  </div>
+</SeamCard>
+
+<SeamCard name="2. Public Share Links & Embeds (/docs/artifacts)" tag="Dead-end player">
+  <div slot="today">
+
+**Today:** `Anyone with the link` plays videos and shows a generic *"create your own with Vita Dream"* end-card. Outsiders cannot comment, tweak, or fork the workflow.
+
+  </div>
+  <div slot="patch">
+
+**Patch:** Upgrade `/share/:token` into a live referral surface: actions like *Nudge lighting* or *Run on my brand* feel alive first, then catch intent into lazy login.
+
+  </div>
+</SeamCard>
+
+<SeamCard name="3. Approval Invites (/docs/work/approval)" tag="Admin bottleneck">
+  <div slot="today">
+
+**Today:** Only an `Owner` or `Admin` can email-invite external reviewers (and only inside Workflows, not Gallery). Editors download MP4s for Zalo/Slack instead.
+
+  </div>
+  <div slot="patch">
+
+**Patch:** Let `Editor`s issue scoped Guest Review Links with expiry + watermark toggle; email-verified Guest Approvals write directly to `?tab=audit`.
+
+  </div>
+</SeamCard>
+
+<SeamCard name="4. Inspiration Board (/artifacts & /workflows)" tag="Trapped behind login">
+  <div slot="today">
+
+**Today:** Curated studio workflows (*Suýt nữa #1*, *Cinematic Color Grading*) sit behind login with `2–15` tries—invisible to non-users.
+
+  </div>
+  <div slot="patch">
+
+**Patch:** Unlock public recipe cards that pipe straight into **60-second Brand Auto-Import** (URL, Brandbook PDF, or Figma) and render a first cut using the `100k` Welcome Grant.
+
+  </div>
+</SeamCard>
+
+<SeamCard name="5. TikTok → 50k Credits Bounty" tag="One-sided bribe">
+  <div slot="today">
+
+**Today:** Rewards posting a flat video, not pulling in a retained team. Viewers have zero context and credit hunters rarely invite coworkers.
+
+  </div>
+  <div slot="patch">
+
+**Patch:** Generous **two-sided referral credits** calibrated over time—high early generosity so sharers keep sharing, shifting to team-activation milestones as volume scales.
+
+  </div>
+</SeamCard>
+
+  </div>
+</TearSheet>
+
+## Why corporate teams actually stick: Agency Brand Handoff [#handoff-flow]
+
+Solo signups churn when they hit an empty 60,000-character Brand Guidelines doc. Corporate buyers stay for three things: **brand consistency, an audit-grade approval trail, and zero setup friction**. Letting agencies transfer a pre-built Brand Workspace (Guidelines + Assets + Playbooks + Audit Log) to a client's org while staying attached as `Editor` turns every agency delivery into a multi-seat B2B landing.
+
+<DiagramViewer
+  client:load
+  className="vl-diagram-frame"
+  svg={props.diagrams.handoffArchitecture.svg}
+  source={props.diagrams.handoffArchitecture.source}
+  title="Dual entry into a pre-warmed workspace: Lazy-Auth Remix (Path A) & Agency Handoff (Path B)"
+  caption="Both paths land in an already-configured Brand Workspace and only mint Phase 2+ team credits after real approval activity."
+/>
+
+## Executable spec: calibration, RBAC & 90-day rollout [#spec]
+
+<SpecSheet client:load>
+<div slot="calibration">
+
+Two-sided referral credits must be **generous enough that sharers keep sharing**, then dynamically calibrated across three growth stages so unit GPU margin holds as volume scales:
+
+| Stage | Referrer Grant | Referee Grant | Unlock Trigger | Calibration Rule |
+| :--- | :--- | :--- | :--- | :--- |
+| **Phase 1 · Seed (M1–3)** | `+100,000 cr` | `+150,000 cr` (plus Welcome Grant) | Referee completes 1st on-brand render via `intent_id` handoff | Overshoot generosity early so agencies and power users build the reflex of sending live Dream links instead of MP4s. |
+| **Phase 2 · Team Pull (M4–9)** | `+150,000 cr` | `+150,000 cr` | Referee org reaches `>= 2` seats and logs `1` approved asset | Tighten the gate from solo render to team approval once organic volume rises—kills single-account credit farming. |
+| **Phase 3 · Margin-Tuned (M10+)** | `10%` of referee 1st paid pack (cap `500k`) | `+100,000 cr` (30-day expiring grant) | Verified corporate domain or Agency Brand Handoff | Peg credit spend to actual org LTV and expiring grants so referral CAC stays bounded as model pricing shifts. |
+
+</div>
+<div slot="governance">
+
+Viral links cannot weaken Dream's enterprise trust boundary (`Content Safety`, hash-chained `?tab=audit`, 48-model org policies):
+
+| Capability | Guest Reviewer (New) | Viewer | Editor | Admin / Owner |
+| :--- | :---: | :---: | :---: | :---: |
+| View shared artifact / folder playlist | ✓ (link-scoped) | ✓ | ✓ | ✓ |
+| Frame-pinned comment & email-verified Guest Approve | ✓ (assigned link) | ✓ | ✓ | ✓ |
+| Browse brand's private Gallery, Guidelines, or Sessions | — | ✓ | ✓ | ✓ |
+| Click **Run on my brand** (sanitized DAG only, no brand assets) | ✓ (opt-in) | ✓ | ✓ | ✓ |
+| Create Guest Review Links (with expiry & watermark toggle) | — | — | ✓ | ✓ |
+| Hand off / clone Brand Workspace to external Org | — | — | — | ✓ |
+
+- **Sanitized recipe export:** Copying a workflow transfers only the node graph and prompt structure—never the sender's Guidelines, private Assets, or Connector tokens. Admins can toggle remixing off per brand under `?tab=downloads`.
+- **Audit continuity:** Guest approvals write `{ guestEmail, verifiedAt, artifactVersionHash, ipHash }` into the existing `/settings?tab=audit` hash chain.
+
+</div>
+<div slot="rollout">
+
+Ship the loop in four 3-week slices, each gated by a clear kill/iterate threshold:
+
+| Phase | What Ships in Dream | Primary Metric | Kill / Iterate Threshold |
+| :--- | :--- | :--- | :--- |
+| **Weeks 1–3** | **Fix `/about` `intent_id` handoff + Editor Guest Review Links** (timecoded comments + email-verified Approve). | % of exported artifacts shared via Review Link vs. raw MP4 download | `< 20%` share-link adoption → streamline Share dialog & add Zalo/Slack rich unfurl cards. |
+| **Weeks 4–6** | **Lazy-Auth Referral Actions + 60s Brand Auto-Import** (URL + Brandbook PDF hydration into `100k` Welcome Grant). | Guest-to-first-on-brand-video conversion within 15 minutes | `< 35%` activation → trim importer to 2 inputs (URL + 1 product photo) and auto-run default cut. |
+| **Weeks 7–9** | **Public Inspiration Gallery + Phase 1 Seed Credits (`+100k / +150k`)** unlocking curated workflows outside login. | External organic remix signups / week & sharer repeat rate | Repeat share rate `< 25%` → raise referrer grant or surface live credit counter in Share modal. |
+| **Weeks 10–12** | **Agency Brand Handoff + Phase 2 Team-Activated Credits (`+150k / +150k`)**. | D30 multi-seat team retention & effective viral `K` | `K < 0.5` or D30 `< 35%` → co-design handoff packs with 10 Vietnamese creative agencies. |
+
+</div>
+</SpecSheet>
