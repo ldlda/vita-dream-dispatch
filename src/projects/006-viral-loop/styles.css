@@ -306,9 +306,16 @@ body {
 
 .vl-diagram-frame {
   margin: 1.25rem 0 0;
+  padding: 0.95rem 1rem;
   background: var(--vl-surface);
   border: 1px solid var(--vl-border);
   border-radius: 0.65rem;
+}
+
+@media (min-width: 640px) {
+  .vl-diagram-frame {
+    padding: 1.15rem 1.25rem;
+  }
 }
 
 .vl-section-spacer {
