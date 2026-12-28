@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
 import { Code2, Maximize2, RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react';
@@ -6,8 +6,16 @@ import { Code2, Maximize2, RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react';
 export interface DiagramViewerProps {
   svg: string;
   source?: string;
+  /** Plain-text title (also used for aria-label and the fullscreen modal bar). */
   title?: string;
-  caption?: string;
+  /** Custom header markup (TSX prop or MDX `slot="header"`), replaces the default title block. */
+  header?: ReactNode;
+  /** Caption text or custom markup (TSX prop or MDX `slot="caption"`). */
+  caption?: ReactNode;
+  /** Optional footer markup rendered below the diagram stage (TSX prop or MDX `slot="footer"`). */
+  footer?: ReactNode;
+  /** Where to place `caption` relative to the diagram stage. Defaults to `'top'`. */
+  captionPosition?: 'top' | 'bottom';
   className?: string;
   /** Strip default outer margin/padding when already inside a padded wrapper card. */
   bare?: boolean;
@@ -17,7 +25,10 @@ export function DiagramViewer({
   svg,
   source,
   title,
+  header,
   caption,
+  footer,
+  captionPosition = 'top',
   className = '',
   bare = false,
 }: DiagramViewerProps) {
@@ -40,10 +51,11 @@ export function DiagramViewer({
     };
   }, [isFullscreen]);
 
-  const controlBtnStyle: React.CSSProperties = {
+  const modalBtnStyle: React.CSSProperties = {
     display: 'inline-flex',
     alignItems: 'center',
     gap: '5px',
+    fontFamily: 'inherit',
     fontSize: '0.78rem',
     fontWeight: 500,
     padding: '5px 10px',
@@ -57,48 +69,20 @@ export function DiagramViewer({
 
   return (
     <figure className={`vdfn-diagram-wrap ${bare ? 'vdfn-diagram-bare ' : ''}${className}`.trim()}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          gap: '12px',
-          flexWrap: 'wrap',
-          marginBottom: '12px',
-        }}
-      >
-        <div style={{ minWidth: 0, flex: '1 1 240px' }}>
-          {title && (
-            <div
-              style={{
-                fontWeight: 600,
-                fontSize: '0.95rem',
-                lineHeight: 1.3,
-              }}
-            >
-              {title}
-            </div>
-          )}
-          {caption && (
-            <figcaption
-              style={{
-                fontSize: '0.84rem',
-                opacity: 0.78,
-                marginTop: '3px',
-                lineHeight: 1.45,
-              }}
-            >
-              {caption}
-            </figcaption>
+      <div className="vdfn-diagram-header">
+        <div className="vdfn-diagram-meta">
+          {header ?? (title && <div className="vdfn-diagram-title">{title}</div>)}
+          {caption && captionPosition === 'top' && (
+            <figcaption className="vdfn-diagram-caption">{caption}</figcaption>
           )}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+        <div className="vdfn-diagram-actions">
           {source && (
             <button
               type="button"
+              className="vdfn-diagram-btn"
               onClick={() => setShowSource((v) => !v)}
-              style={controlBtnStyle}
               aria-pressed={showSource}
             >
               <Code2 size={14} aria-hidden="true" />
@@ -107,8 +91,8 @@ export function DiagramViewer({
           )}
           <button
             type="button"
+            className="vdfn-diagram-btn"
             onClick={() => setIsFullscreen(true)}
-            style={controlBtnStyle}
             aria-label={`Open ${title ?? 'diagram'} in fullscreen zoomable view`}
           >
             <Maximize2 size={14} aria-hidden="true" />
@@ -125,6 +109,79 @@ export function DiagramViewer({
         :where(.vdfn-diagram-bare) {
           margin: 0;
           padding: 0;
+        }
+        :where(.vdfn-diagram-header) {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 12px;
+          flex-wrap: wrap;
+          margin-bottom: 12px;
+        }
+        :where(.vdfn-diagram-meta) {
+          min-width: 0;
+          flex: 1 1 240px;
+        }
+        :where(.vdfn-diagram-title) {
+          font-weight: 600;
+          font-size: 0.95rem;
+          line-height: 1.3;
+        }
+        :where(.vdfn-diagram-caption) {
+          font-size: 0.84rem;
+          opacity: 0.78;
+          margin-top: 3px;
+          line-height: 1.45;
+        }
+        :where(.vdfn-diagram-caption-bottom) {
+          margin-top: 10px;
+        }
+        :where(.vdfn-diagram-footer) {
+          margin-top: 10px;
+          font-size: 0.84rem;
+          opacity: 0.78;
+          line-height: 1.45;
+        }
+        :where(.vdfn-diagram-actions) {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          flex-shrink: 0;
+        }
+        :where(.vdfn-diagram-btn) {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          font-family: inherit;
+          font-size: 0.78rem;
+          font-weight: 500;
+          padding: 5px 10px;
+          border-radius: 6px;
+          border: 1px solid rgba(15, 23, 42, 0.16);
+          background: #ffffff;
+          color: #0f172a;
+          cursor: pointer;
+          line-height: 1.2;
+        }
+        :where(.vdfn-diagram-stage) {
+          width: 100%;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          cursor: zoom-in;
+          border-radius: 8px;
+          background: #ffffff;
+          border: 1px solid rgba(15, 23, 42, 0.08);
+          padding: 16px;
+        }
+        :where(.vdfn-diagram-source) {
+          margin-top: 12px;
+          padding: 12px 14px;
+          border-radius: 8px;
+          font-size: 0.78rem;
+          line-height: 1.5;
+          overflow-x: auto;
+          background: rgba(15, 23, 42, 0.04);
+          border: 1px solid rgba(15, 23, 42, 0.12);
         }
         .vdfn-diagram-svg svg {
           max-width: 100%;
@@ -148,16 +205,6 @@ export function DiagramViewer({
           }
         }}
         title="Click to open interactive zoomable view"
-        style={{
-          width: '100%',
-          overflowX: 'auto',
-          WebkitOverflowScrolling: 'touch',
-          cursor: 'zoom-in',
-          borderRadius: '8px',
-          background: '#ffffff',
-          border: '1px solid rgba(15, 23, 42, 0.08)',
-          padding: '16px',
-        }}
       >
         <div
           className="vdfn-diagram-svg"
@@ -170,19 +217,14 @@ export function DiagramViewer({
         />
       </div>
 
+      {caption && captionPosition === 'bottom' && (
+        <figcaption className="vdfn-diagram-caption vdfn-diagram-caption-bottom">{caption}</figcaption>
+      )}
+
+      {footer && <div className="vdfn-diagram-footer">{footer}</div>}
+
       {showSource && source && (
-        <pre
-          style={{
-            marginTop: '12px',
-            padding: '12px 14px',
-            borderRadius: '8px',
-            fontSize: '0.78rem',
-            lineHeight: 1.5,
-            overflowX: 'auto',
-            background: 'rgba(15, 23, 42, 0.04)',
-            border: '1px solid rgba(15, 23, 42, 0.12)',
-          }}
-        >
+        <pre className="vdfn-diagram-source">
           <code>{source.trim()}</code>
         </pre>
       )}
@@ -278,7 +320,7 @@ export function DiagramViewer({
                         <button
                           type="button"
                           onClick={() => zoomOut(0.25)}
-                          style={controlBtnStyle}
+                          style={modalBtnStyle}
                           aria-label="Zoom out"
                         >
                           <ZoomOut size={15} aria-hidden="true" />
@@ -287,7 +329,7 @@ export function DiagramViewer({
                         <button
                           type="button"
                           onClick={() => resetTransform()}
-                          style={controlBtnStyle}
+                          style={modalBtnStyle}
                           aria-label="Reset zoom"
                         >
                           <RotateCcw size={14} aria-hidden="true" />
@@ -296,7 +338,7 @@ export function DiagramViewer({
                         <button
                           type="button"
                           onClick={() => zoomIn(0.25)}
-                          style={controlBtnStyle}
+                          style={modalBtnStyle}
                           aria-label="Zoom in"
                         >
                           <ZoomIn size={15} aria-hidden="true" />
@@ -306,7 +348,7 @@ export function DiagramViewer({
                           type="button"
                           onClick={() => setIsFullscreen(false)}
                           style={{
-                            ...controlBtnStyle,
+                            ...modalBtnStyle,
                             background: '#0f172a',
                             color: '#ffffff',
                             borderColor: '#0f172a',
