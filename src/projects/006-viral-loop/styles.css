@@ -44,55 +44,80 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Full-bleed dark studio stage band */
-.vl-stage-band {
-  background-color: var(--vl-stage);
-  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
-  background-size: 22px 22px;
-  color: #f8fafc;
-  border-bottom: 1px solid var(--vl-stage-border);
-  padding: 1.75rem 1.25rem 2.25rem;
+/* Clean cohesive studio masthead (same paper canvas as tear-sheet) */
+.vl-masthead {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.15rem 1.1rem 0;
 }
 
 @media (min-width: 768px) {
-  .vl-stage-band {
-    padding: 2.25rem 2rem 2.75rem;
+  .vl-masthead {
+    padding: 2.25rem 2rem 0;
   }
 }
 
-.vl-stage-inner {
-  max-width: 1220px;
-  margin: 0 auto;
+.vl-masthead-header {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--vl-border);
+}
+
+@media (min-width: 900px) {
+  .vl-masthead-header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 2rem;
+    margin-bottom: 1.4rem;
+    padding-bottom: 1.2rem;
+  }
 }
 
 .vl-stage-title {
   font-family: 'Syne', system-ui, sans-serif;
-  font-size: clamp(2rem, 4.4vw, 3.35rem);
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
   font-weight: 800;
   line-height: 1.04;
   letter-spacing: -0.03em;
-  color: #ffffff;
-  max-width: 20ch;
-  margin: 0 0 0.65rem;
+  color: var(--vl-ink);
+  max-width: 18ch;
+  margin: 0;
 }
 
 .vl-stage-deck {
-  font-size: clamp(0.98rem, 1.3vw, 1.1rem);
-  color: #cbd5e1;
-  max-width: 68ch;
-  margin: 0 0 1.4rem;
-  line-height: 1.52;
+  font-size: 0.98rem;
+  color: var(--vl-muted);
+  max-width: 56ch;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.vl-stage-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+@media (min-width: 1024px) {
+  .vl-stage-grid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.95fr);
+    gap: 1.5rem;
+  }
 }
 
 .vl-shell {
   max-width: 1220px;
   margin: 0 auto;
-  padding: 2.25rem 1.25rem 4rem;
+  padding: 2.5rem 1.25rem 4rem;
 }
 
 @media (min-width: 768px) {
   .vl-shell {
-    padding: 2.75rem 2rem 5rem;
+    padding: 3rem 2rem 5rem;
   }
 }
 

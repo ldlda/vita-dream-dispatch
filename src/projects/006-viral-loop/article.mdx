@@ -18,6 +18,7 @@ artifacts:
 
 import { DiagramViewer } from '@/components/DiagramViewer';
 import { MdxTabDeck } from '@/components/MdxTabDeck';
+import { LoopSimulator } from './LoopWorkbench';
 import TearSheet from './TearSheet.astro';
 import SeamCard from './SeamCard.astro';
 
@@ -124,6 +125,8 @@ Solo signups churn when they hit an empty 60,000-character Brand Guidelines doc.
 />
 
 ## Executable spec: calibration, RBAC & 90-day rollout [#spec]
+
+<LoopSimulator client:load />
 
 <MdxTabDeck
   client:load

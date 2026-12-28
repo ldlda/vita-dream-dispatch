@@ -1,7 +1,7 @@
 ---
 import SiteTopBar from '@/components/SiteTopBar.astro';
 import ViralLoopArticle from '@/projects/006-viral-loop/article.mdx';
-import { LoopWorkbench } from '@/projects/006-viral-loop/LoopWorkbench';
+import { LoopPrototype } from '@/projects/006-viral-loop/LoopWorkbench';
 import { renderDay6Diagrams } from '@/projects/006-viral-loop/diagrams';
 import '@/styles/shadcn.css';
 import '@/projects/006-viral-loop/styles.css';
@@ -31,24 +31,24 @@ const diagrams = await renderDay6Diagrams();
       dayLabel="Day 6"
       accent="#1D63FF"
       sections={[
-        { label: 'Live stage', href: '#workbench' },
+        { label: 'Prototype', href: '#workbench' },
         { label: '5 broken seams', href: '#audit' },
         { label: 'Handoff flow', href: '#handoff-flow' },
+        { label: 'Loop model', href: '#economics' },
         { label: 'Spec sheet', href: '#spec-sheet' },
       ]}
     />
 
-    <header class="vl-stage-band">
-      <div class="vl-stage-inner">
+    <header class="vl-masthead">
+      <div class="vl-masthead-header">
         <h1 class="vl-stage-title">Product pull, not credit bribes.</h1>
         <p class="vl-stage-deck">
-          Dream already has a viral-workflow board, public share links, a hero prompt box on
-          <code>/about</code>, and a TikTok 50k-credit bounty—yet none closes the loop. Make
-          referral links show how Dream works, catch real actions into a zero-drop login, and
-          calibrate two-sided credits so sharers keep sharing.
+          Turn every shared Dream deliverable into a live, lazy-auth referral surface that shows
+          how the product works, carries the user&apos;s first action across login, and pays
+          calibrated two-sided credits so sharers keep sharing.
         </p>
-        <LoopWorkbench client:load />
       </div>
+      <LoopPrototype client:load />
     </header>
 
     <main class="vl-shell">
@@ -57,7 +57,7 @@ const diagrams = await renderDay6Diagrams();
       </article>
       <footer class="vl-footer">
         <span>Day 6 · Viral loop inside Dream — Product-Pull Architecture</span>
-        <span>Grounded in live dream.vita.day workspace, /about hero form & docs audit</span>
+        <span>Grounded in live dream.vita.day workspace, /about hero form &amp; docs audit</span>
       </footer>
     </main>
   </body>

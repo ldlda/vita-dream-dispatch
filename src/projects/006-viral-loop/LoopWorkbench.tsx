@@ -43,13 +43,36 @@ import {
 
 type SurfaceKey = 'review' | 'import' | 'handoff';
 
-const SURFACE_OPTIONS: { value: SurfaceKey; label: string; shortLabel: string }[] = [
-  { value: 'review', label: '1. Live Review Room', shortLabel: 'Review Room' },
-  { value: 'import', label: '2. 60s Brand Import', shortLabel: 'Brand Import' },
-  { value: 'handoff', label: '3. Workspace Handoff', shortLabel: 'Workspace Handoff' },
+const SURFACE_OPTIONS: {
+  value: SurfaceKey;
+  step: string;
+  label: string;
+  caption: string;
+}[] = [
+  {
+    value: 'review',
+    step: '01',
+    label: 'Live Review & Referral Link',
+    caption:
+      'Outsiders comment, approve, or click a live edit before login—state persists in a server-side intent_id.',
+  },
+  {
+    value: 'import',
+    step: '02',
+    label: '60-Second Brand Auto-Import',
+    caption:
+      'One URL or Brandbook PDF hydrates Guidelines + Assets and renders their first cut on the 100k Welcome Grant.',
+  },
+  {
+    value: 'handoff',
+    step: '03',
+    label: 'Agency-to-Client Handoff',
+    caption:
+      'Client org claims a pre-warmed Brand Workspace; both sides unlock +150k credits after the first team approval.',
+  },
 ];
 
-export function LoopWorkbench() {
+export function LoopPrototype() {
   const [surface, setSurface] = useState<SurfaceKey>('review');
 
   // Review Room state
@@ -65,51 +88,47 @@ export function LoopWorkbench() {
   const [claimedWorkspace, setClaimedWorkspace] = useState<boolean>(false);
   const [firstApprovalDone, setFirstApprovalDone] = useState<boolean>(false);
 
-  // Simulator state
-  const [params, setParams] = useState<SimulatorParams>(DEFAULT_SIM_PARAMS);
-  const metrics = useMemo(() => computeLoopMetrics(params), [params]);
-
   const activePreset =
     BRAND_IMPORT_PRESETS.find((b) => b.id === presetId) ?? BRAND_IMPORT_PRESETS[0];
   const activeComment =
     REVIEW_COMMENTS.find((c) => c.id === activeCommentId) ?? REVIEW_COMMENTS[0];
   const hasGenerated = Boolean(generatedIds[activePreset.id]);
 
-  const updateParam = <K extends keyof SimulatorParams>(key: K, value: number) => {
-    setParams((prev) => ({ ...prev, [key]: value }));
-  };
-
   return (
     <section
       id="workbench"
-      aria-label="Interactive product-pull loop prototype and K-factor simulator"
-      className="my-2 grid grid-cols-1 gap-5 lg:grid-cols-12 text-[var(--vl-ink)]"
+      aria-label="Interactive 3-stage product-pull prototype"
+      className="vl-stage-grid"
     >
-      {/* LEFT: Clickable In-Dream Surface Prototype */}
-      <div className="lg:col-span-7 flex flex-col rounded-lg border border-[var(--vl-border)] bg-[var(--vl-surface)] overflow-hidden">
+      {/* LEFT: Clean interactive browser-framed product surface */}
+      <div className="flex flex-col rounded-xl border border-[var(--vl-border)] bg-[var(--vl-surface)] overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--vl-border)] bg-[var(--vl-surface-subtle)] px-4 py-2.5">
-          <div className="flex items-center gap-2">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--vl-accent)]" />
-            <span className="vl-display text-sm font-semibold text-[var(--vl-ink)]">
-              Interactive product-pull prototype
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-block h-2 w-2 rounded-full bg-[var(--vl-accent)] shrink-0" />
+            <span className="vl-mono text-xs text-[var(--vl-muted)] truncate">
+              {surface === 'review' && 'dream.vita.day/share/kova-tet-spot-v3'}
+              {surface === 'import' && 'dream.vita.day/start?intent=intent_9f2a&ref=mekong'}
+              {surface === 'handoff' && 'dream.vita.day/brands/kova/handoff'}
             </span>
           </div>
-          <Badge variant="outline" className="bg-white text-xs font-normal text-[var(--vl-muted)]">
-            Click through all 3 stages
+          <Badge variant="outline" className="bg-white text-[11px] font-medium text-[var(--vl-muted)]">
+            {surface === 'review' && 'Zero-login guest surface'}
+            {surface === 'import' && 'Intent preserved across auth'}
+            {surface === 'handoff' && 'Multi-seat B2B landing'}
           </Badge>
         </div>
 
-        <div className="p-4 flex-1 flex flex-col">
-          {/* Mobile selector (<640px) */}
+        <div className="p-4 sm:p-5 flex-1 flex flex-col">
+          {/* Mobile stage selector (<640px) */}
           <div className="sm:hidden mb-4">
             <Select value={surface} onValueChange={(v) => setSurface(v as SurfaceKey)}>
-              <SelectTrigger className="w-full bg-white">
+              <SelectTrigger className="w-full bg-[var(--vl-paper)]">
                 <SelectValue placeholder="Choose loop stage" />
               </SelectTrigger>
               <SelectContent>
                 {SURFACE_OPTIONS.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
+                    {opt.step}. {opt.label}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -128,51 +147,40 @@ export function LoopWorkbench() {
                   value={opt.value}
                   className="py-1.5 text-xs font-medium data-[state=active]:bg-white data-[state=active]:text-[var(--vl-ink)]"
                 >
-                  {opt.label}
+                  {opt.step}. {opt.label.split(' ')[0]} {opt.label.split(' ')[1]}
                 </TabsTrigger>
               ))}
             </TabsList>
 
-            {/* STAGE 1: LIVE REVIEW ROOM */}
-            <TabsContent value="review" className="mt-0 flex-1 flex flex-col gap-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--vl-border)] bg-[var(--vl-paper)] px-3 py-2 text-xs">
-                <span className="vl-mono text-[var(--vl-muted)] truncate">
-                  dream.vita.day/share/kova-tet-spot-v3
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <Badge className="bg-[var(--vl-signal-soft)] text-[var(--vl-signal)] border border-[var(--vl-signal)]/20 hover:bg-[var(--vl-signal-soft)]">
-                    Zero-login guest link
-                  </Badge>
-                </div>
-              </div>
-
-              {/* Simulated video frame + timeline */}
-              <div className="rounded-md border border-[var(--vl-border)] bg-[#0f172a] text-white p-4">
-                <div className="flex items-center justify-between text-xs text-slate-300 mb-3">
+            {/* STAGE 1: LIVE REVIEW & REFERRAL ROOM */}
+            <TabsContent value="review" className="mt-0 flex-1 flex flex-col gap-4">
+              <div className="rounded-lg border border-slate-800 bg-[#0f172a] text-white p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 mb-3">
                   <span className="font-medium text-white">
                     Kova Roastery · Tet Cold Brew (15s · 9:16)
                   </span>
                   <span className="vl-mono text-slate-400">Sent by Mekong Frame Studio</span>
                 </div>
 
-                <div className="relative rounded bg-gradient-to-br from-slate-800 via-stone-900 to-amber-950/70 p-4 border border-white/10">
-                  <div className="flex items-center justify-between gap-3">
+                <div className="relative rounded-md bg-gradient-to-br from-slate-800 via-stone-900 to-amber-950/75 p-4 border border-white/10">
+                  <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="vl-mono text-[11px] text-amber-300 mb-1">
                         Frame {activeComment.timecode} / 00:15
                       </div>
                       <p className="text-sm font-medium text-white m-0">
-                        {activeComment.author} ({activeComment.role})
+                        {activeComment.author} · {activeComment.role}
                       </p>
-                      <p className="text-xs text-slate-200 mt-1 mb-0">{activeComment.text}</p>
+                      <p className="text-xs text-slate-200 mt-1 mb-0 leading-relaxed">
+                        {activeComment.text}
+                      </p>
                     </div>
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15">
                       <Play className="h-4 w-4 text-white fill-white" />
                     </div>
                   </div>
 
-                  {/* Interactive timecode pins */}
-                  <div className="mt-4 flex items-center gap-2">
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
                     {REVIEW_COMMENTS.map((c) => {
                       const active = c.id === activeComment.id;
                       return (
@@ -180,7 +188,7 @@ export function LoopWorkbench() {
                           key={c.id}
                           type="button"
                           onClick={() => setActiveCommentId(c.id)}
-                          className={`vl-mono flex items-center gap-1 rounded px-2 py-1 text-xs transition-colors cursor-pointer ${
+                          className={`vl-mono flex items-center gap-1 rounded px-2.5 py-1 text-xs transition-colors cursor-pointer ${
                             active
                               ? 'bg-[var(--vl-accent)] text-white'
                               : 'bg-white/10 text-slate-200 hover:bg-white/20'
@@ -194,8 +202,7 @@ export function LoopWorkbench() {
                   </div>
                 </div>
 
-                {/* Guest approval bar */}
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-white/10">
                   <div className="flex items-center gap-2 text-xs text-slate-300">
                     {guestApproved ? (
                       <>
@@ -207,7 +214,7 @@ export function LoopWorkbench() {
                     ) : (
                       <>
                         <Clock className="h-4 w-4 text-amber-300" />
-                        <span>Waiting on client sign-off (no seat required)</span>
+                        <span>Waiting on client sign-off (no workspace seat required)</span>
                       </>
                     )}
                   </div>
@@ -224,7 +231,7 @@ export function LoopWorkbench() {
 
               {/* Interactive Lazy-Auth Intent Capture */}
               {capturedIntent ? (
-                <div className="mt-auto rounded-md border border-[var(--vl-accent)] bg-[var(--vl-accent-soft)] p-3 text-xs space-y-2">
+                <div className="mt-auto rounded-lg border border-[var(--vl-accent)] bg-[var(--vl-accent-soft)] p-3.5 text-xs space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-[var(--vl-ink)]">
                       Intent saved (intent_9f2a) · Continue to run immediately
@@ -237,8 +244,8 @@ export function LoopWorkbench() {
                       Dismiss
                     </button>
                   </div>
-                  <div className="vl-mono rounded bg-white/80 px-2.5 py-1.5 text-[11px] text-[var(--vl-ink)] border border-[var(--vl-border)]">
-                    Action queued: "{capturedIntent}" · Ref bonus: +150k cr for you & Mekong Frame
+                  <div className="vl-mono rounded bg-white/90 px-2.5 py-1.5 text-[11px] text-[var(--vl-ink)] border border-[var(--vl-border)]">
+                    Action queued: &ldquo;{capturedIntent}&rdquo; · Ref bonus: +150k cr for you &amp; Mekong Frame
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] text-[var(--vl-muted)]">
@@ -252,21 +259,21 @@ export function LoopWorkbench() {
                       }}
                       className="h-7 text-xs cursor-pointer"
                     >
-                      Sign in & run action
+                      Sign in &amp; run action
                     </Button>
                   </div>
                 </div>
               ) : (
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--vl-accent)]/30 bg-[var(--vl-accent-soft)] p-3">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--vl-accent)]/25 bg-[var(--vl-accent-soft)] p-3.5">
                   <div className="text-xs">
                     <div className="font-semibold text-[var(--vl-ink)]">
                       Try an action — see how Dream works, then carry it into login
                     </div>
                     <div className="text-[var(--vl-muted)]">
-                      Built with 4-step Product Launch Video workflow · Both sides earn calibrated credits.
+                      4-step Product Launch Video workflow · Both sides earn calibrated credits.
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button
                       size="sm"
                       variant="outline"
@@ -294,12 +301,6 @@ export function LoopWorkbench() {
 
             {/* STAGE 2: 60s BRAND AUTO-IMPORT */}
             <TabsContent value="import" className="mt-0 flex-1 flex flex-col gap-3.5">
-              <div className="text-xs text-[var(--vl-muted)]">
-                Instead of dropping a new user onto a blank 60,000-char Brand Guidelines doc,
-                Dream hydrates a working brand from one URL or brandbook PDF and runs the inherited
-                workflow immediately.
-              </div>
-
               <div className="flex flex-wrap gap-2">
                 {BRAND_IMPORT_PRESETS.map((preset) => {
                   const selected = preset.id === activePreset.id;
@@ -308,7 +309,7 @@ export function LoopWorkbench() {
                       key={preset.id}
                       type="button"
                       onClick={() => setPresetId(preset.id)}
-                      className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                         selected
                           ? 'border-[var(--vl-accent)] bg-[var(--vl-accent-soft)] text-[var(--vl-ink)]'
                           : 'border-[var(--vl-border)] bg-white text-[var(--vl-muted)] hover:text-[var(--vl-ink)]'
@@ -321,10 +322,10 @@ export function LoopWorkbench() {
                 })}
               </div>
 
-              <div className="rounded-md border border-[var(--vl-border)] bg-[var(--vl-paper)] p-3.5 space-y-3">
+              <div className="rounded-lg border border-[var(--vl-border)] bg-[var(--vl-paper)] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="vl-display text-sm font-semibold text-[var(--vl-ink)]">
+                    <div className="vl-display text-sm font-bold text-[var(--vl-ink)]">
                       {activePreset.name}
                     </div>
                     <div className="text-xs text-[var(--vl-muted)]">{activePreset.category}</div>
@@ -357,7 +358,7 @@ export function LoopWorkbench() {
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--vl-border)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[var(--vl-border)]">
                   <div className="text-xs">
                     <div className="font-medium text-[var(--vl-ink)]">
                       {activePreset.firstDeliverable}
@@ -403,16 +404,11 @@ export function LoopWorkbench() {
 
             {/* STAGE 3: AGENCY-TO-CLIENT WORKSPACE HANDOFF */}
             <TabsContent value="handoff" className="mt-0 flex-1 flex flex-col gap-3.5">
-              <div className="text-xs text-[var(--vl-muted)]">
-                Corporate teams stick when their Brand Kit, Playbooks, and Approval Audit Log are
-                already live. Agencies hand off a pre-built brand workspace instead of a ZIP file.
-              </div>
-
-              <div className="rounded-md border border-[var(--vl-border)] bg-[var(--vl-paper)] p-3.5 space-y-3">
-                <div className="flex items-center justify-between gap-2">
+              <div className="rounded-lg border border-[var(--vl-border)] bg-[var(--vl-paper)] p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <ArrowRightLeft className="h-4 w-4 text-[var(--vl-accent)]" />
-                    <span className="vl-display text-sm font-semibold text-[var(--vl-ink)]">
+                    <span className="vl-display text-sm font-bold text-[var(--vl-ink)]">
                       Transfer Brand Kit: Kova Roastery
                     </span>
                   </div>
@@ -428,8 +424,8 @@ export function LoopWorkbench() {
                   </Badge>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="rounded border border-[var(--vl-border)] bg-white p-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div className="rounded border border-[var(--vl-border)] bg-white p-3">
                     <div className="font-medium text-[var(--vl-ink)] flex items-center gap-1.5">
                       <FileCheck2 className="h-3.5 w-3.5 text-[var(--vl-accent)]" />
                       Included in handoff
@@ -442,7 +438,7 @@ export function LoopWorkbench() {
                     </ul>
                   </div>
 
-                  <div className="rounded border border-[var(--vl-border)] bg-white p-2.5">
+                  <div className="rounded border border-[var(--vl-border)] bg-white p-3">
                     <div className="font-medium text-[var(--vl-ink)] flex items-center gap-1.5">
                       <Users className="h-3.5 w-3.5 text-[var(--vl-signal)]" />
                       Post-handoff roles
@@ -460,9 +456,7 @@ export function LoopWorkbench() {
                   <Button
                     size="sm"
                     variant={claimedWorkspace ? 'secondary' : 'default'}
-                    onClick={() => {
-                      setClaimedWorkspace(true);
-                    }}
+                    onClick={() => setClaimedWorkspace(true)}
                     className="h-8 text-xs cursor-pointer"
                   >
                     {claimedWorkspace ? 'Workspace claimed by Kova' : 'Claim client workspace'}
@@ -474,16 +468,13 @@ export function LoopWorkbench() {
                     onClick={() => setFirstApprovalDone(true)}
                     className="h-8 text-xs cursor-pointer"
                   >
-                    {firstApprovalDone
-                      ? '1st team asset approved'
-                      : 'Simulate 1st team approval'}
+                    {firstApprovalDone ? '1st team asset approved' : 'Simulate 1st team approval'}
                   </Button>
                 </div>
               </div>
 
-              {/* Activated-team credit mint status */}
               <div
-                className={`mt-auto flex items-start gap-2.5 rounded-md border p-3 text-xs ${
+                className={`mt-auto flex items-start gap-2.5 rounded-lg border p-3.5 text-xs ${
                   firstApprovalDone
                     ? 'border-[var(--vl-signal)]/40 bg-[var(--vl-signal-soft)] text-[var(--vl-ink)]'
                     : 'border-[var(--vl-border)] bg-white text-[var(--vl-muted)]'
@@ -512,29 +503,98 @@ export function LoopWorkbench() {
         </div>
       </div>
 
-      {/* RIGHT: Live K-Factor & 12-Month Team Compounding Simulator */}
-      <div className="lg:col-span-5 flex flex-col rounded-lg border border-[var(--vl-border)] bg-[var(--vl-surface)] overflow-hidden">
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--vl-border)] bg-[var(--vl-surface-subtle)] px-4 py-2.5">
-          <span className="vl-display text-sm font-semibold text-[var(--vl-ink)]">
-            Loop economics (100 seed teams)
-          </span>
-          <button
-            type="button"
-            onClick={() => setParams(DEFAULT_SIM_PARAMS)}
-            className="flex items-center gap-1 text-xs text-[var(--vl-muted)] hover:text-[var(--vl-ink)] cursor-pointer"
-          >
-            <RotateCcw className="h-3 w-3" />
-            Reset
-          </button>
+      {/* RIGHT: Quiet 3-step selector rail on desktop (mobile uses the Select above) */}
+      <aside className="hidden lg:flex flex-col justify-between gap-3">
+        <div className="space-y-2.5">
+          {SURFACE_OPTIONS.map((opt) => {
+            const active = surface === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setSurface(opt.value)}
+                className={`w-full text-left rounded-xl border p-4 transition-colors cursor-pointer ${
+                  active
+                    ? 'border-[var(--vl-accent)] bg-white shadow-[0_1px_2px_rgba(29,99,255,0.08)]'
+                    : 'border-[var(--vl-border)] bg-white/60 hover:bg-white'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="vl-display text-sm font-bold text-[var(--vl-ink)]">
+                    {opt.label}
+                  </span>
+                  <span
+                    className={`vl-mono text-[11px] font-semibold ${
+                      active ? 'text-[var(--vl-accent)]' : 'text-[var(--vl-muted)]'
+                    }`}
+                  >
+                    {opt.step}
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--vl-muted)] m-0 leading-relaxed">{opt.caption}</p>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="p-4 flex-1 flex flex-col gap-3.5">
-          {/* Quick credit calibration presets */}
+        <div className="rounded-xl border border-[var(--vl-border)] bg-[var(--vl-surface-subtle)] px-4 py-3 text-xs text-[var(--vl-muted)] flex items-center justify-between gap-2">
+          <span>
+            Want to test how credit calibration shifts compounding?
+          </span>
+          <a
+            href="#economics"
+            className="vl-mono font-semibold text-[var(--vl-accent)] hover:underline shrink-0"
+          >
+            Open model ↓
+          </a>
+        </div>
+      </aside>
+    </section>
+  );
+}
+
+export function LoopSimulator() {
+  const [params, setParams] = useState<SimulatorParams>(DEFAULT_SIM_PARAMS);
+  const metrics = useMemo(() => computeLoopMetrics(params), [params]);
+
+  const updateParam = <K extends keyof SimulatorParams>(key: K, value: number) => {
+    setParams((prev) => ({ ...prev, [key]: value }));
+  };
+
+  return (
+    <section
+      id="economics"
+      aria-label="Viral loop K-factor and 12-month compounding simulator"
+      className="my-5 rounded-xl border border-[var(--vl-border)] bg-[var(--vl-surface)] overflow-hidden"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--vl-border)] bg-[var(--vl-surface-subtle)] px-4 py-2.5">
+        <span className="vl-display text-sm font-bold text-[var(--vl-ink)]">
+          Loop economics &amp; credit calibration (100 seed teams)
+        </span>
+        <button
+          type="button"
+          onClick={() => setParams(DEFAULT_SIM_PARAMS)}
+          className="flex items-center gap-1 text-xs text-[var(--vl-muted)] hover:text-[var(--vl-ink)] cursor-pointer"
+        >
+          <RotateCcw className="h-3 w-3" />
+          Reset defaults
+        </button>
+      </div>
+
+      <div className="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        {/* Controls */}
+        <div className="lg:col-span-5 space-y-4">
           <div className="flex flex-wrap items-center gap-1.5">
             {[
               {
                 label: 'P1: Seed (+100k/+150k)',
-                preset: { sharesPerTeamPerMonth: 8, externalReviewersPerShare: 2.4, remixClickRate: 28, autoImportActivationRate: 64, handoffTeamConversion: 22 },
+                preset: {
+                  sharesPerTeamPerMonth: 8,
+                  externalReviewersPerShare: 2.4,
+                  remixClickRate: 28,
+                  autoImportActivationRate: 64,
+                  handoffTeamConversion: 22,
+                },
               },
               {
                 label: 'P2: Team Pull (+150k)',
@@ -542,94 +602,27 @@ export function LoopWorkbench() {
               },
               {
                 label: 'P3: Margin-Tuned',
-                preset: { sharesPerTeamPerMonth: 5, externalReviewersPerShare: 2.1, remixClickRate: 20, autoImportActivationRate: 68, handoffTeamConversion: 34 },
+                preset: {
+                  sharesPerTeamPerMonth: 5,
+                  externalReviewersPerShare: 2.1,
+                  remixClickRate: 20,
+                  autoImportActivationRate: 68,
+                  handoffTeamConversion: 34,
+                },
               },
             ].map((item) => (
               <button
                 key={item.label}
                 type="button"
                 onClick={() => setParams(item.preset)}
-                className="vl-mono rounded border border-[var(--vl-border)] bg-[var(--vl-paper)] px-2 py-1 text-[10px] font-medium text-[var(--vl-ink)] hover:border-[var(--vl-accent)] hover:bg-[var(--vl-accent-soft)] transition-colors cursor-pointer"
+                className="vl-mono rounded border border-[var(--vl-border)] bg-[var(--vl-paper)] px-2.5 py-1 text-[11px] font-medium text-[var(--vl-ink)] hover:border-[var(--vl-accent)] hover:bg-[var(--vl-accent-soft)] transition-colors cursor-pointer"
               >
                 {item.label}
               </button>
             ))}
           </div>
 
-          {/* Compact comparison readout */}
-          <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-md border border-[var(--vl-border)] bg-[var(--vl-paper)] p-2.5">
-              <div className="text-[11px] text-[var(--vl-muted)]">Viral K-factor</div>
-              <div className="vl-mono text-lg font-bold text-[var(--vl-accent)]">
-                {metrics.proposedK.toFixed(2)}
-              </div>
-              <div className="vl-mono text-[10px] text-[var(--vl-leak)]">
-                vs {metrics.baselineK.toFixed(2)} today
-              </div>
-            </div>
-            <div className="rounded-md border border-[var(--vl-border)] bg-[var(--vl-paper)] p-2.5">
-              <div className="text-[11px] text-[var(--vl-muted)]">D30 team stick</div>
-              <div className="vl-mono text-lg font-bold text-[var(--vl-signal)]">
-                {metrics.proposedD30Retention}%
-              </div>
-              <div className="vl-mono text-[10px] text-[var(--vl-leak)]">
-                vs {metrics.baselineD30Retention}% today
-              </div>
-            </div>
-            <div className="rounded-md border border-[var(--vl-border)] bg-[var(--vl-paper)] p-2.5">
-              <div className="text-[11px] text-[var(--vl-muted)]">M12 active orgs</div>
-              <div className="vl-mono text-lg font-bold text-[var(--vl-ink)]">
-                {metrics.month12Proposed.toLocaleString()}
-              </div>
-              <div className="vl-mono text-[10px] text-[var(--vl-leak)]">
-                vs {metrics.month12Current} today
-              </div>
-            </div>
-          </div>
-
-          {/* 12-month compounding curve */}
-          <div className="h-44 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={metrics.series} margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="vlPropGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0b5fff" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#0b5fff" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#4b5a72' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#4b5a72' }} />
-                <Tooltip
-                  contentStyle={{
-                    fontSize: 12,
-                    borderRadius: 6,
-                    borderColor: '#d8e0ec',
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="productPullTeams"
-                  name="Product-Pull Loop"
-                  stroke="#0b5fff"
-                  strokeWidth={2}
-                  fill="url(#vlPropGrad)"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="currentTeams"
-                  name="Today (TikTok + Static Share)"
-                  stroke="#dc2626"
-                  strokeWidth={1.75}
-                  strokeDasharray="4 4"
-                  fill="none"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* Sliders */}
-          <div className="space-y-3 text-xs">
+          <div className="space-y-3.5 text-xs">
             <div>
               <div className="flex justify-between mb-1.5">
                 <span className="text-[var(--vl-ink)] font-medium">
@@ -651,7 +644,7 @@ export function LoopWorkbench() {
             <div>
               <div className="flex justify-between mb-1.5">
                 <span className="text-[var(--vl-ink)] font-medium">
-                  External reviewers clicking "Run on my brand"
+                  External reviewers clicking &ldquo;Run on my brand&rdquo;
                 </span>
                 <span className="vl-mono text-[var(--vl-accent)] font-semibold">
                   {params.remixClickRate}%
@@ -701,6 +694,79 @@ export function LoopWorkbench() {
                 onValueChange={([v]) => updateParam('handoffTeamConversion', v)}
               />
             </div>
+          </div>
+        </div>
+
+        {/* Readout + Chart */}
+        <div className="lg:col-span-7 flex flex-col gap-4">
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="rounded-lg border border-[var(--vl-border)] bg-[var(--vl-paper)] p-3">
+              <div className="text-[11px] text-[var(--vl-muted)]">Viral K-factor</div>
+              <div className="vl-mono text-xl font-bold text-[var(--vl-accent)]">
+                {metrics.proposedK.toFixed(2)}
+              </div>
+              <div className="vl-mono text-[11px] text-[var(--vl-leak)]">
+                vs {metrics.baselineK.toFixed(2)} today
+              </div>
+            </div>
+            <div className="rounded-lg border border-[var(--vl-border)] bg-[var(--vl-paper)] p-3">
+              <div className="text-[11px] text-[var(--vl-muted)]">D30 team stick</div>
+              <div className="vl-mono text-xl font-bold text-[var(--vl-signal)]">
+                {metrics.proposedD30Retention}%
+              </div>
+              <div className="vl-mono text-[11px] text-[var(--vl-leak)]">
+                vs {metrics.baselineD30Retention}% today
+              </div>
+            </div>
+            <div className="rounded-lg border border-[var(--vl-border)] bg-[var(--vl-paper)] p-3">
+              <div className="text-[11px] text-[var(--vl-muted)]">M12 active orgs</div>
+              <div className="vl-mono text-xl font-bold text-[var(--vl-ink)]">
+                {metrics.month12Proposed.toLocaleString()}
+              </div>
+              <div className="vl-mono text-[11px] text-[var(--vl-leak)]">
+                vs {metrics.month12Current} today
+              </div>
+            </div>
+          </div>
+
+          <div className="h-52 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={metrics.series} margin={{ top: 6, right: 8, left: -16, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="vlPropGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#1d63ff" stopOpacity={0.22} />
+                    <stop offset="95%" stopColor="#1d63ff" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#4b5a72' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#4b5a72' }} />
+                <Tooltip
+                  contentStyle={{
+                    fontSize: 12,
+                    borderRadius: 6,
+                    borderColor: '#d5dfec',
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="productPullTeams"
+                  name="Product-Pull Loop"
+                  stroke="#1d63ff"
+                  strokeWidth={2}
+                  fill="url(#vlPropGrad)"
+                />
+                <Area
+                  type="monotone"
+                  dataKey="currentTeams"
+                  name="Today (TikTok + Static Share)"
+                  stroke="#e11d48"
+                  strokeWidth={1.75}
+                  strokeDasharray="4 4"
+                  fill="none"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         </div>
       </div>
