@@ -1,0 +1,64 @@
+---
+import SiteTopBar from '@/components/SiteTopBar.astro';
+import ViralLoopArticle from '@/projects/006-viral-loop/article.mdx';
+import { LoopWorkbench } from '@/projects/006-viral-loop/LoopWorkbench';
+import { renderDay6Diagrams } from '@/projects/006-viral-loop/diagrams';
+import '@/styles/shadcn.css';
+import '@/projects/006-viral-loop/styles.css';
+
+const diagrams = await renderDay6Diagrams();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Pull, Not Credit Bribes — Viral Loop Inside Vita Dream</title>
+    <meta
+      name="description"
+      content="Designing a product-led viral loop inside Vita Dream: interactive lazy-auth referral links, 60-second Brand Auto-Import, calibrated two-sided credits, and Agency-to-Client Brand Handoffs."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <SiteTopBar
+      dayLabel="Day 6"
+      accent="#1D63FF"
+      sections={[
+        { label: 'Live stage', href: '#workbench' },
+        { label: '5 broken seams', href: '#audit' },
+        { label: 'Handoff flow', href: '#handoff-flow' },
+        { label: 'Spec sheet', href: '#spec-sheet' },
+      ]}
+    />
+
+    <header class="vl-stage-band">
+      <div class="vl-stage-inner">
+        <h1 class="vl-stage-title">Product pull, not credit bribes.</h1>
+        <p class="vl-stage-deck">
+          Dream already has a viral-workflow board, public share links, a hero prompt box on
+          <code>/about</code>, and a TikTok 50k-credit bounty—yet none closes the loop. Make
+          referral links show how Dream works, catch real actions into a zero-drop login, and
+          calibrate two-sided credits so sharers keep sharing.
+        </p>
+        <LoopWorkbench client:load />
+      </div>
+    </header>
+
+    <main class="vl-shell">
+      <article class="vl-article">
+        <ViralLoopArticle diagrams={diagrams} />
+      </article>
+      <footer class="vl-footer">
+        <span>Day 6 · Viral loop inside Dream — Product-Pull Architecture</span>
+        <span>Grounded in live dream.vita.day workspace, /about hero form & docs audit</span>
+      </footer>
+    </main>
+  </body>
+</html>

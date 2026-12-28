@@ -1,0 +1,23 @@
+---
+interface Props {
+  name: string;
+  tag: string;
+}
+
+const { name, tag } = Astro.props;
+---
+
+<div class="vl-seam-card">
+  <div class="vl-seam-head">
+    <span class="vl-seam-name">{name}</span>
+    <span class="vl-seam-tag">{tag}</span>
+  </div>
+  <div class="vl-seam-grid">
+    <div class="vl-seam-col-leak">
+      <slot name="today" />
+    </div>
+    <div class="vl-seam-col-fix">
+      <slot name="patch" />
+    </div>
+  </div>
+</div>
