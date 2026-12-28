@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro sync && tsc --noEmit"
+    "check": "astro sync && tsc --noEmit",
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.1",

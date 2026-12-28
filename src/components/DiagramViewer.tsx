@@ -53,7 +53,7 @@ export function DiagramViewer({
   };
 
   return (
-    <figure className={`vdfn-diagram-wrap ${className}`.trim()} style={{ margin: 0 }}>
+    <figure className={`vdfn-diagram-wrap ${className}`.trim()}>
       <div
         style={{
           display: 'flex',
@@ -115,6 +115,9 @@ export function DiagramViewer({
       </div>
 
       <style>{`
+        .vdfn-diagram-wrap {
+          margin: 0;
+        }
         .vdfn-diagram-svg svg {
           max-width: 100%;
           height: auto;

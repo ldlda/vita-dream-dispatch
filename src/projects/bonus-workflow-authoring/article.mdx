@@ -16,9 +16,10 @@ artifacts:
 ---
 
 import { DiagramViewer } from '@/components/DiagramViewer';
+import { MdxTabDeck } from '@/components/MdxTabDeck';
+import MdxAccordion from '@/components/MdxAccordion.astro';
 import { WireWorkbench } from './WireWorkbench';
 import { AuthoringCostChart } from './AuthoringCostChart';
-import { MdxAccordionDeck, MdxTabDeck } from './MdxDecks';
 
 # Don't punt workflow authoring to the GUI.
 
@@ -80,6 +81,7 @@ Four concrete lessons—proven the hard way in agent-authored workflow trials—
   client:load
   ariaLabel="Four primitives for local-first workflow authoring"
   desktopCols={4}
+  panelClassName="wa-panel wa-mdx-panel"
   items={[
     { id: 'schema', label: '1. Compact + 2020-12 Schema' },
     { id: 'validate', label: '2. Two-tier /validate' },
@@ -137,8 +139,10 @@ Day 1 was wrong only in assuming that *because* execution MCP shouldn't mutate g
   caption="Authoring stays fast, diffable, and zero-credit on local workflow.json; publishing freezes an immutable artifact and compiles it into a least-privilege execution tool."
 />
 
-<MdxAccordionDeck
-  client:load
+<MdxAccordion
+  name="wa-objections"
+  className="wa-panel"
+  panelClassName="wa-mdx-accordion"
   heading="Three objections—answered by the wire capture"
   subtitle="Why this is a one-sprint product unlock, not a rewrite of Vita Dream."
   items={[
@@ -174,4 +178,4 @@ Only if you couple layout to logic. Notice that Ask Dream’s `check_changes` an
 Less dangerous than today’s blanket `mcp` OAuth token. Splitting `workflows:author` (draft-only, zero render spend, requires explicit `publish` or canvas approval before updating production) from `workflows:<id>:run` (strict `maxCredits` cap, zero graph mutation) enforces real least privilege—something an iframe wall around `upload_image` never provided.
 
   </div>
-</MdxAccordionDeck>
+</MdxAccordion>

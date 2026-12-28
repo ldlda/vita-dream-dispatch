@@ -20,7 +20,7 @@ const CHROME_CANDIDATES = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 ].filter((p): p is string => Boolean(p));
 
-function findChromeExecutable(): string {
+export function findChromeExecutable(): string {
   for (const candidate of CHROME_CANDIDATES) {
     if (existsSync(candidate)) {
       return candidate;
@@ -132,6 +132,24 @@ export async function renderBatchWithMermaid(jobs: RenderJob[]): Promise<Record<
         job,
       );
       results[job.id] = svg;
+
+      // Warn on extreme SVG aspect ratios so skinny/giant Mermaid graphs are caught at build time.
+      const vbMatch = svg.match(/viewBox="[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)"/);
+      if (vbMatch) {
+        const w = Number.parseFloat(vbMatch[1]);
+        const h = Number.parseFloat(vbMatch[2]);
+        if (w > 0 && h > 0) {
+          if (w / h > 4) {
+            console.warn(
+              `[diagrams] "${job.id}" rendered ultra-wide (${Math.round(w)}x${Math.round(h)}, ratio ${(w / h).toFixed(1)}:1) — consider flowchart TB with direction LR subgraphs.`,
+            );
+          } else if (h > 900) {
+            console.warn(
+              `[diagrams] "${job.id}" rendered very tall (${Math.round(w)}x${Math.round(h)}) — consider flowchart LR or fewer vertical ranks.`,
+            );
+          }
+        }
+      }
     }
 
     return results;

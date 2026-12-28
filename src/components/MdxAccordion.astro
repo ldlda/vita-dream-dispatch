@@ -1,0 +1,140 @@
+---
+export interface MdxAccordionItem {
+  id: string;
+  badge?: string;
+  title: string;
+}
+
+export interface Props {
+  items: readonly MdxAccordionItem[];
+  heading?: string;
+  subtitle?: string;
+  name?: string;
+  openFirst?: boolean;
+  className?: string;
+  itemClassName?: string;
+  summaryClassName?: string;
+  badgeClassName?: string;
+  panelClassName?: string;
+}
+
+const {
+  items,
+  heading,
+  subtitle,
+  name,
+  openFirst = true,
+  className = '',
+  itemClassName = '',
+  summaryClassName = '',
+  badgeClassName = '',
+  panelClassName = '',
+} = Astro.props;
+
+// Render each named MDX slot into static HTML so closed panels stay searchable via Ctrl+F.
+const rendered = await Promise.all(
+  items.map(async (item) => ({
+    ...item,
+    html: Astro.slots.has(item.id) ? await Astro.slots.render(item.id) : '',
+  })),
+);
+---
+
+<div class={`vdfn-accordion ${className}`.trim()}>
+  {(heading || subtitle) && (
+    <div class="vdfn-accordion-head">
+      {heading && <h3 class="vdfn-accordion-title">{heading}</h3>}
+      {subtitle && <p class="vdfn-accordion-sub">{subtitle}</p>}
+    </div>
+  )}
+
+  <div class="vdfn-accordion-list">
+    {rendered.map((item, idx) => (
+      <details
+        class={`vdfn-accordion-item ${itemClassName}`.trim()}
+        name={name}
+        open={openFirst && idx === 0}
+      >
+        <summary class={`vdfn-accordion-summary ${summaryClassName}`.trim()}>
+          <span class="vdfn-accordion-label">
+            {item.badge && (
+              <span class={`vdfn-accordion-badge ${badgeClassName}`.trim()}>
+                {item.badge}
+              </span>
+            )}
+            <span class="vdfn-accordion-item-title">{item.title}</span>
+          </span>
+          <span class="vdfn-accordion-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div
+          class={`vdfn-accordion-panel ${panelClassName}`.trim()}
+          set:html={item.html}
+        />
+      </details>
+    ))}
+  </div>
+</div>
+
+<style>
+  .vdfn-accordion-head {
+    margin-bottom: 10px;
+  }
+  .vdfn-accordion-title {
+    margin: 0 0 4px;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .vdfn-accordion-sub {
+    margin: 0;
+    font-size: 0.86rem;
+    opacity: 0.72;
+  }
+  .vdfn-accordion-item {
+    border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+  }
+  .vdfn-accordion-item:last-child {
+    border-bottom: none;
+  }
+  .vdfn-accordion-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .vdfn-accordion-summary::-webkit-details-marker {
+    display: none;
+  }
+  .vdfn-accordion-label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+  }
+  .vdfn-accordion-badge {
+    width: fit-content;
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    opacity: 0.75;
+  }
+  .vdfn-accordion-chevron {
+    flex-shrink: 0;
+    opacity: 0.6;
+    transition: transform 0.16s ease;
+  }
+  .vdfn-accordion-item[open] .vdfn-accordion-chevron {
+    transform: rotate(180deg);
+  }
+  .vdfn-accordion-panel {
+    padding: 0 0 14px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+</style>
