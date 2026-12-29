@@ -1,0 +1,115 @@
+---
+order: 7
+day: 7
+badge: 'Day 7'
+kind: 'challenge'
+date: '2026-12-29'
+dateLabel: 'Dec 29'
+status: 'published'
+option: 'UX Redesign'
+title: 'From Working Chat to Broken Canvas — Fixing Dream’s Chat-to-Batch Workflow Flow'
+href: '/workflow-flow/'
+summary: 'Live-captured 4-screen teardown of why users abandon Vita Dream Workflows for Chat (clipped canvas, repeat_not_allowed, phantom List state, floating inspector collisions, and silent dot-path credit burns) plus an interactive redesigned Chat-to-Batch composer.'
+artifacts:
+  - '4 annotated live 1280×800 dream.vita.day screenshots'
+  - 'Interactive Before/After Chat-to-Batch composer prototype'
+  - 'Current vs. redesigned flow architecture diagram'
+  - '5 UX + AI-UX fix specs & rollout metrics'
+---
+
+import { DiagramViewer } from '@/components/DiagramViewer';
+import { MdxTabDeck } from '@/components/MdxTabDeck';
+
+## Why people stay in Chat [#why-chat]
+
+Most people using Vita Dream never touch Workflows. Not because they don't want repeatable batch output — every marketing team wants *"do that winning poster again across 5 scenes"* — but because **Dream's Workflow canvas punishes you the moment you leave Chat**, and even the supposed shortcut (**Ask Dream**) refuses to build loops.
+
+> We walked through `dream.vita.day` live at `1280×800` (0 credits spent) trying to take one working prompt from Dream Chat and turn it into a 3-variant `Write → Repeat → Image → Approve` batch. We hit **9 distinct UX and wire failures** before a single render could run.
+
+The interactive proof sheet above lets you click every defect pin on the real screenshots, then switch to the **Redesigned Flow** tab to test the proposed fix end-to-end.
+
+## Current flow vs. redesigned flow [#flow-diagram]
+
+<DiagramViewer
+  client:load
+  svg={props.diagrams['chat-to-workflow-redesign'].svg}
+  source={props.diagrams['chat-to-workflow-redesign'].source}
+  title="Chat-to-Batch Workflow: 5 friction walls collapsed into 3 guardrailed steps"
+  caption="Every red failure below was reproduced live on dream.vita.day on 2026-12-29."
+/>
+
+## The 5 changes and why each one matters [#changes]
+
+<MdxTabDeck
+  client:load
+  ariaLabel="Five UX and AI-UX redesign changes"
+  desktopCols={3}
+  items={[
+    { id: 'promote', label: '1. Promote from Chat' },
+    { id: 'rail', label: '2. Single-Rail Dock' },
+    { id: 'list', label: '3. Zero-JSON List' },
+    { id: 'aiux', label: '4. Unlock Ask Dream' },
+    { id: 'preflight', label: '5. Typed Preflight' },
+  ]}
+>
+<div slot="promote">
+
+### One-click “Promote to Batch Workflow” from any Chat turn
+
+- **Current pain:** Dream Home opens in `Dream` chat. Once you iterate to a winning creative, switching to `Workflow` drops you onto an empty canvas with none of your prompt, brand refs, or model settings carried over.
+- **Redesign:** Add a **Promote to Batch Workflow** action directly on any successful Chat output. It compiles the session's prompt, brand asset refs, aspect ratio, and model into a pre-wired `Write (List) → Repeat → Image/Video → Approve` draft in one click.
+- **Why it works:** Users never face a blank graph. Chat stays the exploration sandbox; Workflows become the graduation button.
+
+</div>
+<div slot="rail">
+
+### Replace colliding floating panels with one docked right rail
+
+- **Current pain:** On `1280×800`, `Files` and `Ask Dream` stack vertically across the right 360px by default — clipping the 4th step card (`Video`), hiding 7 of 11 nodes off-screen, and slicing Ask Dream's own `"Review the steps"` button behind its composer. Opening a step inspector floats *another* 360px panel dead-center over the node itself, while the left toolbar overlaps `Write`'s badge.
+- **Redesign:** Collapse `Inspector`, `Ask Dream`, and `Files` into **one mutually exclusive 340px right dock** (closed by default on an empty canvas). Reserve a fixed left gutter for canvas tools so cards never collide with controls, and show all **12/12** step types — including `Approve` — in a compact 2-row grid.
+- **Why it works:** Reclaims ~360px of horizontal canvas space and eliminates every overlap caught in screenshots 2–4.
+
+</div>
+<div slot="list">
+
+### Auto-promote `Write` to a persisted `List` schema — no raw JSON
+
+- **Current pain:** `Write` puts an optional `System prompt` box above `Prompt`, hiding `Structured output (Document / Record / List)` below the fold (`y = 853px`). Clicking `List` doesn't even persist an `outputSchema` until you add a field — leaving the canvas node stuck on `Document` — while `Repeat` dumps `"Edit as JSON"` on non-technical users.
+- **Redesign:** Collapse `System prompt` under an `Advanced` disclosure so `Prompt` and `Output shape` stay above the fold. Clicking `List` (or attaching a `Repeat` downstream) immediately persists a starter `array` schema with visual field chips (`scene`, `headline`, `lighting`) — zero raw JSON Schema required.
+- **Why it works:** Fixes both the hidden control and the phantom-state bug where the UI claims `List` while the graph still saves `Document`.
+
+</div>
+<div slot="aiux">
+
+### Fix the AI UX: unlock `Repeat` in Ask Dream + native video inspection
+
+- **Current pain:** Ask Dream is the main reason non-technical users open Workflows, yet `check_changes` hard-blocks `foreach` with `code: "repeat_not_allowed"` — even though `read_node_catalog`, `/workflows/validate`, and `PUT /workflows/:id` all accept it. And back in Dream Chat, the native agent can't even inspect generated videos directly — it has to shell out to `ffmpeg` in bash to extract frames just to critique its own output.
+- **Redesign:**
+  1. Remove the `repeat_not_allowed` gate in `check_changes` and validate Ask Dream's proposed diff through the same `/workflows/validate` engine before showing the Approve card.
+  2. Attach automatic 4-frame keyframe strips to video artifacts in the agent's context so Dream can visually grade its own video renders without ad-hoc `ffmpeg` hacks.
+- **Why it works:** When the AI co-pilot can actually build batch loops and *see* what it generated, users trust it enough to graduate from one-off chat.
+
+</div>
+<div slot="preflight">
+
+### Typed `@step` picker, smart defaults, and pre-run credit gate
+
+- **Current pain:** Typing `@step:write-1.nonexistent` in `Repeat` passes `POST /workflows/validate` with `issues: []` in `29ms` because the `@step:` tokenizer stops at `.` — failing only *after* burning credits. Meanwhile `approval` and `media` steps initialize with empty arrays (`approvers: []`, `sources: []`) that immediately fail validation on drop.
+- **Redesign:**
+  1. Replace free-text `over` inputs with a **typed upstream dropdown** listing only valid `List` steps, and fix the validator tokenizer to reject unresolved dot/slash suffixes.
+  2. Pre-seed `Approve` with the workspace owner and prompt `Media` to pick a file on drop instead of spawning broken nodes.
+  3. Show a live **Preflight bar** (`32ms` validation + estimated credit total for `N` batch items) that disables `Run` until every reference resolves.
+- **Why it works:** Turns silent mid-run credit burns into instant, zero-cost feedback before the user clicks Run.
+
+</div>
+</MdxTabDeck>
+
+## How we know the redesign worked [#metrics]
+
+| Metric | Current Baseline (Observed) | Post-Redesign Target |
+| :--- | :--- | :--- |
+| **Chat → Workflow promotion rate** | `0%` (no handoff surface) | `>= 18%` of multi-turn sessions |
+| **Time to first valid `Write → Repeat` run** | `6–12 min` (or abandoned at JSON wall) | `< 45 sec` (1 click + review) |
+| **Ask Dream `Repeat` failure rate** | `100%` (`repeat_not_allowed`) | `< 2%` (validated diff cards) |
+| **Credits burned on broken `@step:` dot-paths** | Silent `200 OK` → runtime crash | `0` (blocked pre-run in `< 40ms`) |
+| **Canvas nodes visible on `1280×800` open** | `3.5 / 12` (`Approve` missing, 7 clipped) | `12 / 12` with zero overlap |
