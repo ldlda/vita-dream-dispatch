@@ -1,6 +1,10 @@
-import { renderBatchWithMermaid } from '@/lib/diagrams';
+import { renderBatchWithMermaid, type PreRenderedDiagram } from '@/lib/diagrams';
 
-const THEME_VARS = {
+export interface Day7Diagrams {
+  flowRedesign: PreRenderedDiagram;
+}
+
+const THEME_VARS: Record<string, string> = {
   background: '#ffffff',
   primaryColor: '#f2f2ee',
   primaryTextColor: '#18181b',
@@ -8,7 +12,13 @@ const THEME_VARS = {
   lineColor: '#52525b',
   secondaryColor: '#fff4ed',
   tertiaryColor: '#ecfdf5',
-  fontFamily: 'Plus Jakarta Sans, system-ui, sans-serif',
+  textColor: '#18181b',
+  mainBkg: '#ffffff',
+  nodeBorder: '#a1a196',
+  clusterBkg: '#fafaf7',
+  clusterBorder: '#d4d4cc',
+  edgeLabelBackground: '#ffffff',
+  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
   fontSize: '13px',
 };
 
@@ -36,12 +46,19 @@ const FLOW_COMPARISON_MERMAID = `flowchart LR
   style F2 fill:#ccfbf1,stroke:#0f766e,color:#134e4a
   style F3 fill:#ccfbf1,stroke:#0f766e,color:#134e4a`;
 
-export async function renderDay7Diagrams() {
-  return renderBatchWithMermaid([
+export async function renderDay7Diagrams(): Promise<Day7Diagrams> {
+  const rendered = await renderBatchWithMermaid([
     {
-      id: 'chat-to-workflow-redesign',
+      id: 'vdfn_day7_flow',
       source: FLOW_COMPARISON_MERMAID,
       themeVariables: THEME_VARS,
     },
   ]);
+
+  return {
+    flowRedesign: {
+      source: FLOW_COMPARISON_MERMAID,
+      svg: rendered.vdfn_day7_flow,
+    },
+  };
 }
