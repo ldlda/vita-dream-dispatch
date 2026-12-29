@@ -1,0 +1,64 @@
+---
+import SiteTopBar from '@/components/SiteTopBar.astro';
+import WorkflowFlowArticle from '@/projects/007-workflow-flow/article.mdx';
+import { FlowRedesignStudio } from '@/projects/007-workflow-flow/FlowRedesignStudio';
+import { renderDay7Diagrams } from '@/projects/007-workflow-flow/diagrams';
+import '@/styles/shadcn.css';
+import '@/projects/007-workflow-flow/styles.css';
+
+const diagrams = await renderDay7Diagrams();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>From Working Chat to Broken Canvas — Fixing Dream’s Workflow Flow</title>
+    <meta
+      name="description"
+      content="Live 4-screen UX & AI-UX teardown of Vita Dream’s Chat-to-Batch Workflow flow (clipped palette, repeat_not_allowed, phantom List state, silent dot-path credit burns) plus a clickable redesigned composer."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <SiteTopBar
+      dayLabel="Day 7"
+      accent="#0F766E"
+      sections={[
+        { label: 'Audit & Prototype', href: '#studio' },
+        { label: 'Why Chat wins', href: '#why-chat' },
+        { label: 'Flow diagram', href: '#flow-diagram' },
+        { label: '5 fixes', href: '#changes' },
+        { label: 'Metrics', href: '#metrics' },
+      ]}
+    />
+
+    <header class="wf-masthead">
+      <div class="wf-masthead-head">
+        <h1 class="wf-title">From working chat to broken canvas.</h1>
+        <p class="wf-deck">
+          Users stay in Dream Chat because graduating a working prompt into a repeatable batch
+          Workflow hits 9 concrete UI and AI-UX walls. Inspect the 4 live screens we captured, then
+          click through the redesigned composer.
+        </p>
+      </div>
+      <FlowRedesignStudio client:load />
+    </header>
+
+    <main class="wf-shell">
+      <article class="wf-article">
+        <WorkflowFlowArticle diagrams={diagrams} />
+      </article>
+      <footer class="wf-footer">
+        <span>Day 7 · Fix a bad user flow in Dream — Chat-to-Batch Workflow Redesign</span>
+        <span>Live 1280×800 captures from dream.vita.day + 0-credit wire probes (2026-12-29)</span>
+      </footer>
+    </main>
+  </body>
+</html>
