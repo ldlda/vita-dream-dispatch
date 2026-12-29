@@ -138,7 +138,7 @@ function ChangeStudio() {
           <GirderDrawing />
           <h1>Change one rule. Update the training.</h1>
           <p className="sg-lead">
-            Built for SGC’s operational training team. Follow one girder-handover revision from a single line change to a Vietnamese crew film, a two-way field test, and a 06:00 shift broadcast—all generated and approved in Vita Dream.
+            Built for SGC’s operational training team. See how Dream turns one revised handover rule into a Vietnamese crew film, a two-way field test, and a 06:00 shift briefing—ready for SGC to review before release.
           </p>
           <p className="sg-kicker">Illustrative training scenario · Simulated SGC procedure</p>
         </div>
@@ -631,7 +631,7 @@ export function MonthlyWorksheet() {
           {measured ? 'per month at the entered preparation times' : 'Enter both preparation times to compare staff hours.'}</span>
       </output>
       <div className="sg-row">
-        <small>{review !== '' && +review >= 0 ? 'Review takes ' + review + ' days per lesson.' : 'Review time is tracked separately.'}</small>
+        <small>{review !== '' && +review >= 0 ? `Review takes ${review} ${+review === 1 ? 'day' : 'days'} per lesson.` : 'Review time is tracked separately.'}</small>
         <Button size="sm" variant="ghost" onClick={() => setValues(Object.fromEntries(worksheetFields.map(([key, , value]) => [key, value])))}>
           <RotateCcw/>Reset example
         </Button>
