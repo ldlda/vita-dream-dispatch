@@ -103,7 +103,7 @@ a:focus-visible {
   color: var(--ink-secondary);
 }
 
-/* 6-day sequence progress track */
+/* 24-day sequence progress track */
 .hub-progress {
   margin-top: 2rem;
   display: flex;
@@ -114,8 +114,8 @@ a:focus-visible {
 
 .hub-track {
   display: grid;
-  grid-template-columns: repeat(6, 28px);
-  gap: 6px;
+  grid-template-columns: repeat(24, minmax(6px, 11px));
+  gap: 3px;
 }
 
 .hub-track-seg {

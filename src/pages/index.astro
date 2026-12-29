@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import SiteTopBar from '@/components/SiteTopBar.astro';
-import { REPO_URL, SHIM_URL } from '@/data/site';
+import { REPO_URL, SHIM_URL, TOTAL_CHALLENGE_DAYS } from '@/data/site';
 import '@/hub/styles.css';
 
 const HUB_ENTRIES = (await getCollection('projects'))
@@ -15,9 +15,16 @@ const HUB_ENTRIES = (await getCollection('projects'))
 const publishedEntries = HUB_ENTRIES.filter((entry) => entry.status === 'published');
 const upcomingEntries = HUB_ENTRIES.filter((entry) => entry.status === 'scheduled');
 const challengeEntries = HUB_ENTRIES.filter((entry) => entry.kind === 'challenge');
-const totalCount = challengeEntries.length;
+const totalCount = Math.max(TOTAL_CHALLENGE_DAYS, challengeEntries.length);
 const publishedCount = challengeEntries.filter((entry) => entry.status === 'published').length;
 const bonusCount = publishedEntries.filter((entry) => entry.kind === 'bonus').length;
+const trackSlots = Array.from({ length: totalCount }, (_, i) =>
+  i < publishedCount ? 'published' : 'scheduled',
+);
+const topbarSections = [
+  { label: 'Published', href: '#published-heading' },
+  ...(upcomingEntries.length > 0 ? [{ label: 'Upcoming', href: '#upcoming-heading' }] : []),
+];
 ---
 
 <!doctype html>
@@ -40,25 +47,22 @@ const bonusCount = publishedEntries.filter((entry) => entry.kind === 'bonus').le
   <body>
     <SiteTopBar
       accent="#165b43"
-      sections={[
-        { label: 'Published', href: '#published-heading' },
-        { label: 'Upcoming', href: '#upcoming-heading' },
-      ]}
+      sections={topbarSections}
     />
     <div class="hub-shell">
       <main>
         <section class="hub-masthead" aria-labelledby="hub-page-title">
           <h1 id="hub-page-title" class="hub-title">Vita Dream Field Notes</h1>
           <p class="hub-deck">
-            Six days of live protocol probing, harness teardowns, and working local tooling for
-            dream.vita.day, published from Dec 21 to Dec 28, 2026.
+            24-day Batch 5 archive of live protocol probes, workflow teardowns, GTM prototypes, and
+            working local tooling for dream.vita.day (Dec 21, 2026 – Jan 22, 2027).
           </p>
 
           <div class="hub-progress" aria-label={`${publishedCount} of ${totalCount} dispatches published`}>
             <div class="hub-track" aria-hidden="true">
               {
-                challengeEntries.map((entry) => (
-                  <span class="hub-track-seg" data-state={entry.status} />
+                trackSlots.map((state) => (
+                  <span class="hub-track-seg" data-state={state} />
                 ))
               }
             </div>
