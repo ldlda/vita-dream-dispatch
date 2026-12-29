@@ -3,6 +3,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
+import { createSatteriMermaidPlugin } from './src/lib/rehype-mermaid-source.mjs';
 
 /** Supports `## Heading [#custom-id]` in Astro 7 Sätteri Markdown & MDX without fighting JSX `{...}`. */
 const headingBracketIdPlugin = {
@@ -36,8 +37,12 @@ export default defineConfig({
   base: '/vita-dream-dispatch',
   trailingSlash: 'always',
   markdown: {
+    syntaxHighlight: {
+      type: 'shiki',
+      excludeLangs: ['mermaid'],
+    },
     processor: satteri({
-      hastPlugins: [headingBracketIdPlugin],
+      hastPlugins: [headingBracketIdPlugin, createSatteriMermaidPlugin()],
     }),
   },
   integrations: [mdx(), react(), closeMermaidBrowserIntegration],

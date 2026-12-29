@@ -1,11 +1,15 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
 import { Code2, Maximize2, RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react';
 
 export interface DiagramViewerProps {
-  svg: string;
+  /** Pre-rendered inline SVG string (from `diagrams.ts`). Optional when wrapping a `rehype-mermaid` fenced block as `children`. */
+  svg?: string;
+  /** Raw Mermaid source for the Source toggle. Auto-read from `<svg data-mermaid-source>` when wrapping `rehype-mermaid` children. */
   source?: string;
+  /** Rendered diagram children (e.g. a ```` ```mermaid ```` block rendered by `rehype-mermaid` inside MDX). */
+  children?: ReactNode;
   /** Plain-text title (also used for aria-label and the fullscreen modal bar). */
   title?: string;
   /** Custom header markup (TSX prop or MDX `slot="header"`), replaces the default title block. */
@@ -24,6 +28,7 @@ export interface DiagramViewerProps {
 export function DiagramViewer({
   svg,
   source,
+  children,
   title,
   header,
   caption,
@@ -34,6 +39,33 @@ export function DiagramViewer({
 }: DiagramViewerProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showSource, setShowSource] = useState(false);
+  const [derivedSource, setDerivedSource] = useState<string | undefined>(undefined);
+  const [fullscreenSvg, setFullscreenSvg] = useState<string | undefined>(svg);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  const resolvedSource = source ?? derivedSource;
+
+  useEffect(() => {
+    if (svg) {
+      setFullscreenSvg(svg);
+      return;
+    }
+    const svgEl = stageRef.current?.querySelector('svg');
+    if (!svgEl) return;
+    if (!source) {
+      const embedded = svgEl.getAttribute('data-mermaid-source');
+      if (embedded) setDerivedSource(embedded);
+    }
+    setFullscreenSvg(svgEl.outerHTML);
+  }, [svg, source, children]);
+
+  const openFullscreen = () => {
+    if (!svg) {
+      const svgEl = stageRef.current?.querySelector('svg');
+      if (svgEl) setFullscreenSvg(svgEl.outerHTML);
+    }
+    setIsFullscreen(true);
+  };
 
   useEffect(() => {
     if (!isFullscreen) return;
@@ -78,7 +110,7 @@ export function DiagramViewer({
         </div>
 
         <div className="vdfn-diagram-actions">
-          {source && (
+          {resolvedSource && (
             <button
               type="button"
               className="vdfn-diagram-btn"
@@ -92,7 +124,7 @@ export function DiagramViewer({
           <button
             type="button"
             className="vdfn-diagram-btn"
-            onClick={() => setIsFullscreen(true)}
+            onClick={openFullscreen}
             aria-label={`Open ${title ?? 'diagram'} in fullscreen zoomable view`}
           >
             <Maximize2 size={14} aria-hidden="true" />
@@ -199,27 +231,41 @@ export function DiagramViewer({
         }
       `}</style>
       <div
+        ref={stageRef}
         className="vdfn-diagram-stage"
         role="button"
         tabIndex={0}
-        onClick={() => setIsFullscreen(true)}
+        onClick={openFullscreen}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            setIsFullscreen(true);
+            openFullscreen();
           }
         }}
         title="Click to open interactive zoomable view"
       >
-        <div
-          className="vdfn-diagram-svg"
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            minWidth: 'fit-content',
-          }}
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
+        {svg ? (
+          <div
+            className="vdfn-diagram-svg"
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              minWidth: 'fit-content',
+            }}
+            dangerouslySetInnerHTML={{ __html: svg }}
+          />
+        ) : (
+          <div
+            className="vdfn-diagram-svg"
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              minWidth: 'fit-content',
+            }}
+          >
+            {children}
+          </div>
+        )}
       </div>
 
       {caption && captionPosition === 'bottom' && (
@@ -228,9 +274,9 @@ export function DiagramViewer({
 
       {footer && <div className="vdfn-diagram-footer">{footer}</div>}
 
-      {showSource && source && (
+      {showSource && resolvedSource && (
         <pre className="vdfn-diagram-source">
-          <code>{source.trim()}</code>
+          <code>{resolvedSource.trim()}</code>
         </pre>
       )}
 
@@ -388,7 +434,7 @@ export function DiagramViewer({
                       >
                         <div
                           className="vdfn-diagram-svg-full"
-                          dangerouslySetInnerHTML={{ __html: svg }}
+                          dangerouslySetInnerHTML={{ __html: fullscreenSvg ?? svg ?? '' }}
                         />
                       </TransformComponent>
                     </div>
