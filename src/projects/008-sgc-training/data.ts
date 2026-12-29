@@ -19,6 +19,8 @@ export const media = {
   poster: asset('ref-yard-poster.webp'),
   freeze: asset('decision-freeze.webp'),
   canvas: asset('dream-workflow-live.webp'),
+  sgcGantry: asset('sgc-gantry-crew.webp'),
+  sgcPour: asset('sgc-girder-pour.webp'),
 } as const;
 
 const brand = 'https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa83';

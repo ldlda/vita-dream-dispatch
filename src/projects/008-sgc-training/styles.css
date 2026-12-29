@@ -91,6 +91,8 @@ body { font: 400 15px/1.6 var(--font-sans); }
 #change { padding: 25px 0 38px; }
 .sg-heading { position: relative; margin-bottom: 21px; }
 .sg-heading p { color: var(--dim); margin-top: 7px; font-size: 13px; }
+.sg-heading .sg-lead { color: #2a3933; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.55; max-width: 66ch; margin-top: 12px; }
+.sg-heading .sg-kicker { color: var(--dim); font: 500 12px var(--font-mono); margin-top: 10px; }
 .sg-heading .sg-girder { position: absolute; width: 29%; right: 0; top: 50%; transform: translateY(-50%); color: #346554; }
 #change .sg-pair { gap: 20px; grid-template-columns: minmax(0,43fr) minmax(0,57fr); }
 .sg-document,.sg-footage {
@@ -346,8 +348,62 @@ body { font: 400 15px/1.6 var(--font-sans); }
   .sg-priorities td:first-child, .sg-people td:first-child { width: 23%; }
   .sg-priorities td:last-child, .sg-people td:nth-child(2) { width: 30%; }
 }
+.sg-bridge {
+  margin-top: 36px; padding: 14px 18px; border-radius: 8px;
+  background: #e5ece7; border: 1px solid #c3d0c8; border-left: 4px solid var(--primary);
+  font-size: 14px; color: #263830; max-width: 88ch;
+}
 .sg-guide { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 18px 0 0; }
 .sg-guide a { font-weight: 600; font-size: 14px; }
+
+/* SGC client dossier — SGC Smart & Green Constructions navy, crane-red & amber theme */
+.sg-kit section.sg-sgc-dossier {
+  margin-top: 36px; padding: clamp(22px, 3vw, 38px); border-radius: 14px; border: 1px solid #23476d;
+  border-top: 4px solid #c8232c;
+  background:
+    linear-gradient(#ffffff06 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, #ffffff06 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(ellipse at 85% 10%, #1c4470 0, transparent 60%),
+    linear-gradient(155deg, #0c1f36, #112b4a 60%, #091729);
+  color: #e6eef7; box-shadow: 0 18px 36px -22px #071324aa;
+}
+.sg-sgc-dossier a { color: #f6c453; }
+.sg-sgc-dossier a:hover { color: #ffe08a; }
+.sg-sgc-tag {
+  display: inline-block; font: 600 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
+  color: #f6c453; background: #f6c45318; border: 1px solid #f6c4534d; border-radius: 4px; padding: 4px 9px;
+  margin-bottom: 14px;
+}
+.sg-kit section.sg-sgc-dossier > .sg-sgc-head h2 {
+  color: #ffffff; max-width: none; margin-bottom: 12px; font-size: clamp(24px, 2.5vw, 36px);
+}
+.sg-kit section.sg-sgc-dossier > .sg-sgc-head h2::before { display: none; }
+.sg-sgc-head p { color: #c4d5e8; font-size: 15px; max-width: 78ch; line-height: 1.6; }
+.sg-sgc-stats {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 24px;
+}
+.sg-sgc-stats > div {
+  background: #081729b8; border: 1px solid #284b73; border-top: 2px solid #e6a825;
+  border-radius: 8px; padding: 14px 15px;
+}
+.sg-sgc-stats strong {
+  display: block; font: 700 clamp(20px, 1.8vw, 25px)/1.2 var(--font-mono);
+  color: #ffffff; letter-spacing: -.03em; margin-bottom: 6px;
+}
+.sg-sgc-stats span { display: block; font-size: 13px; line-height: 1.45; color: #b7cae0; }
+.sg-sgc-gallery {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 22px;
+}
+.sg-sgc-gallery figure {
+  margin: 0; background: #071424; border: 1px solid #284b73; border-radius: 10px; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.sg-sgc-gallery img { aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 1px solid #24456a; }
+.sg-sgc-gallery figcaption { padding: 13px 15px; font-size: 13px; line-height: 1.5; color: #c7d7ea; }
+.sg-sgc-gallery figcaption strong { color: #ffffff; font-weight: 600; }
+.sg-sgc-gallery figcaption span {
+  display: block; margin-top: 6px; font: 500 11px var(--font-mono); color: #8eb0d4;
+}
 .sg-proof { align-items: stretch; gap: 16px; }
 .sg-proof figure { background: #fffefa; border: 1px solid #bdc8c0; padding: 12px; border-radius: 10px; box-shadow: 0 3px 0 #c4cdc6,0 12px 25px -16px #1d392e66; }
 .sg-proof > figure:first-child { display: flex; flex-direction: column-reverse; justify-content: space-between; }
@@ -420,7 +476,8 @@ body { font: 400 15px/1.6 var(--font-sans); }
 body:has(.sg-bar[data-present=true]) .vdfn-bar,
 .sgc:has(.sg-bar[data-present=true]:not([data-scene="5"])) #workflow,
 .sgc:has(.sg-bar[data-present=true]:not([data-scene="6"])) #pilot,
-.sgc:has(.sg-bar[data-present=true]) .sg-explore { display: none; }
+.sgc:has(.sg-bar[data-present=true]) .sg-explore,
+.sgc:has(.sg-bar[data-present=true]) .sg-lead { display: none; }
 .sg-bar[data-present=true] { top: 0; }
 .sg-deck {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; border-top: 1px solid var(--border);
@@ -476,6 +533,8 @@ body:has(.sg-bar[data-present=true]) .vdfn-bar,
   .sg-expert p { margin-top: 16px; }
 
   .sg-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sg-sgc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sg-sgc-gallery { grid-template-columns: minmax(0, 1fr); }
   .sg-worksheet { padding: 16px; }
   .sg-targets ul { grid-template-columns: 1fr; }
   .sg-commitments :is(th, td) { font-size: 13px; padding: 9px 6px; }
@@ -562,6 +621,8 @@ body:has(.sg-bar[data-present=true]) .vdfn-bar,
   .sg-deck button { padding-inline: 10px; font-size: 12px; }
   .sg-kit section { padding-top: 28px; margin-top: 32px; }
   .sg-kit blockquote { padding-block: 42px; }
+  .sg-sgc-stats { grid-template-columns: minmax(0, 1fr); }
+  .sg-heading .sg-lead { font-size: 14px; }
 }
 @media (max-width: 380px) {
   .sg-bar svg, .sg-tools svg { display: none; }

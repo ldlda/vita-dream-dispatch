@@ -137,7 +137,10 @@ function ChangeStudio() {
         <div className="sg-heading">
           <GirderDrawing />
           <h1>Change one rule. Update the training.</h1>
-          <p>Illustrative training scenario · Simulated SGC procedure</p>
+          <p className="sg-lead">
+            Built for SGC’s operational training team. Follow one girder-handover revision from a single line change to a Vietnamese crew film, a two-way field test, and a 06:00 shift broadcast—all generated and approved in Vita Dream.
+          </p>
+          <p className="sg-kicker">Illustrative training scenario · Simulated SGC procedure</p>
         </div>
         <div className="sg-pair">
           <div className="sg-document">
