@@ -26,7 +26,7 @@ export const workflow = brand + '/workflows/b6d182db-61f8-49e0-a65c-dd367b57d4f7
 export const playbook = brand + '/playbooks';
 export const scenes = [
   ['change', 'Change'], ['translation', 'Translation'], ['decision', 'Decision'],
-  ['radio', 'Radio'], ['workflow', 'Workflow'],
+  ['radio', 'Radio'], ['workflow', 'Workflow'], ['pilot', 'Pilot'],
 ] as const;
 
 export const diff = {

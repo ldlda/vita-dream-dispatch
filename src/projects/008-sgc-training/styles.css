@@ -212,7 +212,7 @@ body { font: 400 15px/1.6 var(--font-sans); }
 .sg-transcript button:is(:hover, [aria-current=true]) { color: white; background: #1e342c; border-color: var(--action); }
 
 /* Production notes */
-.sg-kit { padding-bottom: 0; }
+.sg-kit .sg-scene { padding-bottom: 0; }
 .sg-kit :where(a) { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 .sg-kit :where(a:hover) { text-decoration-thickness: 2px; }
 .sg-kit :where(p, li) { text-wrap: pretty; }
@@ -239,10 +239,35 @@ body { font: 400 15px/1.6 var(--font-sans); }
 .sg-kit .vdfn-accordion-summary { padding-block: 18px; font-size: 17px; }
 .sg-kit .vdfn-accordion-badge { border: none; padding: 0; color: var(--primary); font: 500 13px var(--font-mono); }
 .sg-kit .vdfn-accordion-panel { font-size: 15px; max-width: 82ch; }
-.sg-pilot-table table { text-align: left; margin-top: 28px; width: 100%; font-size: 14px; }
-.sg-pilot-table :is(th, td) { padding: 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
-.sg-pilot-table th { background: var(--primary); color: white; font-weight: 600; }
+.sg-table table, .sg-commitments table { text-align: left; margin-top: 28px; width: 100%; font-size: 14px; }
+.sg-table :is(th, td) { padding: 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.sg-table th { background: var(--primary); color: white; font-weight: 600; }
 .sg-pilot-table td:first-child { font: 500 13px var(--font-mono); white-space: nowrap; }
+@media (min-width: 801px) {
+  .sg-priorities td:first-child, .sg-people td:first-child { width: 23%; }
+  .sg-priorities td:last-child, .sg-people td:nth-child(2) { width: 30%; }
+}
+.sg-table td:first-child strong { color: var(--primary); }
+.sg-worksheet { padding: 22px; margin-top: 24px; background: #fffefa; border-block: 1px solid var(--border); }
+.sg-worksheet h3 { font-size: 19px; letter-spacing: -.025em; margin-bottom: 6px; }
+.sg-worksheet p { max-width: 78ch; font-size: 14px; }
+.sg-fields { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-block: 20px; }
+.sg-fields label { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 500; }
+.sg-fields input { padding: 9px 12px; border-radius: 5px; border: 1px solid #aab9b1; width: 100%; font: 500 16px var(--font-mono); }
+.sg-fields input:invalid { border-color: #a23d37; }
+.sg-fields input:focus-visible { outline: 2px solid var(--primary); }
+.sg-worksheet output { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: baseline; font-size: 14px; }
+.sg-worksheet output strong { font-size: 18px; color: var(--primary); }
+#pilot .sg-index { border-top: 1px solid #aab9b1; padding-top: 36px; }
+.sg-commitments table { margin-top: 18px; font-size: 15px; }
+.sg-commitments :is(th, td) { padding: 10px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.sg-commitments th { color: white; background: var(--foreground); font-weight: 500; }
+.sg-commitments td:first-child { font-weight: 600; color: var(--primary); width: 19%; }
+.sg-targets { padding: 15px 18px; margin-top: 18px; background: #dfede4; }
+.sg-targets h3 { font-size: 14px; }
+.sg-targets ul { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 16px; list-style: none; padding: 0; margin-top: 8px; }
+.sg-targets li { margin: 0; font-size: 14px; line-height: 1.4; }
+.sg-targets strong { display: block; color: var(--primary); font-size: 24px; letter-spacing: -.04em; }
 .sg-kit blockquote {
   color: var(--primary); font: 600 clamp(26px, 3.4vw, 48px)/1.25 var(--font-display);
   letter-spacing: -.05em; padding: 60px 0 80px; max-width: 37ch; text-wrap: balance;
@@ -251,7 +276,8 @@ body { font: 400 15px/1.6 var(--font-sans); }
 /* Present keeps the live controls and the build-time workflow in the same document. */
 body:has(.sg-bar[data-present=true]) .vdfn-bar,
 .sgc:has(.sg-bar[data-present=true]:not([data-scene="5"])) #workflow,
-.sgc:has(.sg-bar[data-present=true]) :is(.sg-explore, .sg-pilot-table, .sg-links) { display: none; }
+.sgc:has(.sg-bar[data-present=true]:not([data-scene="6"])) #pilot,
+.sgc:has(.sg-bar[data-present=true]) .sg-explore { display: none; }
 .sg-bar[data-present=true] { top: 0; }
 .sg-deck {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; border-top: 1px solid var(--border);
@@ -262,8 +288,7 @@ body:has(.sg-bar[data-present=true]) .vdfn-bar,
 .sgc:has(.sg-bar[data-present=true]) .sg-scene {
   min-height: calc(100dvh - 66px); display: flex; align-items: center; padding: 20px 0 88px;
 }
-.sgc:has(.sg-bar[data-present=true]) .sg-kit section { margin-top: 20px; padding-top: 16px; }
-.sgc:has(.sg-bar[data-present=true]) .sg-kit section h2 { font-size: 25px; margin-bottom: 6px; }
+.sgc:has(.sg-bar[data-present=true]) #pilot .sg-index { padding-top: 0; border: 0; }
 .sgc:has(.sg-bar[data-present=true]) .sg-kit blockquote { font-size: 19px; max-width: none; padding: 12px 0 0; }
 .sgc:has(.sg-bar[data-present=true]) .sg-crew video { max-height: 34vh; }
 .sgc:has(.sg-bar[data-present=true]) .sg-gate { margin-top: 14px; padding: 10px 0; }
@@ -309,12 +334,22 @@ body:has(.sg-bar[data-present=true]) .vdfn-bar,
   .sg-expert blockquote { margin: 14px 0; }
   .sg-expert p { margin-top: 16px; }
   .sg-transcript { padding: 18px 0 0; border: none; border-top: 1px solid #48564f; }
-  .sg-pilot-table :is(table, tbody, tr, td) { display: block; }
-  .sg-pilot-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .sg-pilot-table td { padding: 12px 0; border: none; }
-  .sg-pilot-table td:first-child { background: var(--primary); color: white; padding: 8px 12px; }
-  .sg-pilot-table tr + tr { margin-top: 16px; }
-  .sg-pilot-table td::before { display: block; font-weight: 600; }
+  .sg-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sg-worksheet { padding: 16px; }
+  .sg-targets ul { grid-template-columns: 1fr; }
+  .sg-commitments :is(th, td) { font-size: 13px; padding: 9px 6px; }
+  .sg-commitments td:first-child { width: 30%; }
+  .sg-table :is(table, tbody, tr, td) { display: block; }
+  .sg-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sg-table tbody tr td { width: 100%; padding: 12px 0; border: none; }
+  .sg-table tbody tr td:first-child { background: var(--primary); color: white; padding: 8px 12px; }
+  .sg-table tr + tr { margin-top: 16px; }
+  .sg-table td:first-child strong { color: inherit; }
+  .sg-priorities td:nth-child(2)::before { content: "Why it matters"; }
+  .sg-priorities td:nth-child(3)::before { content: "What to verify Thursday"; }
+  .sg-people td:nth-child(2)::before { content: "What they need"; }
+  .sg-people td:nth-child(3)::before { content: "What to show"; }
+  .sg-table td::before { display: block; font-weight: 600; }
   .sg-pilot-table td:nth-child(2)::before { content: "SGC provides"; }
   .sg-pilot-table td:nth-child(3)::before { content: "Dream produces"; }
   .sg-pilot-table td:nth-child(4)::before { content: "Together we measure"; }
@@ -361,13 +396,14 @@ body:has(.sg-bar[data-present=true]) .vdfn-bar,
     .sg-wrap > h2 { margin-bottom: 16px; font-size: clamp(30px, 3vw, 42px); }
     .sg-expert blockquote { margin: 16px 0; }
     .sg-expert p { margin-top: 18px; }
+    #change { padding-block: 20px 88px; }
     .sg-crew video { max-height: 32vh; }
+    .sg-crew:has(table) video { max-height: 29vh; }
     .sg-crew [role=tabpanel] { line-height: 1.45; }
     .sg-intro { font-size: 15px; margin: 0 0 16px; max-width: 110ch; }
     .sg-proof img { max-height: 39vh; object-fit: contain; background: white; }
     .sg-proof .vdfn-diagram-svg svg { max-height: 36vh; }
-    .sg-kit section { margin-top: 12px; padding-top: 10px; }
-    .sg-kit section > p { max-width: none; }
+    .sg-links { max-width: none; margin-top: 12px; }
     .sg-kit blockquote { font-size: 17px; }
   }
 }

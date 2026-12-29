@@ -16,6 +16,9 @@ artifacts: ["Before and after films", "Vietnamese shift radio", "Interactive han
 import { DiagramViewer } from '@/components/DiagramViewer';
 import MdxAccordion from '@/components/MdxAccordion.astro';
 import { media, pilot, playbook, workflow } from './data';
+import { MonthlyWorksheet } from './SgcTrainingStudio';
+
+<div id="workflow" class="sg-scene">
 
 <div class="sg-wrap">
 <div class="sg-index">05 / Dream production workflow</div>
@@ -79,15 +82,60 @@ A wide shot tells the next crew what a girder looks like. A readable plate tells
 The studio demonstrates the first four. The last two are proposals for a later trial.
 
 </section>
+<section id="priorities">
+
+## Which work should come first?
+
+Start with a handover that both yards already count. Use Thursday’s answers to decide which of the other three opportunities comes next.
+
+<div class="sg-table sg-priorities">
+
+| Opportunity | Why it matters | What to verify Thursday |
+| --- | --- | --- |
+| **1 · Procedures and field handovers** | **Best first pilot.** Count incomplete records over 30 days. Supervisors can share the lesson without connecting Dream to an internal system. | How many revisions reached crews last month? Which one led to repeat work? |
+| **2 · Internal systems and apps** | **Best for repeat mistakes.** Use anonymized recordings of the real steps for timekeeping, material requests, handover and quality forms, or safety permits. Dream adds Vietnamese narration and local wording. Never generate the screens. | Which app causes the most rework? Can its owner clear a recording of that task? |
+| **3 · Onboarding for the 25,000 planned hires** | **Largest long-term volume.** Tailor the first shift to each role. Technicians record work, rig operators check equipment, supervisors review exceptions and coordinators track handovers. | Which roles start next, and which first-day tasks differ by role? |
+| **4 · International specialists and Vietnamese crews** | **Highest potential risk reduction.** Use the Playbook’s agreed terms, translate the script back into English and require the specialist to approve it. | Which terms change meaning between yards? Who can approve the Vietnamese wording? |
+
+</div>
+</section>
 <section id="limits">
 
-## Where AI stops—and real systems stay real
+## Where AI stops and real systems stay real
 
-When a procedure says *“tap this field in SGC’s app,”* the right visual is **the real app**. Generated phone screens and synthetic labels are decorative noise at best, and a liability when they hallucinate buttons or garbled Vietnamese text.
+When a procedure says *“tap this field in SGC’s app,”* the right visual is **the real app**. A made-up button or a misspelled label can teach the wrong action.
 
-- **Keep real systems and real photographs as ground truth.** Upload anonymized screen recordings, actual app screenshots, and real site photographs into Dream’s Brand Assets.
-- **Use Dream for the production work around them.** Instant Vietnamese voice briefings, the `06:00` morning broadcast, English-to-Vietnamese specialist translation with back-translation and approval gates, and contextual yard scenes when you cannot pause an active casting yard for a camera crew.
+- **SGC controls the source.** Have the system owner clear anonymized screen recordings, screenshots and site photographs before adding them to Dream’s Brand Assets.
+- **Dream prepares the lesson.** Add Vietnamese narration, callouts and the morning briefing. A specialist checks the English back-translation and a yard lead verifies every step on screen.
 
+</section>
+<section id="monthly">
+
+## Day 31 and beyond
+
+**Example, to check with SGC.** Suppose SGC approves **4 procedure or system changes per month**. If each changes the work of **3 roles** in different ways, Dream would produce **12 lessons, 12 Vietnamese voice briefings and 12 decision exercises each month**.
+
+Publish each approved lesson once. Share it wherever the same rule applies across the 11 casting yards, 500 piling lines and future Hà Nội rail sites. Count another version only when the local steps, screens or wording differ.
+
+**Monthly staff hours saved = lessons produced × hours saved per lesson.** Compare the staff time spent preparing and correcting the same type of lesson before and during the pilot. Track elapsed review time separately because waiting for sign-off is not staff time saved.
+
+<MonthlyWorksheet client:load />
+
+</section>
+<section id="people">
+
+## Who to put in the room Thursday
+
+<div class="sg-table sg-people">
+
+| Who to invite | What they need | What to show |
+| --- | --- | --- |
+| **Operations or quality lead** · Champion | Fewer incomplete handovers and fewer trips back to the yard. | [01 · Change](#change) and [03 · Decision](#decision). Show how the second photo helps the receiving shift. |
+| **Training or people lead** · Co-owner | Consistent briefings as SGC recruits for 25,000 roles. | [04 · Morning shift radio](#radio). Play the same mismatch rule for both yards. |
+| **Internal systems owner** · Gatekeeper | Confidential records and screens that match the app. | [Where AI stops](#limits). Walk through how SGC clears anonymized recordings for Dream’s Brand Assets. |
+| **Project or operations director** · Sponsor | Faster updates without adding a management layer. | [02 · Approval](#translation), [05 · Workflow](#workflow) and [06 · Pilot](#pilot). Identify the two reviewers and agree on a decision date. |
+
+</div>
 </section>
 <section id="meeting">
 
@@ -104,7 +152,8 @@ When a procedure says *“tap this field in SGC’s app,”* the right visual is
 - **0:55–2:05 · Translation.** Play the English note and crew film. Ask “Does *tổ trưởng* mean the right person here?” Request a wording change, reset and approve the demo.
 - **2:05–3:00 · Decision.** “Which button would a new starter press?” Let the client choose. Watch the other outcome and ask who gets the call.
 - **3:00–3:45 · Radio.** Play the opening, then jump to the mismatch rule. “Could a supervisor use this at six tomorrow morning?”
-- **3:45–5:00 · Workflow.** Show the approval step. “Could we try three procedures at two yards for a month? Who owns those procedures, and which two supervisors should we bring in?”
+- **3:45–4:20 · Workflow.** Show the review step. “Who checks the wording, and who can release the lesson to both shifts?”
+- **4:20–5:00 · Pilot.** “Can we leave today with one approved procedure, two yard supervisors, and a date for the first review?” Name the sponsor and book that review within seven days.
 
 </div>
 <div slot="barriers">
@@ -131,12 +180,42 @@ We have no survey of SGC’s internal training. Test these possibilities in the 
 </section>
 </div>
 
-<section id="pilot">
+</div>
+</div>
+
+<div id="pilot" class="sg-scene">
+<div class="sg-wrap">
+<div class="sg-index">06 / Thursday pilot · {pilot.days} days · {pilot.yards} yards · {pilot.procedures} procedures</div>
+
+## Can we leave today with one approved procedure, two yard supervisors, and a date for the first review?
+
+Today’s studio uses a simulated procedure. The first pilot pack will use SGC’s own approved material.
+
+<div class="sg-commitments">
+
+| Commitment | What we agree together |
+| --- | --- |
+| Sponsor | Name an SGC operations or training director and one supervisor at each yard, one in the north and one in the south. |
+| Within 48 hours | SGC supplies one cleared procedure revision and anonymized screenshots. |
+| Within 7 days | The two supervisors, specialist and process owner review the first Vietnamese training pack. |
+| Day 30 decision | Compare both yards against the agreed targets. Decide which yards and internal systems to add and how many lessons to produce each month. |
+
+</div>
+<div class="sg-targets">
+<h3>Proposed targets for SGC to agree on</h3>
+
+- **50%** less preparation time per lesson
+- **At least 90%** correct decisions on the first try
+- **Zero** unresolved errors that could change how crews work
+
+</div>
+<div class="sg-explore">
+<section>
 <h2>{pilot.days} days · {pilot.yards} casting yards · {pilot.procedures} procedures</h2>
 
-Choose one northern yard and one southern yard. Start with girder handover and let the two supervisors pick the other procedures.
+Start with the approved revision. Let the two supervisors pick the other two procedures.
 
-<div class="sg-pilot-table">
+<div class="sg-table sg-pilot-table">
 
 | When | SGC provides | Dream produces | Together we measure |
 | --- | --- | --- | --- |
@@ -146,7 +225,9 @@ Choose one northern yard and one southern yard. Start with girder handover and l
 
 </div>
 </section>
+</div>
 
 > Every time SGC changes how work gets done, Dream can change how people learn to do it.
 
+</div>
 </div>

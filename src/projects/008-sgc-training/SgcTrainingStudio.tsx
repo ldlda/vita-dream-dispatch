@@ -459,7 +459,7 @@ export function SgcTrainingStudio() {
       {present && <div className="sg-deck">
         <div className="sg-wrap sg-row">
           <Button variant="outline" disabled={page === 0} onClick={() => navigate(page - 1)}><ArrowLeft />Previous</Button>
-          <span aria-live="polite">0{page + 1} / 05</span>
+          <span aria-live="polite">0{page + 1} / 0{scenes.length}</span>
           <button onClick={() => navigate(page, false)}>Exit <kbd>Esc</kbd></button>
           <Button onClick={() => page === last ? navigate(page, false) : navigate(page + 1)}>
             {page === last ? 'Finish' : 'Next'}<ArrowRight />
@@ -467,5 +467,49 @@ export function SgcTrainingStudio() {
         </div>
       </div>}
     </>
+  );
+}
+
+const worksheetFields = [
+  ['changes', 'Approved changes per month', '4'],
+  ['prep', 'Current staff hours per lesson', ''],
+  ['review', 'Days to review a lesson', ''],
+  ['roles', 'Distinct roles per change', '3'],
+  ['trial', 'Pilot staff hours per lesson', ''],
+] as const;
+
+export function MonthlyWorksheet() {
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(worksheetFields.map(([key, , initial]) => [key, initial])),
+  );
+  const { changes, prep, review, roles, trial } = values;
+  const count = Number(changes) * Number(roles);
+  const validCount = changes !== '' && Number.isSafeInteger(+changes) && +changes >= 0 &&
+    Number.isSafeInteger(+roles) && +roles > 0 && Number.isSafeInteger(count);
+  const difference = count * (Number(prep) - Number(trial));
+  const measured = validCount && prep !== '' && trial !== '' && +prep >= 0 && +trial >= 0 && Number.isFinite(difference);
+  return (
+    <div className="sg-worksheet">
+      <h3>Thursday’s three questions</h3>
+      <p>How many changes did SGC approve last month? How long did staff spend preparing each lesson?
+        How many days did review take? Adjust the role count, then fill in the pilot time once measured.</p>
+      <div className="sg-fields">
+        {worksheetFields.map(([key, label]) => (
+          <label key={key}>{label}
+            <input type="number" min={key === 'roles' ? 1 : 0}
+              step={key === 'roles' || key === 'changes' ? 1 : 'any'}
+              placeholder="Unknown" value={values[key]}
+              onChange={event => setValues({ ...values, [key]: event.currentTarget.value })} />
+          </label>
+        ))}
+      </div>
+      <output aria-live="polite">
+        <strong>{validCount ? `${count} lessons per month` : 'Check the change and role counts'}</strong>
+        <span>{measured
+          ? `${Math.abs(difference).toLocaleString('en-US')} staff hours ${difference < 0 ? 'added' : 'saved'} per month`
+          : 'Enter both preparation times to compare staff hours.'}</span>
+        {review !== '' && +review >= 0 && <span>Review takes {review} days per lesson.</span>}
+      </output>
+    </div>
   );
 }
