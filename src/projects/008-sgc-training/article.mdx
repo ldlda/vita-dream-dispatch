@@ -16,6 +16,7 @@ artifacts: ["Before and after films", "Vietnamese shift radio", "Interactive han
 import { DiagramViewer } from '@/components/DiagramViewer';
 import MdxAccordion from '@/components/MdxAccordion.astro';
 import { media, pilot, playbook, workflow } from './data';
+import { GirderDrawing } from './StudioInstruments';
 import { MonthlyWorksheet } from './SgcTrainingStudio';
 
 <div id="workflow" class="sg-scene">
@@ -51,6 +52,13 @@ The <a href={playbook} target="_blank" rel="noreferrer">SGC Girder Handover Trai
 
 </div>
 <div class="sg-explore">
+<nav class="sg-guide" aria-label="Pilot planning">
+<a href="#priorities">Opportunities</a>
+<a href="#limits">Real screens</a>
+<a href="#monthly">Usage calculator</a>
+<a href="#people">Who to invite</a>
+<a href="#meeting">Meeting guide</a>
+</nav>
 <section>
 
 ## Why start in a casting yard?
@@ -101,7 +109,7 @@ Start with a handover that both yards already count. Use Thursday’s answers to
 </section>
 <section id="limits">
 
-## Where AI stops and real systems stay real
+## Where AI stops—and real systems stay real
 
 When a procedure says *“tap this field in SGC’s app,”* the right visual is **the real app**. A made-up button or a misspelled label can teach the wrong action.
 
@@ -149,7 +157,7 @@ Publish each approved lesson once. Share it wherever the same rule applies acros
 <div slot="script">
 
 - **0:00–0:55 · Change.** “What would you change in tomorrow’s briefing if one photo became two?” Compare the films, then select the green text to replay the plate check.
-- **0:55–2:05 · Translation.** Play the English note and crew film. Ask “Does *tổ trưởng* mean the right person here?” Request a wording change, reset and approve the demo.
+- **0:55–2:05 · Translation.** Play the English note and crew film. Ask “Does *tổ trưởng* mean the right person here?” Request a term edit, check the English, then reset and stamp the demo.
 - **2:05–3:00 · Decision.** “Which button would a new starter press?” Let the client choose. Watch the other outcome and ask who gets the call.
 - **3:00–3:45 · Radio.** Play the opening, then jump to the mismatch rule. “Could a supervisor use this at six tomorrow morning?”
 - **3:45–4:20 · Workflow.** Show the review step. “Who checks the wording, and who can release the lesson to both shifts?”
@@ -185,12 +193,16 @@ We have no survey of SGC’s internal training. Test these possibilities in the 
 
 <div id="pilot" class="sg-scene">
 <div class="sg-wrap">
+<div class="sg-close">
+<div class="sg-ask">
 <div class="sg-index">06 / Thursday pilot · {pilot.days} days · {pilot.yards} yards · {pilot.procedures} procedures</div>
 
 ## Can we leave today with one approved procedure, two yard supervisors, and a date for the first review?
 
 Today’s studio uses a simulated procedure. The first pilot pack will use SGC’s own approved material.
 
+<GirderDrawing />
+</div>
 <div class="sg-commitments">
 
 | Commitment | What we agree together |
@@ -200,6 +212,7 @@ Today’s studio uses a simulated procedure. The first pilot pack will use SGC�
 | Within 7 days | The two supervisors, specialist and process owner review the first Vietnamese training pack. |
 | Day 30 decision | Compare both yards against the agreed targets. Decide which yards and internal systems to add and how many lessons to produce each month. |
 
+</div>
 </div>
 <div class="sg-targets">
 <h3>Proposed targets for SGC to agree on</h3>
