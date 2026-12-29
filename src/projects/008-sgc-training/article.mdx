@@ -1,0 +1,142 @@
+---
+day: 8
+order: 8
+badge: "Day 8"
+kind: "challenge"
+date: "2026-12-30"
+dateLabel: "30 Dec 2026"
+status: "published"
+option: "D4. SGC, Operational Training"
+title: "SGC Training Studio — Turn Every Process Change into a Shift-Ready Lesson"
+href: "/sgc-training/"
+summary: "Follow one revised girder handover rule from an English specialist’s note to a Vietnamese crew film, a two-way decision exercise and the morning shift broadcast."
+artifacts: ["Before and after films", "Vietnamese shift radio", "Interactive handover exercise", "Dream workflow and Playbook", "30-day pilot"]
+---
+
+import { DiagramViewer } from '@/components/DiagramViewer';
+import MdxAccordion from '@/components/MdxAccordion.astro';
+import { media, pilot, playbook, workflow } from './data';
+
+<div class="sg-wrap">
+<div class="sg-index">05 / Dream production workflow</div>
+
+## Who signs off before the next shift?
+
+<div class="sg-intro">
+
+A specialist supplies the change. Dream drafts the Vietnamese lesson, translates it back into English and prepares the film and voiceover. **The specialist and the SGC process owner review the pack before crews see it.**
+
+</div>
+<div class="sg-proof">
+<figure>
+<a href={workflow} target="_blank" rel="noreferrer">
+<img src={media.canvas} width="1280" height="800" loading="eager" alt="Saved SGC workflow on the Dream canvas, from a procedure revision to human approval" />
+</a>
+<figcaption><a href={workflow} target="_blank" rel="noreferrer">Open the saved Dream workflow ↗</a> <span>6 steps · 0 validation issues</span></figcaption>
+</figure>
+<DiagramViewer
+  client:load
+  bare
+  svg={props.diagrams.handover}
+  source={props.diagrams.source}
+  title="SGC Procedure Change to Shift Training Pack"
+/>
+</div>
+<div class="sg-links">
+
+The <a href={playbook} target="_blank" rel="noreferrer">SGC Girder Handover Training Playbook ↗</a> keeps the yard vocabulary consistent. Dream access is required for both live links. Validation checks the workflow structure. SGC still needs to approve the lesson.
+
+</div>
+<div class="sg-explore">
+<section>
+
+## Why start in a casting yard?
+
+A wide shot tells the next crew what a girder looks like. A readable plate tells them **which girder**. That difference matters when thousands of near-identical pieces move through several yards.
+
+**Công ty Cổ phần Đầu tư và Xây dựng SGC**, Vingroup’s general contractor for high-speed rail and infrastructure, began as TPCON in January 2022. [SGC raised its charter capital to 10 trillion đồng in April 2026](https://znews.vn/tong-thau-du-an-duong-sat-cua-vingroup-tang-von-len-10000-ty-post1643135.html). Chief executive Phạm Văn Khương describes [a lean structure with fewer management layers and more authority on site](https://vnexpress.net/tong-thau-du-an-duong-sat-cao-toc-cua-vingroup-tuyen-25-000-nhan-su-5050457.html).
+
+- **March 2026.** [SGC announced recruitment for 25,000 roles](https://www.vingroup.net/vi/tin-tuc-su-kien/bai-viet/4848/vingroup-tuyen-25000-nhan-su-cho-cac-du-an-ha-tang-do-sgc-trien-khai). Of those, 15,000 were for 500 bored-pile production lines and road tunnels. Another 10,000 were for the Hà Nội – Quảng Ninh and Bến Thành – Cần Giờ rail lines.
+- **October 2026.** [SGC and VinSpeed cast the first girders](https://vietnamnet.vn/hai-tuyen-duong-sat-toc-do-cao-dong-loat-duc-nhung-phien-dam-dau-tien-2561462.html). The two lines need about 4,500 girders, with eight casting yards planned in the north and three in the south. A typical girder measures 32.6 × 12.6 × 3.015 metres and takes about 280 m³ of concrete in a continuous six-hour pour.
+- **By November 2026.** [Vinhomes and SGC had signed for five Hà Nội metro lines](https://www.vingroup.net/tin-tuc-su-kien/bai-viet/10099/vinhomes-sgc-dau-tu-gan-900000-ty-dong-xay-dung-5-tuyen-metro-ha-noi) covering [roughly 250 km](https://nhandan.vn/ha-noi-trien-khai-dong-thoi-5-tuyen-duong-sat-do-thi-post997410.html). [The award exceeded 873 trillion đồng](https://vinhome.com.vn/news/lien-danh-vinhomes-trung-thau-5-tuyen-duong-sat-do-thi-ha-noi-gan-34-ty-usd-quy-mo-va-lo-trinh-trien-khai-den-nam-2030/), about $34 billion, with completion targeted by the end of 2030.
+
+</section>
+<section>
+
+## Six ways SGC could use Dream
+
+<div class="sg-uses">
+
+1. **Film the change.** Show the extra photograph side by side with yesterday’s handover. A supervisor can point to the exact second that changed.
+2. **Translate a specialist’s instruction.** Read the English version back to the specialist while a yard lead checks what the Vietnamese terms mean locally.
+3. **Rehearse a decision.** Let a new starter choose whether to submit. Show what the next crew inherits.
+4. **Broadcast the morning update.** Give each supervisor the same short briefing to play before work begins.
+5. **Phone-sized system update reels.** When a form changes, show the new field on a phone screen and the confirmation a worker should see.
+6. **Day-one films by role.** Use the same handover to show a technician what to capture, a supervisor what to reject and the receiving crew what to check.
+
+</div>
+
+The studio demonstrates the first four. The last two are proposals for a later trial.
+
+</section>
+<section id="meeting">
+
+## Thursday morning meeting guide
+
+<MdxAccordion name="sales" items={[
+  { id: 'script', title: 'Run the five-minute demonstration', badge: 'Meeting script' },
+  { id: 'barriers', title: 'Why might SGC not be doing this yet?', badge: 'Discovery' },
+  { id: 'questions', title: 'What if the client pushes back?', badge: 'Objection handling' },
+]}>
+<div slot="script">
+
+- **0:00–0:55 · Change.** “What would you change in tomorrow’s briefing if one photo became two?” Compare the films, then select the green text to replay the plate check.
+- **0:55–2:05 · Translation.** Play the English note and crew film. Ask “Does *tổ trưởng* mean the right person here?” Request a wording change, reset and approve the demo.
+- **2:05–3:00 · Decision.** “Which button would a new starter press?” Let the client choose. Watch the other outcome and ask who gets the call.
+- **3:00–3:45 · Radio.** Play the opening, then jump to the mismatch rule. “Could a supervisor use this at six tomorrow morning?”
+- **3:45–5:00 · Workflow.** Show the approval step. “Could we try three procedures at two yards for a month? Who owns those procedures, and which two supervisors should we bring in?”
+
+</div>
+<div slot="barriers">
+
+We have no survey of SGC’s internal training. Test these possibilities in the room.
+
+- **The rule changes faster than the film.** Ask how long it took to update the last briefing and who had to record it again.
+- **A correct translation can still name the wrong person.** Ask which terms differ by yard and who can settle them.
+- **An old clip can outlive its procedure.** Ask where crews look for the current version and who retires the old one.
+
+</div>
+<div slot="questions">
+
+**“We already have a training system.”** Keep it. Put the approved film, audio and revision number where crews already look for instructions.
+
+**“What if Dream shows the wrong action?”** Hold the pack. Have the specialist compare the film with the source line, ask a yard lead to check the words, then repeat the review after edits.
+
+**“Our records are confidential.”** Start with fictional identifiers and a cleared procedure extract. Agree on access and retention with SGC before using internal material.
+
+**“How do we know anyone learned it?”** Give both shifts a fresh mismatch example. Count correct decisions and incomplete records, then compare those results with the first week.
+
+</div>
+</MdxAccordion>
+</section>
+</div>
+
+<section id="pilot">
+<h2>{pilot.days} days · {pilot.yards} casting yards · {pilot.procedures} procedures</h2>
+
+Choose one northern yard and one southern yard. Start with girder handover and let the two supervisors pick the other procedures.
+
+<div class="sg-pilot-table">
+
+| When | SGC provides | Dream produces | Together we measure |
+| --- | --- | --- | --- |
+| Days 1–7 | Cleared revisions, local terms and a reviewer at each yard | One draft lesson and a sample decision exercise | Current time to brief both shifts and incomplete records per 100 handovers |
+| Days 8–21 | Specialist corrections and process owner sign-off | Three reviewed packs with versioned films, voice tracks and decision exercises | Time from revision to approved briefing and correct choices on the first try |
+| Days 22–30 | A fresh sample of records and supervisor feedback | Revised packs and a list of clips to retire | Change in missing photos per 100 handovers and correct responses to a mismatch at each yard |
+
+</div>
+</section>
+
+> Every time SGC changes how work gets done, Dream can change how people learn to do it.
+
+</div>

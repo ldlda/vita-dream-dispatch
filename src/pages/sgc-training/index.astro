@@ -1,0 +1,36 @@
+---
+import SiteTopBar from '@/components/SiteTopBar.astro';
+import Article, { frontmatter } from '@/projects/008-sgc-training/article.mdx';
+import { SgcTrainingStudio } from '@/projects/008-sgc-training/SgcTrainingStudio';
+import { renderTrainingDiagrams } from '@/projects/008-sgc-training/diagrams';
+import '@/styles/shadcn.css';
+import '@/projects/008-sgc-training/styles.css';
+
+const diagrams = await renderTrainingDiagrams();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{frontmatter.title}</title>
+    <meta name="description" content={frontmatter.summary} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" />
+  </head>
+  <body>
+    <SiteTopBar dayLabel="Day 8" accent="#006B50" sections={[
+      { label: 'Studio', href: '#change' },
+      { label: 'Workflow', href: '#workflow' },
+      { label: 'Meeting guide', href: '#meeting' },
+      { label: '30-day pilot', href: '#pilot' },
+    ]} />
+    <main class="sgc">
+      <SgcTrainingStudio client:load />
+      <article id="workflow" class="sg-scene sg-kit">
+        <Article diagrams={diagrams} />
+      </article>
+    </main>
+  </body>
+</html>
