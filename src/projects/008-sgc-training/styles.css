@@ -494,7 +494,9 @@ body:has(.sg-bar[data-present=true]) .vdfn-bar,
     background: #edf7f1;
     border-color: #9ec4ae;
   }
-  .sg-table tbody tr td {
+  .sg-table tbody tr td,
+  .sg-table tbody tr td:first-child,
+  .sg-table tbody tr td:last-child {
     width: 100%;
     padding: 12px 14px;
     border: none;
