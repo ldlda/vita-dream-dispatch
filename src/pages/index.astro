@@ -1,7 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import SiteTopBar from '@/components/SiteTopBar.astro';
-import { REPO_URL, SHIM_URL, TOTAL_CHALLENGE_DAYS } from '@/data/site';
+import { BATCH_5_CALENDAR, REPO_URL, SHIM_URL, TOTAL_CHALLENGE_DAYS } from '@/data/site';
+import { siteUrl } from '@/lib/urls';
 import '@/hub/styles.css';
 
 const HUB_ENTRIES = (await getCollection('projects'))
@@ -18,10 +19,13 @@ const challengeEntries = HUB_ENTRIES.filter((entry) => entry.kind === 'challenge
 const totalCount = Math.max(TOTAL_CHALLENGE_DAYS, challengeEntries.length);
 const publishedCount = challengeEntries.filter((entry) => entry.status === 'published').length;
 const bonusCount = publishedEntries.filter((entry) => entry.kind === 'bonus').length;
-const trackSlots = Array.from({ length: totalCount }, (_, i) =>
-  i < publishedCount ? 'published' : 'scheduled',
+const challengeByDay = new Map(
+  challengeEntries
+    .filter((entry) => entry.status === 'published')
+    .map((entry, idx) => [entry.order ?? idx + 1, entry]),
 );
 const topbarSections = [
+  { label: 'Calendar', href: '#calendar-heading' },
   { label: 'Published', href: '#published-heading' },
   ...(upcomingEntries.length > 0 ? [{ label: 'Upcoming', href: '#upcoming-heading' }] : []),
 ];
@@ -58,17 +62,71 @@ const topbarSections = [
             working local tooling for dream.vita.day (Dec 21, 2026 – Jan 22, 2027).
           </p>
 
-          <div class="hub-progress" aria-label={`${publishedCount} of ${totalCount} dispatches published`}>
-            <div class="hub-track" aria-hidden="true">
-              {
-                trackSlots.map((state) => (
-                  <span class="hub-track-seg" data-state={state} />
-                ))
-              }
+          <div class="hub-calendar" aria-labelledby="calendar-heading">
+            <div class="hub-cal-bar">
+              <h2 id="calendar-heading" class="hub-cal-heading">
+                {publishedCount} of {totalCount} challenge dispatches published{bonusCount > 0 ? ` · +${bonusCount} bonus` : ''}
+              </h2>
+              <div class="hub-cal-legend" aria-hidden="true">
+                <span class="hub-cal-legend-item">
+                  <span class="hub-cal-swatch" data-state="published" />
+                  Published
+                </span>
+                <span class="hub-cal-legend-item">
+                  <span class="hub-cal-swatch" data-state="scheduled" />
+                  Upcoming
+                </span>
+              </div>
             </div>
-            <span class="hub-progress-caption">
-              {publishedCount} of {totalCount} challenge dispatches published{bonusCount > 0 ? ` · +${bonusCount} bonus` : ''}
-            </span>
+
+            <div class="hub-cal-weekdays" aria-hidden="true">
+              <span>Mon</span>
+              <span>Tue</span>
+              <span>Wed</span>
+              <span>Thu</span>
+              <span>Fri</span>
+            </div>
+
+            <div class="hub-cal-grid" role="list" aria-label="Batch 5 challenge calendar">
+              {BATCH_5_CALENDAR.flat().map((slot) => {
+                if (slot.holiday) {
+                  return (
+                    <div class="hub-cal-cell" data-state="holiday" role="listitem">
+                      <span class="hub-cal-day">{slot.holiday}</span>
+                      <span class="hub-cal-date">{slot.label}</span>
+                    </div>
+                  );
+                }
+                const entry = slot.day ? challengeByDay.get(slot.day) : undefined;
+                if (entry) {
+                  const href = siteUrl(entry.href);
+                  const slugLabel = entry.href.replace(/^\/vita-dream-dispatch/, '').replace(/^\/|\/$/g, '');
+                  return (
+                    <a
+                      class="hub-cal-cell"
+                      data-state="published"
+                      href={href}
+                      title={`Day ${slot.day} (${slot.label}) — ${entry.title}`}
+                      role="listitem"
+                    >
+                      <span class="hub-cal-top">
+                        <span class="hub-cal-day">D{slot.day}</span>
+                        <span class="hub-cal-date">{slot.label}</span>
+                      </span>
+                      <span class="hub-cal-slug">/{slugLabel}</span>
+                    </a>
+                  );
+                }
+                return (
+                  <div class="hub-cal-cell" data-state="scheduled" role="listitem">
+                    <span class="hub-cal-top">
+                      <span class="hub-cal-day">D{slot.day}</span>
+                      <span class="hub-cal-date">{slot.label}</span>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
 
@@ -88,7 +146,7 @@ const topbarSections = [
 
                   <div class="hub-entry-body">
                     <h3 class="hub-entry-title">
-                      <a class="hub-entry-link" href={entry.href}>
+                      <a class="hub-entry-link" href={siteUrl(entry.href)}>
                         {entry.title}
                       </a>
                     </h3>

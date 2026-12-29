@@ -11,7 +11,13 @@ export const SITE_BASE = (import.meta.env.BASE_URL || '/vita-dream-dispatch/').r
  * - `siteUrl('/repair/#bench')` -> `/vita-dream-dispatch/repair/#bench`
  */
 export function siteUrl(path = ''): string {
-  const trimmed = path.replace(/^\/+/, '');
+  if (/^https?:\/\//i.test(path)) return path;
+  let stripped = path;
+  const baseNoTrailing = SITE_BASE.replace(/\/$/, '');
+  if (stripped === baseNoTrailing || stripped.startsWith(SITE_BASE)) {
+    stripped = stripped.slice(baseNoTrailing.length);
+  }
+  const trimmed = stripped.replace(/^\/+/, '');
   if (!trimmed) return SITE_BASE;
 
   const [rawPathname, hash] = trimmed.split('#', 2);

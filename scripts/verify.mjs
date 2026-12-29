@@ -95,11 +95,16 @@ function findLocalPathLeaks(html) {
 }
 
 function findBrokenInternalLinks(html) {
-  const hrefRe = /\bhref="(\/vita-dream-dispatch[^"]*)"/g;
+  const hrefRe = /\bhref="(\/[^"]*)"/g;
   const broken = new Set();
   let m;
   while ((m = hrefRe.exec(html)) !== null) {
     const raw = m[1];
+    if (raw.startsWith('//')) continue;
+    if (raw !== BASE_PREFIX && !raw.startsWith(`${BASE_PREFIX}/`)) {
+      broken.add(`${raw} (missing ${BASE_PREFIX} base prefix)`);
+      continue;
+    }
     const pathname = raw.split(/[?#]/, 1)[0];
     const rel = pathname.slice(BASE_PREFIX.length).replace(/^\/+/, '');
     if (!rel) {
