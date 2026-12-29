@@ -483,15 +483,54 @@ body:has(.sg-bar[data-present=true]) .vdfn-bar,
   .sg-table :is(table, tbody, tr, td) { display: block; }
   .sg-table th { display: block; padding: 0; overflow: hidden; width: 1px; }
   .sg-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .sg-table tbody tr td { width: 100%; padding: 12px 0; border: none; }
-  .sg-table tbody tr td:first-child { background: var(--primary); color: white; padding: 8px 12px; }
-  .sg-table tr + tr { margin-top: 16px; }
-  .sg-table td:first-child strong { color: inherit; }
+  .sg-table tbody tr {
+    background: #fffefa;
+    border: 1px solid #c8d2cb;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 0 #d5dcd6;
+  }
+  .sg-priorities tbody tr:first-child {
+    background: #edf7f1;
+    border-color: #9ec4ae;
+  }
+  .sg-table tbody tr td {
+    width: 100%;
+    padding: 12px 14px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    background-image: none;
+  }
+  .sg-table tbody tr td:first-child {
+    background: #192b24;
+    color: white;
+    padding: 12px 14px;
+    border-left: none;
+  }
+  .sg-priorities tbody tr:first-child td:first-child {
+    background: #005441;
+  }
+  .sg-table tbody tr td + td {
+    border-top: 1px solid #e1e6e0;
+  }
+  .sg-priorities tbody tr:first-child td + td {
+    border-top-color: #c5dfd0;
+  }
+  .sg-table tr + tr { margin-top: 14px; }
+  .sg-table td:first-child strong { color: inherit; margin-bottom: 0; }
   .sg-priorities td:nth-child(2)::before { content: "Why it matters"; }
   .sg-priorities td:nth-child(3)::before { content: "What to verify Thursday"; }
   .sg-people td:nth-child(2)::before { content: "What they need"; }
   .sg-people td:nth-child(3)::before { content: "What to show"; }
-  .sg-table td::before { display: block; font-weight: 600; }
+  .sg-table td::before {
+    display: block;
+    font: 600 11px/1.2 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #4a6357;
+    margin-bottom: 5px;
+  }
   .sg-pilot-table td:nth-child(2)::before { content: "SGC provides"; }
   .sg-pilot-table td:nth-child(3)::before { content: "Dream produces"; }
   .sg-pilot-table td:nth-child(4)::before { content: "Together we measure"; }
@@ -620,9 +659,7 @@ body:has(.sg-bar[data-present=true]) .vdfn-bar,
   .sg-ask { padding: 20px; }
   .sg-commitments td:first-child { padding-left: 19px; }
   .sg-commitments td:first-child::before { top: 16px; }
-  .sg-people td:first-child { color: white; }
-  .sg-table tbody tr td:first-child { border-radius: 6px; }
-  .sg-table tbody tr td:not(:first-child) { padding-inline: 12px; }
+  .sg-people td:first-child { color: #d8ebe1; }
 }
 @media(max-width:540px) {
   .sg-tools strong { font-size: 12px; }
