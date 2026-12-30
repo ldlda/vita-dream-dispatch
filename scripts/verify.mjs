@@ -260,10 +260,35 @@ async function main() {
           });
           await page.waitForTimeout(150);
 
-          const overflow = await page.evaluate(() => ({
-            scrollWidth: document.documentElement.scrollWidth,
-            innerWidth: window.innerWidth,
-          }));
+          const { overflow, diagramIssues } = await page.evaluate(() => {
+            const issues = [];
+            document.querySelectorAll('.vdfn-diagram-wrap').forEach((wrap, idx) => {
+              const titleEl = wrap.querySelector('.vdfn-diagram-title');
+              const label = titleEl?.textContent?.trim() || `#${idx + 1}`;
+              const svg = wrap.querySelector('.vdfn-diagram-svg svg');
+              if (!svg) {
+                issues.push(`diagram "${label}" has no rendered <svg>`);
+                return;
+              }
+              const wrapRect = wrap.getBoundingClientRect();
+              if (wrapRect.width > 0 && wrapRect.height > 0) {
+                const svgRect = svg.getBoundingClientRect();
+                const minHeight = window.innerWidth < 640 ? 20 : 40;
+                if (svgRect.width <= 40 || svgRect.height <= minHeight) {
+                  issues.push(
+                    `diagram "${label}" rendered collapsed <svg> (${Math.round(svgRect.width)}x${Math.round(svgRect.height)})`,
+                  );
+                }
+              }
+            });
+            return {
+              overflow: {
+                scrollWidth: document.documentElement.scrollWidth,
+                innerWidth: window.innerWidth,
+              },
+              diagramIssues: issues,
+            };
+          });
 
           page.off('pageerror', onPageError);
 
@@ -271,6 +296,11 @@ async function main() {
             errors.push(
               `${routePath} [${vp.label} ${vp.width}px]: horizontal overflow (${overflow.scrollWidth}px > ${overflow.innerWidth}px)`,
             );
+          }
+          if (diagramIssues.length > 0) {
+            for (const issue of diagramIssues) {
+              errors.push(`${routePath} [${vp.label}]: ${issue}`);
+            }
           }
           if (pageErrors.length > 0) {
             errors.push(`${routePath} [${vp.label}]: uncaught JS error: ${pageErrors.join(' | ')}`);
