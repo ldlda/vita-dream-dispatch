@@ -9,11 +9,11 @@ status: 'published'
 option: '#3 & #12'
 title: 'Zero-Edit Template Foundry: #3 Spec Comparison & #12 5-Second Notice'
 href: '/vita-dream-dispatch/template-foundry/'
-summary: 'Two live, version-locked Vita Dream workflow templates (#3 Spec & Tier Comparison Card and #12 5-Second Visual Notice) executed across 3 brands × 3 briefs each (18/18 live PNGs, zero internal edits) with exact Vietnamese diacritics and a $1,000+/yr ROI calculator.'
+summary: 'Two live, version-locked Vita Dream workflow templates (#3 Spec & Tier Comparison Card and #12 5-Second Visual Notice) executed across 3 brands × 3 briefs each (18/18 live PNGs, zero internal edits) with pixel-exact uploaded brand logos, exact Vietnamese diacritics, and a $1,000+/yr ROI calculator.'
 artifacts:
-  - 'T03 Live Vita Dream Workflow (v2)'
-  - 'T12 Live Vita Dream Workflow (v2)'
-  - '18/18 Live Vita Dream 4:5 PNG Renders'
+  - 'T03 Live Vita Dream Workflow (v3 Logo-Locked)'
+  - 'T12 Live Vita Dream Workflow (v3 Logo-Locked)'
+  - '18/18 Live Vita Dream 4:5 PNG Renders (1080×1350)'
   - '6-Industry $1,000+/yr ROI Calculator'
 ---
 
@@ -22,41 +22,45 @@ import { RoiCalculator } from './RoiCalculator';
 
 ## Why Brands Pay $1,000+/Year [#business-case]
 
-A brand does not pay **$1,000+/year (~$84/month)** for "AI art." A brand pays $1,000+/year to eliminate **recurring operational bottlenecks where a single typo costs revenue or floods customer support**.
+A brand does not pay **$1,000+/year (~$84/month)** for "AI art." A brand pays $1,000+/year to eliminate **recurring operational bottlenecks where a warped logo or a single typo costs revenue or floods customer support**.
 
-- **Template #3 (`Spec & Tier Comparison Card`) — High-Ticket Sales Conversion:** Automotive dealerships, private hospitals, and luxury resorts update trim promos, checkup packages, and seasonal villa rates **every month**. Outsourcing 10–14 comparison cards/month at $35–$45/graphic costs **$4,200–$6,700/year** before counting sales delays. Locking every number via schema lets any sales or marketing lead publish an on-brand comparison card in 30 seconds.
-- **Template #12 (`5-Second Visual Notice`) — High-Frequency Ops & Support Deflection:** Property management offices, K–12 schools, and public transit operators push **200–350 urgent notices/year** (water shutoffs, fire drills, storm closures, bus detours). Dense Zalo/email text walls go unread and spike call-center queues; compressing them into a 5-second visual hierarchy pays back a $1,200/yr license in **4 to 8 weeks**.
+- **Template #3 (`Spec & Tier Comparison Card`) — High-Ticket Sales Conversion:** Automotive dealerships, private hospitals, and luxury resorts update trim promos, checkup packages, and seasonal villa rates **every month**. Outsourcing 10–14 comparison cards/month at $35–$45/graphic costs **$4,200–$6,700/year** before counting sales delays. Uploading the official PNG brand logo once and locking every number via JSON schema lets any sales or marketing lead publish an on-brand comparison card in under 2 minutes.
+- **Template #12 (`5-Second Visual Notice`) — High-Frequency Ops & Support Deflection:** Property management offices, K–12 schools, and public transit operators push **200–350 urgent notices/year** (water shutoffs, fire drills, storm closures, bus detours). Dense Zalo/email text walls go unread and spike call-center queues; compressing them into a logo-locked 5-second visual hierarchy pays back a $1,200/yr license in **4 to 8 weeks**.
 
 <RoiCalculator client:visible />
 
 ## Zero-Edit Architecture & Credit Economics [#architecture]
 
-Both templates share the exact same **3-node immutable DAG** (`Ask → Write → Image`), validated (`issues: []`) and published as **`v2`** on `dream.vita.day`. All 18 runs executed directly against published **`v2`** with **zero internal edits**:
+Both templates share the exact same **3-node immutable Logo-Locked DAG** (`Ask [with PNG logo upload] → Write [strict JSON] → Agent [HTML→PNG 1080×1350]`), validated (`issues: []`) and published as **`v3`** on `dream.vita.day`.
 
-<DiagramViewer client:visible title="Zero-Edit Multi-Brand Workflow Pipeline (T03 & T12 · Published v2)" caption="Brand colors, industry copy, and exact figures enter strictly through the 5-field Ask node. Zero internal prompts or nodes were edited across all 6 brands and 18 live runs.">
+> **Why `v3` (`Ask → Write → Agent HTML→PNG`) beat `v2` (pure diffusion `GPT Image 2.5 Sunburst`):** In `v2`, pure diffusion rendered clean Vietnamese text (`~259 cr/run`), but could only write plain-text brand names in the header instead of compositing a brand's official trademark file. Upgrading to `v3` lets each brand upload its real transparent PNG logo via `Ask` (`acceptsFile`), embeds it pixel-exact as a base64 data URI, renders `Be Vietnam Pro` + `JetBrains Mono` deterministically at `1080×1350`, and **cuts credit cost by ~33%** (`~154–195 cr/run`).
+
+<DiagramViewer client:visible title="Zero-Edit Logo-Locked Workflow Pipeline (T03 & T12 · Published v3)" caption="Brand logo PNGs, hex palettes, industry copy, and exact figures enter strictly through the 6-field Ask node. Zero internal prompts or nodes were edited across all 6 brands and 18 live runs.">
 
 ```mermaid
 flowchart LR
-  A["1. Ask Node (0 cr)<br/>brand_name · brand_colors<br/>brief payload · CTA"] --> B["2. Write Node (~1.2 cr)<br/>Claude Haiku 5.5<br/>Fact-Lock & Art Direction"]
-  B --> C["3. Image Node (258 cr)<br/>GPT Image 2.5 Sunburst<br/>4:5 Portrait Poster"]
-  C --> D["18/18 Live PNG Artifacts<br/>Exact Hex · Exact Diacritics<br/>100% First-Pass Rate"]
+  A["1. Ask Node (0 cr)<br/>brand_logo PNG · brand_colors<br/>brief payload · CTA"] --> B["2. Write Node (~1.2 cr)<br/>Claude Haiku 5.5<br/>Strict JSON Fact-Lock"]
+  B --> C["3. Agent Node (~152–194 cr)<br/>Claude Sonnet 5.5<br/>HTML/CSS → 1080×1350 PNG"]
+  A -. "Pixel-exact PNG logo" .-> C
+  C --> D["18/18 Live PNG Artifacts<br/>Exact Logo · Exact Hex · Exact NFC<br/>100% First-Pass Rate"]
 ```
 
 </DiagramViewer>
 
-### Measured Production Telemetry (18 Live Runs)
+### Measured Production Telemetry (18 Live Runs · `v3`)
 
 | Metric | T03 (#3 Spec Comparison) | T12 (#12 5-Second Notice) | Combined |
 | :--- | :--- | :--- | :--- |
-| **Published Version** | `v2` (`issues: []`) | `v2` (`issues: []`) | Immutable `v2` |
+| **Published Version** | `v3` (`issues: []`) | `v3` (`issues: []`) | Immutable `v3` |
 | **Live Runs Executed** | `9 / 9` (`3 brands × 3 briefs`) | `9 / 9` (`3 brands × 3 briefs`) | **`18 / 18` (100% pass)** |
 | **Internal Edits Between Brands** | `0` | `0` | **`0`** |
-| **Measured Cost / Run** | `~259 cr` (`1.2 cr` Haiku + `258 cr` Sunburst) | `~259 cr` (`1.2 cr` Haiku + `258 cr` Sunburst) | **`~4,666 cr` total** |
-| **Avg Latency / Run** | `~25–30s` | `~20–25s` | **~4.5 min parallel** |
+| **Brand Logo Handling** | Uploaded PNG (`acceptsFile`, pixel-exact) | Uploaded PNG (`acceptsFile`, pixel-exact) | **6/6 official PNG logos** |
+| **Measured Cost / Run** | `194.9 cr` avg (`158–235 cr`) | `153.5 cr` avg (`124–180 cr`) | **`3,135.7 cr` total** |
+| **vs. Pure Diffusion (`v2`)** | `-25%` cheaper + real logo | `-41%` cheaper + real logo | **`-33%` credit savings** |
 
 ## Live Vita Dream Template Links [#live-templates]
 
 | Prompt | Template Name | Published Version | Live Vita Dream Link |
 | :--- | :--- | :--- | :--- |
-| **#3** | `T03 · Spec & Tier Comparison Card` | `v2` (`9/9 live`) | [Open T03 in Vita Dream ↗](https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa83/workflows/e414eec3-5934-40ce-acb1-79231be9934f) |
-| **#12** | `T12 · 5-Second Visual Notice` | `v2` (`9/9 live`) | [Open T12 in Vita Dream ↗](https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa83/workflows/eeec2810-f02b-4ee8-b7ec-47f730fa3fc0) |
+| **#3** | `T03 · Spec & Tier Comparison Card` | `v3` (`9/9 live · logo-locked`) | [Open T03 in Vita Dream ↗](https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa83/workflows/e414eec3-5934-40ce-acb1-79231be9934f) |
+| **#12** | `T12 · 5-Second Visual Notice` | `v3` (`9/9 live · logo-locked`) | [Open T12 in Vita Dream ↗](https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa83/workflows/eeec2810-f02b-4ee8-b7ec-47f730fa3fc0) |
