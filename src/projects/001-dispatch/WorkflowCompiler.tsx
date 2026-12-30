@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { SHIM_URL } from '@/data/site';
 import {
   CONTRACT_HASHES,
   LIVE_SMOKE_TEST,
@@ -20,7 +21,7 @@ import {
 type HostMode = 'headless' | 'widget';
 type OutputTab = 'schema' | 'plan' | 'response';
 
-const SHIM_REPO_URL = 'https://github.com/ldlda/vita-dream-dispatch/tree/main/shim';
+const SHIM_REPO_URL = SHIM_URL;
 
 const SHORT_STEP_LABELS: Record<string, string> = {
   image_styleframe: 'Styleframe',

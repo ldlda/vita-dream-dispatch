@@ -1,11 +1,8 @@
 ---
 import SiteTopBar from '@/components/SiteTopBar.astro';
 import WorkflowAuthoringArticle from '@/projects/bonus-workflow-authoring/article.mdx';
-import { renderBonusWorkflowAuthoringDiagrams } from '@/projects/bonus-workflow-authoring/diagrams';
 import '@/styles/shadcn.css';
 import '@/projects/bonus-workflow-authoring/styles.css';
-
-const diagrams = await renderBonusWorkflowAuthoringDiagrams();
 ---
 
 <!doctype html>
@@ -38,7 +35,7 @@ const diagrams = await renderBonusWorkflowAuthoringDiagrams();
     />
     <main class="wa-shell">
       <article class="wa-article">
-        <WorkflowAuthoringArticle diagrams={diagrams} />
+        <WorkflowAuthoringArticle />
       </article>
       <footer class="wa-footer">
         <span>Bonus Dispatch · Correcting Day 1 with live Ask Dream wire captures</span>

@@ -18,12 +18,13 @@ artifacts:
 import { DiagramViewer } from '@/components/DiagramViewer';
 import { MdxTabDeck } from '@/components/MdxTabDeck';
 import MdxAccordion from '@/components/MdxAccordion.astro';
+import { siteUrl } from '@/lib/urls';
 import { WireWorkbench } from './WireWorkbench';
 import { AuthoringCostChart } from './AuthoringCostChart';
 
 # Don't punt workflow authoring to the GUI.
 
-On [Day 1](/vita-dream-dispatch/dispatch/), I argued that Vita Dream should keep workflow authoring inside its visual canvas and only expose compiled workflows over Dispatch MCP. That conceded too much: live captures of **Ask Dream** show Vita Dream *already* built the JSON Schema Draft 2020-12 catalog, a 42 ms stateless validator, and an optimistic-locked `PUT` endpoint—it just sealed them inside a private browser chat loop.
+On <a href={siteUrl('dispatch')}>Day 1</a>, I argued that Vita Dream should keep workflow authoring inside its visual canvas and only expose compiled workflows over Dispatch MCP. That conceded too much: live captures of **Ask Dream** show Vita Dream *already* built the JSON Schema Draft 2020-12 catalog, a 42 ms stateless validator, and an optimistic-locked `PUT` endpoint—it just sealed them inside a private browser chat loop.
 
 <WireWorkbench client:load />
 
@@ -50,16 +51,45 @@ Five live observations stand out:
 4. **The chat loop pays a heavy regeneration tax.** After `check_changes` validated all 9 ops in `92 ms`, `propose_changes` spent `4,165 ms` streaming `186` `tool-input-delta` chunks just to re-emit the exact same 9-op JSON payload because `check_changes` returns no proposal handle. A trivial 1-field edit (`aspectRatio: "4:5"`) still took `7,194 ms` before clicking Apply.
 5. **Ask Dream explicitly bans `Repeat` (`foreach`), even though the backend accepts it.** Out of all 12 catalog node types, `foreach` is the only one blocked by `check_changes` with `code: "repeat_not_allowed"` (*"Vita Dream does not create, remove or re-aim a Repeat step. Build one item's chain of steps and tell the author to wrap it in a Repeat themselves."*). Yet calling `POST /workflows/validate` (`33 ms`) and `PUT /workflows/:id` (`200 OK`, `revision: 2`) directly with a `foreach` node (`over: "@step:write-1"`) plus a child `image` (`parentId: "loop-1"`, `@step:item`) succeeds with `issues: []`. Blocking loops (`maxItems: 100`) at authoring time is a misplaced cost-blast guard—that policy belongs at the **execution `maxCredits` boundary**, not as a rule that forces humans to hand-drag nodes into a Repeat box.
 
-> **Too many bugs for one sidebar:** Sweeping all 12 node types at 0 render credits turned up so many validator, schema, and UI-vs-assistant bugs (a silent dot-suffix `@step:` validator bypass, a ghost `approval` node missing from the UI, boolean `outputSchema: true/false` passing, missing `Decide` edge schemas, self-failing defaults) that we spun them out into a dedicated [Workflow Wire Bug Dossier](/vita-dream-dispatch/workflow-bugs/) with 8 reproducible tickets.
+> **Too many bugs for one sidebar:** Sweeping all 12 node types at 0 render credits turned up so many validator, schema, and UI-vs-assistant bugs (a silent dot-suffix `@step:` validator bypass, a ghost `approval` node missing from the UI, boolean `outputSchema: true/false` passing, missing `Decide` edge schemas, self-failing defaults) that we spun them out into a dedicated <a href={siteUrl('workflow-bugs')}>Workflow Wire Bug Dossier</a> with 8 reproducible tickets.
 
 <DiagramViewer
-  client:load
+  client:visible
   className="wa-diagram-frame"
-  svg={props.diagrams.todaySplit.svg}
-  source={props.diagrams.todaySplit.source}
   title="Today's split brain: private Ask Dream loop vs. starved Dispatch /api/mcp"
   caption="Vita Dream already built the schema, 42 ms validator, and versioned PUT endpoint—then fenced external coding agents off behind /api/mcp."
-/>
+>
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#fdf3ec", "primaryTextColor": "#161c24", "primaryBorderColor": "#c2591a", "secondaryColor": "#edf7f2", "secondaryTextColor": "#161c24", "secondaryBorderColor": "#1b6b4a", "tertiaryColor": "#f3f5f7", "tertiaryTextColor": "#161c24", "tertiaryBorderColor": "#64748b", "lineColor": "#475569", "textColor": "#161c24", "mainBkg": "#ffffff", "nodeBorder": "#cbd5e1", "clusterBkg": "#f8fafc", "clusterBorder": "#d4dce3", "edgeLabelBackground": "#ffffff", "fontFamily": "Space Grotesk, system-ui, sans-serif", "fontSize": "13px"}}}%%
+flowchart LR
+  subgraph WEB["Inside dream.vita.day (Private Cookie Session)"]
+    direction TB
+    UI["Workflow Canvas + Ask Dream<br/>POST /workflows/:id/assistant"]
+    TOOLS["4 Private Tools<br/>read_node_catalog (2020-12 Schema)<br/>search_workspace_resources<br/>check_changes (92 ms) · propose_changes"]
+    LIVE["/live SSE CRDT Stream<br/>node.put · edge.put · auto-layout"]
+    REST["Existing Stateless Endpoints<br/>POST /workflows/validate (42 ms)<br/>PUT /workflows/:id (revision lock)<br/>Import / Export JSON (UI only)"]
+    UI --> TOOLS --> LIVE
+    TOOLS -. "Same validation engine" .-> REST
+  end
+
+  subgraph EXT["External Coding Agents (Claude Code · Cursor · CI)"]
+    direction TB
+    MCP["POST /api/mcp (OAuth scope: mcp)<br/>0/16 workflow ops · no model param<br/>57.3 KB catalog + 194.8 KB iframe"]
+    WALL["Blocked from Workflow Authoring<br/>Cannot pull schema, validate, or push"]
+    MCP --> WALL
+  end
+
+  WEB -. "Hard wall: private session only" .-x EXT
+
+  style UI fill:#fdf3ec,stroke:#c2591a,color:#161c24
+  style TOOLS fill:#fdf3ec,stroke:#c2591a,color:#161c24
+  style REST fill:#edf7f2,stroke:#1b6b4a,color:#161c24
+  style MCP fill:#fff1f2,stroke:#b91c1c,color:#7f1d1d
+  style WALL fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d
+```
+
+</DiagramViewer>
 
 <AuthoringCostChart client:load />
 
@@ -134,13 +164,40 @@ Day 1 was wrong only in assuming that *because* execution MCP shouldn't mutate g
 | **Visual UI role** | Optional inspection, auto-layout canvas review, and live `/live` collaboration | Optional progressive enhancement (`open_panel`), never a headless blocker |
 
 <DiagramViewer
-  client:load
+  client:visible
   className="wa-diagram-frame"
-  svg={props.diagrams.proposedSplit.svg}
-  source={props.diagrams.proposedSplit.source}
   title="Split-surface architecture: local-first authoring into compiled, credit-capped execution"
   caption="Authoring stays fast, diffable, and zero-credit on local workflow.json; publishing freezes an immutable artifact and compiles it into a least-privilege execution tool."
-/>
+>
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#fdf3ec", "primaryTextColor": "#161c24", "primaryBorderColor": "#c2591a", "secondaryColor": "#edf7f2", "secondaryTextColor": "#161c24", "secondaryBorderColor": "#1b6b4a", "tertiaryColor": "#f3f5f7", "tertiaryTextColor": "#161c24", "tertiaryBorderColor": "#64748b", "lineColor": "#475569", "textColor": "#161c24", "mainBkg": "#ffffff", "nodeBorder": "#cbd5e1", "clusterBkg": "#f8fafc", "clusterBorder": "#d4dce3", "edgeLabelBackground": "#ffffff", "fontFamily": "Space Grotesk, system-ui, sans-serif", "fontSize": "13px"}}}%%
+flowchart TB
+  subgraph AUTH["Surface A — Authoring (Local-First + Thin Sync)"]
+    direction LR
+    A1["Coding Agent / IDE / Git<br/>write · edit · jq · git diff"] --> A2["Local workflow.json<br/>Published 2020-12 Schema<br/>Canonical { target, path } bindings"] --> A3["Thin Sync (CLI / SDK / Code-mode MCP)<br/>pull · POST /validate (42 ms) · PUT (revision)"]
+  end
+
+  REG["Vita Dream Publish Gate · Versioned Workflow Artifact (vN)<br/>Source Drift & Policy Check · Deployment Binding Contract"]
+
+  subgraph EXEC["Surface B — Compiled Execution MCP (Day 1)"]
+    direction LR
+    E1["Compiled workflow_&lt;id&gt; Tool<br/>Ask nodes -> strict input schema"] --> E2["Scoped OAuth + maxCredits Cap<br/>Zero edit surface · Headless JSON"] --> E3["External Hosts<br/>Claude · Slack · n8n · Shopify · CI"]
+  end
+
+  AUTH -- "PUT revision + Publish vN" --> REG
+  REG -- "Compile Ask nodes" --> EXEC
+
+  style A1 fill:#f3f5f7,stroke:#64748b,color:#161c24
+  style A2 fill:#fdf3ec,stroke:#c2591a,color:#161c24
+  style A3 fill:#edf7f2,stroke:#1b6b4a,color:#161c24
+  style REG fill:#ffffff,stroke:#161c24,color:#161c24
+  style E1 fill:#edf7f2,stroke:#1b6b4a,color:#161c24
+  style E2 fill:#edf7f2,stroke:#1b6b4a,color:#161c24
+  style E3 fill:#f3f5f7,stroke:#64748b,color:#161c24
+```
+
+</DiagramViewer>
 
 <MdxAccordion
   name="wa-objections"

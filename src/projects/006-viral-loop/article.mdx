@@ -32,13 +32,51 @@ Dream doesn't lack sharing or templates—it loses momentum at the exact boundar
 > The fatal cliff of B2B creative tools is **download-and-Zalo**: the second an Editor exports an MP4 to get sign-off in chat, Dream vanishes from the client's field of view.
 
 <DiagramViewer
-  client:load
+  client:visible
   className="vl-diagram-frame"
-  svg={props.diagrams.loopComparison.svg}
-  source={props.diagrams.loopComparison.source}
   title="Leaky broadcast vs. closed product-pull loop"
   caption="Every shared deliverable carries live actions, a server-side intent_id, and calibrated two-sided credits."
-/>
+>
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eff6ff", "primaryTextColor": "#0f172a", "primaryBorderColor": "#0b5fff", "secondaryColor": "#f0fdfa", "secondaryTextColor": "#0f172a", "secondaryBorderColor": "#0d9488", "tertiaryColor": "#fef2f2", "tertiaryTextColor": "#0f172a", "tertiaryBorderColor": "#dc2626", "lineColor": "#475569", "textColor": "#0f172a", "mainBkg": "#ffffff", "nodeBorder": "#cbd5e1", "clusterBkg": "#f8fafc", "clusterBorder": "#cbd5e1", "edgeLabelBackground": "#ffffff", "fontFamily": "Inter, system-ui, sans-serif", "fontSize": "13px"}}}%%
+flowchart TB
+  subgraph TODAY["Today: Incentivized Broadcast (Leaky)"]
+    direction LR
+    T1["Editor creates video<br/>in Dream"]
+    T2["Downloads MP4<br/>sends in Zalo / Slack"]
+    T3["Or posts TikTok<br/>for 50k credit bounty"]
+    T4["Viewer has no recipe<br/>hits blank 60k Brand Doc"]
+    T5["Burns welcome credits<br/>Churns solo"]
+    T1 --> T2 --> T4 --> T5
+    T1 --> T3 --> T4
+  end
+
+  subgraph LOOP["Proposed: Product-Pull Loop (Closed)"]
+    direction LR
+    P1["Editor shares live<br/>Review / Referral Link"]
+    P2["Outsider tries live action<br/>(comment, edit, remix)"]
+    P3["Lazy-Auth Intent Relay<br/>persists state -> 0-drop login"]
+    P4["60s Brand Auto-Import<br/>URL / PDF -> Kit + 1st Video"]
+    P5["Workspace Handoff +<br/>Calibrated 2-Sided Credits"]
+    P1 --> P2 --> P3 --> P4 --> P5
+    P5 -- "Sharer keeps sharing;<br/>new team ships next cut" --> P1
+  end
+
+  TODAY ~~~ LOOP
+
+  style T2 fill:#fef2f2,stroke:#dc2626,color:#0f172a
+  style T3 fill:#fef2f2,stroke:#dc2626,color:#0f172a
+  style T4 fill:#fef2f2,stroke:#dc2626,color:#0f172a
+  style T5 fill:#fef2f2,stroke:#dc2626,color:#0f172a
+  style P1 fill:#eff6ff,stroke:#0b5fff,color:#0f172a
+  style P2 fill:#eff6ff,stroke:#0b5fff,color:#0f172a
+  style P3 fill:#f0fdfa,stroke:#0d9488,color:#0f172a
+  style P4 fill:#f0fdfa,stroke:#0d9488,color:#0f172a
+  style P5 fill:#eff6ff,stroke:#0b5fff,color:#0f172a
+```
+
+</DiagramViewer>
 
 </div>
 <div slot="cards">
@@ -116,13 +154,39 @@ Dream doesn't lack sharing or templates—it loses momentum at the exact boundar
 Solo signups churn when they hit an empty 60,000-character Brand Guidelines doc. Corporate buyers stay for three things: **brand consistency, an audit-grade approval trail, and zero setup friction**. Letting agencies transfer a pre-built Brand Workspace (Guidelines + Assets + Playbooks + Audit Log) to a client's org while staying attached as `Editor` turns every agency delivery into a multi-seat B2B landing.
 
 <DiagramViewer
-  client:load
+  client:visible
   className="vl-diagram-frame"
-  svg={props.diagrams.handoffArchitecture.svg}
-  source={props.diagrams.handoffArchitecture.source}
   title="Dual entry into a pre-warmed workspace: Lazy-Auth Remix (Path A) & Agency Handoff (Path B)"
   caption="Both paths land in an already-configured Brand Workspace and only mint Phase 2+ team credits after real approval activity."
-/>
+>
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eff6ff", "primaryTextColor": "#0f172a", "primaryBorderColor": "#0b5fff", "secondaryColor": "#f0fdfa", "secondaryTextColor": "#0f172a", "secondaryBorderColor": "#0d9488", "tertiaryColor": "#fef2f2", "tertiaryTextColor": "#0f172a", "tertiaryBorderColor": "#dc2626", "lineColor": "#475569", "textColor": "#0f172a", "mainBkg": "#ffffff", "nodeBorder": "#cbd5e1", "clusterBkg": "#f8fafc", "clusterBorder": "#cbd5e1", "edgeLabelBackground": "#ffffff", "fontFamily": "Inter, system-ui, sans-serif", "fontSize": "13px"}}}%%
+flowchart LR
+  subgraph ENTRY["1. External Pull-In"]
+    direction TB
+    AG["Agency / Power User Org<br/>Brand Kit + Playbooks"] --> RR["Review / Referral Link<br/>Live actions + Guest Approve"]
+    RR --> CL["External Stakeholder<br/>CMO · Legal · Partner"]
+  end
+
+  subgraph ACTIVATE["2. Pre-Warmed Activation & Compounding"]
+    direction TB
+    IMP["60s Brand Auto-Import<br/>URL / PDF -> Guidelines + Assets"] --> WS["Pre-Warmed Client Workspace<br/>100k Welcome + Audit Log"]
+    WS --> CR["Calibrated 2-Sided Credits<br/>+150k each after 1st Approval"]
+  end
+
+  ENTRY -- "Path A: Lazy-Auth Remix<br/>Path B: Claim Brand Handoff" --> ACTIVATE
+  ACTIVATE -. "Sharer keeps sharing<br/>next client cut" .-> ENTRY
+
+  style AG fill:#eff6ff,stroke:#0b5fff,color:#0f172a
+  style RR fill:#eff6ff,stroke:#0b5fff,color:#0f172a
+  style CL fill:#ffffff,stroke:#475569,color:#0f172a
+  style IMP fill:#f0fdfa,stroke:#0d9488,color:#0f172a
+  style WS fill:#f0fdfa,stroke:#0d9488,color:#0f172a
+  style CR fill:#eff6ff,stroke:#0b5fff,color:#0f172a
+```
+
+</DiagramViewer>
 
 ## Executable spec: calibration, RBAC & 90-day rollout [#spec]
 

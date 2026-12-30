@@ -17,9 +17,10 @@ artifacts:
 ---
 
 import { DiagramViewer } from '@/components/DiagramViewer';
+import { MdxTabDeck } from '@/components/MdxTabDeck';
+import MdxAccordion from '@/components/MdxAccordion.astro';
 import { ExpansionWorkbench } from './ExpansionWorkbench';
 import { ExpansionChart } from './ExpansionChart';
-import { MdxAccordionDeck, MdxTabDeck } from './MdxDecks';
 
 # Win one flagship mall, then automate all 88.
 
@@ -36,13 +37,16 @@ Pitching an 88-mall AI transformation on Day 1 stalls in Vingroup procurement fo
 <MdxTabDeck
   client:load
   ariaLabel="Select rollout phase"
+  selectTriggerClassName="bg-white"
+  listClassName="group-data-[orientation=horizontal]/tabs:h-auto"
+  panelClassName="vc-panel vc-mdx-panel"
   items={[
     { id: 'wedge', label: 'Phase 1 (Days 1–30)' },
     { id: 'habit', label: 'Phase 2 (Days 31–90)' },
     { id: 'expand', label: 'Phase 3 (Months 4–12)' },
   ]}
 >
-  <div slot="wedge">
+<div slot="wedge">
 
 ### Land on one seasonal bottleneck, not a platform pitch
 
@@ -58,8 +62,8 @@ Pitching an 88-mall AI transformation on Day 1 stalls in Vingroup procurement fo
 > **Why they come back:** Side-by-side bake-off during a live retail peak — cut HQ rejection rounds from 3+ down to 0–1.
 > **Graduation gate:** Pilot mall ships ≥30 approved assets with &lt;10% HQ rework → unlock 12-mall regional cluster (`Welcome 100K` → `Starter 500K cr/mo`).
 
-  </div>
-  <div slot="habit">
+</div>
+<div slot="habit">
 
 ### Turn one-off prompting into weekly automated Routines
 
@@ -75,8 +79,8 @@ Pitching an 88-mall AI transformation on Day 1 stalls in Vingroup procurement fo
 > **Why they come back:** Routines drop ready-to-approve weekend packs into each Mall Director’s inbox every Wednesday. Switching away means going back to manual resizing.
 > **Graduation gate:** 80%+ weekly active mall teams across the 12-mall cluster and 3+ live Routines (`Pro 2M` → `Advanced 5M cr/mo` with per-mall credit caps).
 
-  </div>
-  <div slot="expand">
+</div>
+<div slot="expand">
 
 ### Roll out all 88 malls, monetize tenants, and cross-sell Vingroup
 
@@ -92,19 +96,37 @@ Pitching an 88-mall AI transformation on Day 1 stalls in Vingroup procurement fo
 > **Why they come back:** Multi-year Gallery memory + 10+ institutional Playbooks + a tenant co-op loop that makes Dream self-funding.
 > **Graduation gate:** Enterprise contract (`10M+ cr/mo`) + warm intro from Vincom Retail CMO to **Vinhomes** (co-located townships) and **GSM** (mall pickup co-promos).
 
-  </div>
+</div>
 </MdxTabDeck>
 
-<div className="vc-diagram-card">
-  <DiagramViewer
-    client:load
-    bare
-    svg={props.diagrams.flywheel.svg}
-    source={props.diagrams.flywheel.source}
-    title="Vincom Retail land-and-expand flywheel"
-    caption="Each phase has a hard proof gate before pitching the next credit tier — culminating in a warm Vingroup cross-sell to Vinhomes and GSM."
-  />
-</div>
+<DiagramViewer
+  client:visible
+  bare
+  className="vc-diagram-card"
+  title="Vincom Retail land-and-expand flywheel"
+  caption="Each phase has a hard proof gate before pitching the next credit tier — culminating in a warm Vingroup cross-sell to Vinhomes and GSM."
+>
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#fdf2f2", "primaryTextColor": "#141518", "primaryBorderColor": "#9e1b24", "secondaryColor": "#faf5eb", "secondaryTextColor": "#141518", "secondaryBorderColor": "#8a6d3b", "tertiaryColor": "#edf7f2", "tertiaryTextColor": "#141518", "tertiaryBorderColor": "#176246", "lineColor": "#5c5b57", "textColor": "#141518", "mainBkg": "#ffffff", "nodeBorder": "#d9d6ce", "clusterBkg": "#faf9f6", "clusterBorder": "#e4e2dc", "edgeLabelBackground": "#ffffff", "fontFamily": "Plus Jakarta Sans, system-ui, sans-serif", "fontSize": "13px"}}}%%
+flowchart LR
+  P1["Phase 1 · Days 1-30<br/>1 Flagship Mega Mall Wedge<br/>Master KV -> 40 assets in 48h<br/>Starter 500K cr/mo"]
+  P2["Phase 2 · Days 31-90<br/>12-Mall Regional Cluster<br/>3 Weekly/Weather Routines<br/>Pro 2M -> Advanced 5M cr/mo"]
+  P3["Phase 3 · Months 4-12<br/>All 88 Malls · 4 Format Brands<br/>DOOH Reels + Tenant Co-Op<br/>Enterprise 10M+ cr/mo"]
+  HALO["Vingroup Halo Expansion<br/>Vinhomes Townships + GSM Xanh SM<br/>Shared Audit & Compliance Sign-Off"]
+
+  P1 -- "0 off-brand rejections<br/>10d -> 48h proof" --> P2
+  P2 -- "80%+ WAU via Routines<br/>Gallery lock-in" --> P3
+  P3 -- "CMO warm intro +<br/>Tenant co-op ROI" --> HALO
+  P3 -. "New Playbooks & Assets<br/>compound switching cost" .-> P2
+
+  style P1 fill:#fdf2f2,stroke:#9e1b24,color:#141518
+  style P2 fill:#faf5eb,stroke:#8a6d3b,color:#141518
+  style P3 fill:#edf7f2,stroke:#176246,color:#141518
+  style HALO fill:#f2f0eb,stroke:#141518,color:#141518
+```
+
+</DiagramViewer>
 
 ## Four Vincom workflows mapped to real Dream primitives [#workflows]
 
@@ -114,6 +136,9 @@ Every workflow below uses capabilities verified on live `dream.vita.day` — and
   client:load
   ariaLabel="Select Vincom workflow blueprint"
   desktopCols={4}
+  selectTriggerClassName="bg-white"
+  listClassName="group-data-[orientation=horizontal]/tabs:h-auto"
+  panelClassName="vc-panel vc-mdx-panel"
   items={[
     { id: 'seasonal', label: '1. 88-Mall Seasonal Cascade' },
     { id: 'rainy', label: '2. Rainy-Day Indoor Push' },
@@ -121,7 +146,7 @@ Every workflow below uses capabilities verified on live `dream.vita.day` — and
     { id: 'dooh', label: '4. DOOH & 9:16 Reels' },
   ]}
 >
-  <div slot="seasonal">
+<div slot="seasonal">
 
 **Trigger:** HQ Master KV drops (Tet, 8/3, Black Friday, Christmas) · **Surface:** Workflow DAG (`Ask → Repeat → Image → Approval → Finalize`) · **Footprint:** `~5,200 cr / mall pack`
 
@@ -132,8 +157,8 @@ Every workflow below uses capabilities verified on live `dream.vita.day` — and
 
 > **Verified Dream caveat:** Workflows do **not** auto-inject Brand Guidelines. Explicitly pin `@Brand guidelines (whole document)` on every `Image`/`Write` node in the HQ template.
 
-  </div>
-  <div slot="rainy">
+</div>
+<div slot="rainy">
 
 **Trigger:** Data-Change Routine polls Open-Meteo JSON every 30 min · **Surface:** Routine (`When data changes`) + Ad Connector draft · **Footprint:** `~2,600 cr / city bundle`
 
@@ -144,8 +169,8 @@ Every workflow below uses capabilities verified on live `dream.vita.day` — and
 
 > **Verified Dream caveat:** Data-change Routines enforce a `≥60 min` cooldown and max `20` active Routines per brand — group malls by city weather zone (Hanoi, HCMC, Da Nang, Hai Phong) instead of 1 routine per mall.
 
-  </div>
-  <div slot="coop">
+</div>
+<div slot="coop">
 
 **Trigger:** Webhook Routine from Vincom Tenant Portal / CRM · **Surface:** Routine Webhook (`Bearer` / `X-PAM-Secret` + `Idempotency-Key`) + `Viewer` Approval · **Footprint:** `~3,250 cr / co-op kit`
 
@@ -156,8 +181,8 @@ Every workflow below uses capabilities verified on live `dream.vita.day` — and
 
 > **Verified Dream caveat:** Routine webhooks rate-limit at `1 run / 10 min` per routine and Cloudflare WAF blocks default `Python-urllib` User-Agents. Pass a custom `User-Agent` + `Idempotency-Key`.
 
-  </div>
-  <div slot="dooh">
+</div>
+<div slot="dooh">
 
 **Trigger:** Monthly festival & mega-sale motion push · **Surface:** Workflow (`Image → Video + Voiceover + Music → Approval`) · **Footprint:** `~5,000 cr / 6s clip + VO/music`
 
@@ -168,7 +193,7 @@ Every workflow below uses capabilities verified on live `dream.vita.day` — and
 
 > **Verified Dream caveat:** Model policy (`/model-policy`) lets HQ pin native-audio video models (e.g., Veo 3.1 Lite) and block runaway high-cost models for local mall teams.
 
-  </div>
+</div>
 </MdxTabDeck>
 
 ## Why 4 format-tiered Brand workspaces beat 88 separate brands [#formats]
@@ -188,16 +213,50 @@ Enterprise retail deals don’t churn because the AI draws ugly pictures — the
 
 Under one **Vincom Retail Organization**, HQ Brand Operations holds `Admin` across four format-tiered Brand workspaces, controlling the 60,000-character Brand Guidelines, master 500 MP PSD/Figma assets, 48-model router toggles, and Content Safety thresholds. Local mall coordinators operate as `Editor`: they run locked `Ask → Repeat` Workflows without touching guidelines or model policies. Mall Directors and anchor tenant brand managers join as `Viewer` approvers — zero spend risk, full `One after another` sign-off trail, and every external ad action pauses in `Off, not running` state with a hash-chained `/audit` record.
 
-<div className="vc-diagram-card">
-  <DiagramViewer
-    client:load
-    bare
-    svg={props.diagrams.governance.svg}
-    source={props.diagrams.governance.source}
-    title="Multi-mall RBAC, credit caps & sequential approval topology"
-    caption="One central Org credit pool governs 4 format-tiered Brands, preventing budget blowups across 48 provinces while letting anchor tenants approve co-op kits safely."
-  />
-</div>
+<DiagramViewer
+  client:visible
+  bare
+  className="vc-diagram-card"
+  title="Multi-mall RBAC, credit caps & sequential approval topology"
+  caption="One central Org credit pool governs 4 format-tiered Brands, preventing budget blowups across 48 provinces while letting anchor tenants approve co-op kits safely."
+>
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#fdf2f2", "primaryTextColor": "#141518", "primaryBorderColor": "#9e1b24", "secondaryColor": "#faf5eb", "secondaryTextColor": "#141518", "secondaryBorderColor": "#8a6d3b", "tertiaryColor": "#edf7f2", "tertiaryTextColor": "#141518", "tertiaryBorderColor": "#176246", "lineColor": "#5c5b57", "textColor": "#141518", "mainBkg": "#ffffff", "nodeBorder": "#d9d6ce", "clusterBkg": "#faf9f6", "clusterBorder": "#e4e2dc", "edgeLabelBackground": "#ffffff", "fontFamily": "Plus Jakarta Sans, system-ui, sans-serif", "fontSize": "13px"}}}%%
+flowchart TB
+  ORG["Vincom Retail Org Pool<br/>10M+ cr/mo · Per-Mall Caps<br/>48-Model Policy"]
+
+  subgraph BRANDS["4 Format-Tiered Brands"]
+    direction LR
+    B1["Vincom Center (6)<br/>Luxury Guidelines"]
+    B2["Vincom Mega Mall (7)<br/>Events + DOOH Video"]
+    B3["Vincom Plaza (61)<br/>Locked Localization DAG"]
+    B4["Vincom+ (14)<br/>Weekly Routine Packs"]
+  end
+
+  subgraph ROLES["RBAC & Sequential Approval"]
+    direction LR
+    ADM["HQ Brand Ops (Admin)<br/>Guidelines, Playbooks, Safety"]
+    EDT["Local Mall Staff (Editor)<br/>Ask -> Repeat Workflows"]
+    VWR["Mall Directors & Tenants (Viewer)<br/>Sequential Sign-Off · 0 Spend Risk"]
+    ADM -- "@Brand guidelines<br/>+ SKILL.md" --> EDT
+    EDT -- "One after another" --> VWR
+  end
+
+  OUT["Approved Gallery +<br/>Off-by-Default Ad Connectors<br/>Hash-chained /audit"]
+
+  ORG --> BRANDS
+  BRANDS --> ROLES
+  ROLES --> OUT
+
+  style ORG fill:#fdf2f2,stroke:#9e1b24,color:#141518
+  style ADM fill:#faf5eb,stroke:#8a6d3b,color:#141518
+  style EDT fill:#ffffff,stroke:#5c5b57,color:#141518
+  style VWR fill:#edf7f2,stroke:#176246,color:#141518
+  style OUT fill:#edf7f2,stroke:#176246,color:#141518
+```
+
+</DiagramViewer>
 
 ## 12-month credit expansion & churn-defense playbook [#expansion]
 
@@ -206,8 +265,10 @@ Static localization wins the pilot, but **Routines** drive weekly retention and 
 <div className="vc-chart-grid">
   <ExpansionChart client:load />
 
-  <MdxAccordionDeck
-    client:load
+  <MdxAccordion
+    name="vc-objections"
+    className="vc-panel"
+    panelClassName="vc-mdx-accordion"
     heading="Objection & churn-defense playbook"
     subtitle="The four conversations that stall Vingroup deals — and the exact Dream controls that close them."
     items={[
@@ -217,7 +278,7 @@ Static localization wins the pilot, but **Routines** drive weekly retention and 
       { id: 'churn', badge: 'Vita Dream Sales / CS (Internal Risk)', title: '“What if Vincom runs one big Tet sprint on Dream and goes quiet in March?”' },
     ]}
   >
-    <div slot="canva">
+<div slot="canva">
 
 **Underlying fear:** Paying for overlapping seat licenses while staff still fall back to Canva.
 
@@ -225,8 +286,8 @@ Static localization wins the pilot, but **Routines** drive weekly retention and 
 
 *Dream proof:* Workflow DAG `Repeat` node + scheduled Routines + Canvas Editor layer tweaks.
 
-    </div>
-    <div slot="budget">
+</div>
+<div slot="budget">
 
 **Underlying fear:** Uncapped usage-based spend and surprise overages across provincial branches.
 
@@ -234,8 +295,8 @@ Static localization wins the pilot, but **Routines** drive weekly retention and 
 
 *Dream proof:* Org credit pool + per-brand/per-member caps + 48-model router toggles.
 
-    </div>
-    <div slot="brand">
+</div>
+<div slot="brand">
 
 **Underlying fear:** Public brand embarrassment or unauthorized Meta/TikTok ad spend.
 
@@ -243,8 +304,8 @@ Static localization wins the pilot, but **Routines** drive weekly retention and 
 
 *Dream proof:* `Viewer`/`Editor`/`Admin` RBAC + Content Safety + Off-by-default ad HITL + `/audit`.
 
-    </div>
-    <div slot="churn">
+</div>
+<div slot="churn">
 
 **Underlying fear:** Post-campaign usage cliff — the #1 killer of creative AI SaaS.
 
@@ -252,6 +313,6 @@ Static localization wins the pilot, but **Routines** drive weekly retention and 
 
 *Dream proof:* Routines (schedule + data-change + webhook) + Gallery institutional memory.
 
-    </div>
-  </MdxAccordionDeck>
+</div>
+  </MdxAccordion>
 </div>

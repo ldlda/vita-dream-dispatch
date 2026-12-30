@@ -29,7 +29,8 @@
   --amber-border: #eab367;
 
   --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --font-body: 'Public Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+  --font-body: var(--font-sans);
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius-sm: 4px;

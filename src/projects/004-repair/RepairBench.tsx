@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { releaseAssetUrl } from '@/lib/urls';
 import data from './repair_results.json';
 
 type Iteration = (typeof data.cases)[number]['iterations'][number];
 type CaseItem = (typeof data.cases)[number];
 
-const BASE_URL = data.release_base_url;
+const RELEASE_TAG = 'day-4-repair-assets';
 
 function assetUrl(filename: string): string {
-  return `${BASE_URL}/${filename}`;
+  return releaseAssetUrl(RELEASE_TAG, filename);
 }
 
 function tierLabel(action: string): string {

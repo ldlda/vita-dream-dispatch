@@ -1,11 +1,8 @@
 ---
 import SiteTopBar from '@/components/SiteTopBar.astro';
 import VincomArticle from '@/projects/005-vincom/article.mdx';
-import { renderDay5Diagrams } from '@/projects/005-vincom/diagrams';
 import '@/styles/shadcn.css';
 import '@/projects/005-vincom/styles.css';
-
-const diagrams = await renderDay5Diagrams();
 ---
 
 <!doctype html>
@@ -39,7 +36,7 @@ const diagrams = await renderDay5Diagrams();
     />
     <main class="vc-shell">
       <article class="vc-article">
-        <VincomArticle diagrams={diagrams} />
+        <VincomArticle />
       </article>
       <footer class="vc-footer">
         <span>Day 5 · Sell Dream to a Vin brand — Vincom Retail GTM & Expansion Strategy</span>

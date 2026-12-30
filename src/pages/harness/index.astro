@@ -1,5 +1,6 @@
 ---
 import SiteTopBar from '@/components/SiteTopBar.astro';
+import { siteUrl } from '@/lib/urls';
 import HarnessArticle from '@/projects/002-harness/article.mdx';
 import { CAPTURE_METADATA } from '@/projects/002-harness/data/harnessData';
 import { renderDay2Diagrams } from '@/projects/002-harness/diagrams';
@@ -42,7 +43,7 @@ const diagrams = await renderDay2Diagrams();
         <span>
           Built from read-only captures of <code>dream.vita.day</code> (brand {CAPTURE_METADATA.brandSampled}) and official docs. Zero credentials stored.
         </span>
-        <a href="../">All field notes</a>
+        <a href={siteUrl()}>All field notes</a>
       </footer>
     </main>
   </body>

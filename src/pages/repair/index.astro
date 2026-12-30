@@ -1,11 +1,8 @@
 ---
 import SiteTopBar from '@/components/SiteTopBar.astro';
 import RepairArticle from '@/projects/004-repair/article.mdx';
-import { renderDay4Diagrams } from '@/projects/004-repair/diagrams';
 import '@/styles/shadcn.css';
 import '@/projects/004-repair/styles.css';
-
-const diagrams = await renderDay4Diagrams();
 ---
 
 <!doctype html>
@@ -38,7 +35,7 @@ const diagrams = await renderDay4Diagrams();
       ]}
     />
     <main class="repair-shell">
-      <RepairArticle diagrams={diagrams} />
+      <RepairArticle />
     </main>
   </body>
 </html>

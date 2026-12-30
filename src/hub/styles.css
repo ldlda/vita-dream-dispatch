@@ -22,8 +22,11 @@
   --rule-hair: #d6ddd8;
   --rule-strong: #b8c4bc;
 
-  --font-editorial: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-editorial: var(--font-display);
+  --font-ui: var(--font-sans);
 
   --container-max: 920px;
 
