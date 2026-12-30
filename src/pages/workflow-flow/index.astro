@@ -2,11 +2,8 @@
 import SiteTopBar from '@/components/SiteTopBar.astro';
 import WorkflowFlowArticle from '@/projects/007-workflow-flow/article.mdx';
 import { FlowRedesignStudio } from '@/projects/007-workflow-flow/FlowRedesignStudio';
-import { renderDay7Diagrams } from '@/projects/007-workflow-flow/diagrams';
 import '@/styles/shadcn.css';
 import '@/projects/007-workflow-flow/styles.css';
-
-const diagrams = await renderDay7Diagrams();
 ---
 
 <!doctype html>
@@ -53,7 +50,7 @@ const diagrams = await renderDay7Diagrams();
 
     <main class="wf-shell">
       <article class="wf-article">
-        <WorkflowFlowArticle diagrams={diagrams} />
+        <WorkflowFlowArticle />
       </article>
       <footer class="wf-footer">
         <span>Day 7 · Fix a bad user flow in Dream — Chat-to-Batch Workflow Redesign</span>

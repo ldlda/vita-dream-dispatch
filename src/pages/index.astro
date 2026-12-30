@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import SiteTopBar from '@/components/SiteTopBar.astro';
 import { BATCH_5_CALENDAR, REPO_URL, SHIM_URL, TOTAL_CHALLENGE_DAYS } from '@/data/site';
-import { siteUrl } from '@/lib/urls';
+import { SITE_BASE, siteUrl } from '@/lib/urls';
 import '@/hub/styles.css';
 
 const HUB_ENTRIES = (await getCollection('projects'))
@@ -100,7 +100,7 @@ const topbarSections = [
                 const entry = slot.day ? challengeByDay.get(slot.day) : undefined;
                 if (entry) {
                   const href = siteUrl(entry.href);
-                  const slugLabel = entry.href.replace(/^\/vita-dream-dispatch/, '').replace(/^\/|\/$/g, '');
+                  const slugLabel = href.slice(SITE_BASE.length).replace(/\/$/, '');
                   return (
                     <a
                       class="hub-cal-cell"
@@ -198,8 +198,8 @@ const topbarSections = [
       <footer class="hub-footer">
         <span>ldlda / vita-dream-dispatch</span>
         <div class="hub-footer-links">
-          <a class="hub-footer-link" href="/vita-dream-dispatch/dispatch/">Day 1</a>
-          <a class="hub-footer-link" href="/vita-dream-dispatch/harness/">Day 2</a>
+          <a class="hub-footer-link" href={siteUrl('dispatch')}>Day 1</a>
+          <a class="hub-footer-link" href={siteUrl('harness')}>Day 2</a>
           <a class="hub-footer-link" href={SHIM_URL} target="_blank" rel="noreferrer">
             shim/ code
           </a>

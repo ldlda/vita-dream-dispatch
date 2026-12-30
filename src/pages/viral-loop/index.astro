@@ -2,11 +2,8 @@
 import SiteTopBar from '@/components/SiteTopBar.astro';
 import ViralLoopArticle from '@/projects/006-viral-loop/article.mdx';
 import { LoopPrototype } from '@/projects/006-viral-loop/LoopWorkbench';
-import { renderDay6Diagrams } from '@/projects/006-viral-loop/diagrams';
 import '@/styles/shadcn.css';
 import '@/projects/006-viral-loop/styles.css';
-
-const diagrams = await renderDay6Diagrams();
 ---
 
 <!doctype html>
@@ -53,7 +50,7 @@ const diagrams = await renderDay6Diagrams();
 
     <main class="vl-shell">
       <article class="vl-article">
-        <ViralLoopArticle diagrams={diagrams} />
+        <ViralLoopArticle />
       </article>
       <footer class="vl-footer">
         <span>Day 6 · Viral loop inside Dream — Product-Pull Architecture</span>

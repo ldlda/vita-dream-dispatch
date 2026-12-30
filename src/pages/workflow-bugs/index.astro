@@ -1,11 +1,8 @@
 ---
 import SiteTopBar from '@/components/SiteTopBar.astro';
 import WorkflowBugsArticle from '@/projects/bonus-workflow-bugs/article.mdx';
-import { renderBonusWorkflowBugsDiagrams } from '@/projects/bonus-workflow-bugs/diagrams';
 import '@/styles/shadcn.css';
 import '@/projects/bonus-workflow-bugs/styles.css';
-
-const diagrams = await renderBonusWorkflowBugsDiagrams();
 ---
 
 <!doctype html>
@@ -38,7 +35,7 @@ const diagrams = await renderBonusWorkflowBugsDiagrams();
     />
     <main class="wb-shell">
       <article class="wb-article">
-        <WorkflowBugsArticle diagrams={diagrams} />
+        <WorkflowBugsArticle />
       </article>
       <footer class="wb-footer">
         <span>Bonus QA Triage · 0-Credit Live Wire Bug Audit</span>

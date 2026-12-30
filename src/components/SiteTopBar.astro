@@ -1,5 +1,6 @@
 ---
 import { REPO_URL } from '@/data/site';
+import { siteUrl } from '@/lib/urls';
 
 export interface TopBarSection {
   label: string;
@@ -18,7 +19,7 @@ const {
   accent = '#165b43',
 } = Astro.props;
 
-const HUB_URL = '/vita-dream-dispatch/';
+const HUB_URL = siteUrl();
 ---
 
 <header class="vdfn-bar" style={`--vdfn-accent: ${accent};`}>

@@ -2,11 +2,8 @@
 import SiteTopBar from '@/components/SiteTopBar.astro';
 import Article, { frontmatter } from '@/projects/008-sgc-training/article.mdx';
 import { SgcTrainingStudio } from '@/projects/008-sgc-training/SgcTrainingStudio';
-import { renderTrainingDiagrams } from '@/projects/008-sgc-training/diagrams';
 import '@/styles/shadcn.css';
 import '@/projects/008-sgc-training/styles.css';
-
-const diagrams = await renderTrainingDiagrams();
 ---
 <!doctype html>
 <html lang="en">
@@ -29,7 +26,7 @@ const diagrams = await renderTrainingDiagrams();
     <main class="sgc">
       <SgcTrainingStudio client:load />
       <article class="sg-kit">
-        <Article diagrams={diagrams} />
+        <Article />
       </article>
     </main>
   </body>
