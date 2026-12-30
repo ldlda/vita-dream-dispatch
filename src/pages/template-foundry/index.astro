@@ -1,0 +1,68 @@
+---
+import SiteTopBar from '@/components/SiteTopBar.astro';
+import TemplateFoundryArticle from '@/projects/009-template-foundry/article.mdx';
+import { TemplateFoundryWorkbench } from '@/projects/009-template-foundry/TemplateFoundryWorkbench';
+import '@/styles/shadcn.css';
+import '@/projects/009-template-foundry/styles.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zero-Edit Template Foundry — Prompts #3 & #12 on Vita Dream</title>
+    <meta
+      name="description"
+      content="Two live Vita Dream workflow templates (#3 Spec & Tier Comparison Card and #12 5-Second Visual Notice) built for 3 brands × 3 briefs each with zero internal edits and a $1,000+/yr enterprise ROI calculator."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <SiteTopBar
+      dayLabel="Day 9"
+      accent="#1E40AF"
+      sections={[
+        { label: '3×3 Proof Matrix', href: '#workbench' },
+        { label: '$1,000+/yr ROI', href: '#business-case' },
+        { label: 'Architecture', href: '#architecture' },
+        { label: 'Live Links', href: '#live-templates' },
+      ]}
+    />
+
+    <header class="tf-masthead">
+      <div class="tf-masthead-top">
+        <div>
+          <p class="tf-kicker">Day 9 · Prompts #3 & #12 · Zero-Edit Multi-Brand Proof</p>
+          <h1 class="tf-title">Zero-Edit Template Foundry</h1>
+          <p class="tf-deck">
+            Two published Vita Dream workflows running across 6 industries and 18 briefs without
+            touching a single internal node — fact-locked for exact Vietnamese diacritics, prices,
+            and brand hex tokens.
+          </p>
+        </div>
+        <div class="tf-status-pills">
+          <span class="tf-pill tf-pill-accent">18/18 Live Vita Dream PNGs ✓</span>
+          <span class="tf-pill">2 Published v2 Templates · 0 Edits</span>
+        </div>
+      </div>
+
+      <TemplateFoundryWorkbench client:load />
+    </header>
+
+    <main class="tf-shell">
+      <article class="tf-article">
+        <TemplateFoundryArticle />
+      </article>
+      <footer class="tf-footer">
+        <span>Day 9 · 40 Prompts, Pick 2 — #3 Spec Comparison & #12 5-Second Notice</span>
+        <span>Executed live on dream.vita.day (18/18 runs · GPT Image 2.5 Sunburst · ~259 cr/run)</span>
+      </footer>
+    </main>
+  </body>
+</html>
