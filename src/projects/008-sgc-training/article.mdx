@@ -22,7 +22,7 @@ import { MonthlyWorksheet } from './SgcTrainingStudio';
 <div id="workflow" class="sg-scene">
 
 <div class="sg-wrap">
-<div class="sg-index">05 / Dream production workflow</div>
+<div class="sg-index">06 / Dream production workflow</div>
 
 ## Who signs off before the next shift?
 
@@ -61,7 +61,9 @@ flowchart TB
 Find the <a href={playbook} target="_blank" rel="noreferrer">SGC Girder Handover Training Playbook in Dream ↗</a> to see how yard vocabulary stays consistent. Dream access is required for both live links. Validation checks the workflow structure. SGC still needs to approve the lesson.
 
 </div>
-<div class="sg-explore">
+</div>
+</div>
+<div class="sg-wrap sg-explore">
 <p class="sg-bridge"><strong>From live demo to Thursday meeting plan.</strong> Above is one simulated rule change in action. Below is the SGC dossier, rollout priorities, recurring usage model, and meeting guide.</p>
 <nav class="sg-guide" aria-label="Pilot planning">
 <a href="#sgc-dossier">SGC dossier</a>
@@ -71,9 +73,12 @@ Find the <a href={playbook} target="_blank" rel="noreferrer">SGC Girder Handover
 <a href="#people">Who to invite</a>
 <a href="#meeting">Meeting guide</a>
 </nav>
+</div>
+<div class="sg-company">
+<div class="sg-wrap">
 <section id="sgc-dossier" class="sg-sgc-dossier">
 <div class="sg-sgc-head">
-<span class="sg-sgc-tag">Client dossier · Smart &amp; Green Constructions</span>
+<span class="sg-sgc-tag">SGC · Smart &amp; Green Constructions</span>
 <h2>Công ty Cổ phần Đầu tư và Xây dựng SGC</h2>
 <p>Vingroup’s general contractor for high-speed rail, metro lines, bored piles, bridges and tunnels. Originally founded as TPCON in January 2022 and led by chief executive Phạm Văn Khương, SGC runs <a href="https://vnexpress.net/tong-thau-du-an-duong-sat-cao-toc-cua-vingroup-tuyen-25-000-nhan-su-5050457.html" target="_blank" rel="noreferrer">a lean structure with fewer management layers and more authority on site</a>.</p>
 </div>
@@ -87,15 +92,19 @@ Find the <a href={playbook} target="_blank" rel="noreferrer">SGC Girder Handover
 
 <div class="sg-sgc-gallery">
 <figure>
-<img src={media.sgcGantry} width="1280" height="960" loading="lazy" alt="SGC engineers and partner crews standing on the girder rebar deck beneath red SGC Smart and Green Constructions gantry cranes" />
+<img src={media.sgcGantry} width="1280" height="960" loading="eager" alt="SGC engineers and partner crews standing on the girder rebar deck beneath red SGC Smart and Green Constructions gantry cranes" />
 <figcaption><strong>SGC casting yard &amp; multi-contractor crews.</strong> Engineers and subcontractors working together on the girder rebar cage beneath SGC’s gantry cranes—where every crew needs the exact same rule before the pour. <span>Photo: VietnamNet · Oct 2026</span></figcaption>
 </figure>
 <figure>
-<img src={media.sgcPour} width="1200" height="900" loading="lazy" alt="Aerial view of SGC and VinSpeed casting the first 32.6-metre high-speed rail box girder with a concrete boom pump and finishing bridge" />
+<img src={media.sgcPour} width="1200" height="900" loading="eager" alt="Aerial view of SGC and VinSpeed casting the first 32.6-metre high-speed rail box girder with a concrete boom pump and finishing bridge" />
 <figcaption><strong>First box-girder pour (32.6 m · 280 m³).</strong> In our example, a readable ID plate photo helps the receiving crew confirm which girder was handed over across 11 yards. <span>Photo: VietnamNet · Oct 2026</span></figcaption>
 </figure>
 </div>
 </section>
+</div>
+</div>
+<div class="sg-value">
+<div class="sg-wrap">
 <section id="priorities">
 
 ## What to start with—and what comes next
@@ -107,12 +116,20 @@ The interactive studio above demonstrates **track 1** (before/after film, decisi
 | Opportunity | Why it matters | What to verify Thursday |
 | --- | --- | --- |
 | **1 · Procedures and field handovers** | **Best first pilot.** Film the exact second a rule changes, test new starters before their shift, and play the same 06:00 briefing at every yard—without connecting Dream to an internal system. | How many revisions reached crews last month? Which one led to repeat work? |
-| **2 · Internal systems and apps** | **Best for repeat mistakes.** Turn cleared screen recordings of timekeeping, material requests, handover forms, or safety permits into phone-sized Vietnamese update reels. Never generate fake app screens. | Which app causes the most rework? Can its owner clear a recording of that task? |
+| **2 · Internal systems and apps** | **Best for repeat mistakes.** Turn cleared screen recordings of timekeeping, material requests, handover forms, or safety permits into phone-sized Vietnamese update reels. **Never generate fake app screens.** | Which app causes the most rework? Can its owner clear a recording of that task? |
 | **3 · Onboarding for the 25,000 planned hires** | **Largest long-term volume.** Build day-one films by role from one approved procedure: technicians see what to capture, supervisors what to reject, and receiving crews what to check. | Which roles start next, and which first-day tasks differ by role? |
 | **4 · International specialists and Vietnamese crews** | **Highest potential risk reduction.** Lock yard vocabulary in a Dream Playbook, translate scripts back into English, and require specialist + yard-lead sign-off before release. | Which terms change meaning between yards? Who can approve the Vietnamese wording? |
 
 </div>
 </section>
+<div class="sg-economics">
+<strong>4 changes × 3 roles = 12 lessons/month</strong>
+<span>Staff hours saved = lessons × hours saved per lesson</span>
+<p><b>Day 30 · Buy decision</b> Compare the value of measured staff time saved with Dream’s monthly cost.</p>
+</div>
+</div>
+</div>
+<div class="sg-wrap sg-explore">
 <section id="limits">
 
 ## Where AI stops—and real systems stay real
@@ -144,10 +161,10 @@ Publish each approved lesson once. Share it wherever the same rule applies acros
 
 | Who to invite | What they need | What to show |
 | --- | --- | --- |
-| **Operations or quality lead** · Champion | Fewer incomplete handovers and fewer trips back to the yard. | [01 · Change](#change) and [03 · Decision](#decision). Show how the second photo helps the receiving shift. |
-| **Training or people lead** · Co-owner | Consistent briefings as SGC recruits for 25,000 roles. | [04 · Morning shift radio](#radio). Play the same mismatch rule for both yards. |
+| **Operations or quality lead** · Champion | Fewer incomplete handovers and fewer trips back to the yard. | [02 · Change](#change) and [04 · Decision](#decision). Show how the second photo helps the receiving shift. |
+| **Training or people lead** · Co-owner | Consistent briefings as SGC recruits for 25,000 roles. | [05 · Morning shift radio](#radio). Play the same mismatch rule for both yards. |
 | **Internal systems owner** · Gatekeeper | Confidential records and screens that match the app. | [Where AI stops](#limits). Walk through how SGC clears anonymized recordings for Dream’s Brand Assets. |
-| **Project or operations director** · Sponsor | Faster updates without adding a management layer. | [02 · Translation](#translation), [05 · Workflow](#workflow) and [06 · Pilot](#pilot). Identify the two reviewers and agree on a decision date. |
+| **Project or operations director** · Sponsor | Faster updates without adding a management layer. | [03 · Translation](#translation), [06 · Workflow](#workflow) and [08 · Pilot](#pilot). Identify the two reviewers and agree on a decision date. |
 
 </div>
 </section>
@@ -210,14 +227,11 @@ Start with the approved revision. Let the two supervisors pick the other two pro
 </section>
 </div>
 
-</div>
-</div>
-
 <div id="pilot" class="sg-scene">
 <div class="sg-wrap">
 <div class="sg-close">
 <div class="sg-ask">
-<div class="sg-index">06 / Thursday pilot · {pilot.days} days · {pilot.yards} yards · {pilot.procedures} procedures</div>
+<div class="sg-index">08 / Thursday pilot · {pilot.days} days · {pilot.yards} yards · {pilot.procedures} procedures</div>
 
 ## Can we leave today with one approved procedure, two yard supervisors, and a date for the first review?
 

@@ -27,8 +27,8 @@ const brand = 'https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa8
 export const workflow = brand + '/workflows/b6d182db-61f8-49e0-a65c-dd367b57d4f7';
 export const playbook = brand + '/playbooks';
 export const scenes = [
-  ['change', 'Change'], ['translation', 'Translation'], ['decision', 'Decision'],
-  ['radio', 'Radio'], ['workflow', 'Workflow'], ['pilot', 'Pilot'],
+  ['sgc-dossier', 'SGC'], ['change', 'Change'], ['translation', 'Translation'], ['decision', 'Decision'],
+  ['radio', 'Radio'], ['workflow', 'Workflow'], ['priorities', 'Value'], ['pilot', 'Pilot'],
 ] as const;
 
 export const diff = {

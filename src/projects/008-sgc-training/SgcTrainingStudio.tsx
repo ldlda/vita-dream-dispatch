@@ -264,7 +264,7 @@ function Translation() {
   return (
     <section data-review={status} id="translation" className="sg-scene sg-dark">
       <div className="sg-wrap">
-        <div className="sg-index">02 / Translation room</div>
+        <div className="sg-index">03 / Translation room</div>
         <h2>Does the instruction survive translation?</h2>
         <div className="sg-pair">
           <div className="sg-expert">
@@ -357,7 +357,7 @@ function Decision() {
   return (
     <section id="decision" className="sg-scene">
       <div className="sg-wrap" ref={stage}>
-        <div className="sg-index">03 / The decision</div>
+        <div className="sg-index">04 / The decision</div>
         <h2>{!choice ? 'One photo on file.' : both ? 'Two choices. Two handovers.' : outcomes[choice].title}</h2>
         <div className={both ? 'sg-outcomes' : 'sg-question'}>
           {!choice && <div className="sg-freeze">
@@ -424,7 +424,7 @@ function ShiftRadio() {
   return (
     <section id="radio" data-air={onAir} className="sg-scene sg-dark">
       <div className="sg-wrap">
-        <div className="sg-index">04 / Morning shift radio</div>
+        <div className="sg-index">05 / Morning shift radio</div>
         <div className="sg-radio-grid">
           <div className="sg-desk">
             <div className="sg-row">
@@ -464,12 +464,13 @@ function ShiftRadio() {
   );
 }
 
-const stations = [ChangeStudio, Translation, Decision, ShiftRadio];
+const stations = { change: ChangeStudio, translation: Translation, decision: Decision, radio: ShiftRadio };
 
 export function SgcTrainingStudio() {
   const [present, setPresent] = useState(false);
   const [page, setPage] = useState(0);
   const last = scenes.length - 1;
+  const current = scenes[page][0];
 
   function navigate(index: number, deck = present) {
     pauseMedia();
@@ -489,9 +490,14 @@ export function SgcTrainingStudio() {
       if (event.target instanceof HTMLMediaElement) pauseMedia(event.target);
     }
     function scroll() {
-      let active = 0;
+      let active = 1;
+      let closest = -Infinity;
       scenes.forEach(([id], i) => {
-        if ((document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < innerHeight * 0.36) active = i;
+        const top = document.getElementById(id)?.getBoundingClientRect().top ?? Infinity;
+        if (top < innerHeight * 0.36 && top > closest) {
+          closest = top;
+          active = i;
+        }
       });
       setPage(active);
     }
@@ -539,7 +545,7 @@ export function SgcTrainingStudio() {
 
   return (
     <>
-      <header className="sg-bar" data-present={present} data-scene={page + 1}>
+      <header className="sg-bar" data-present={present} data-scene={current}>
         <div className="sg-wrap sg-row">
           <strong className="sg-brand">
             <svg aria-hidden="true" viewBox="0 0 40 36" width="38" height="34" fill="currentColor">
@@ -557,16 +563,16 @@ export function SgcTrainingStudio() {
           </nav>
           <div className="sg-options" role="group" aria-label="Viewing mode">
             <button aria-pressed={!present} onClick={() => navigate(page, false)}>Explore</button>
-            <button aria-pressed={present} onClick={() => navigate(page, true)}><Presentation size={16} />Present</button>
+            <button aria-pressed={present} onClick={() => navigate(present ? page : 0, true)}><Presentation size={16} />Present</button>
           </div>
         </div>
       </header>
-      {stations.map((Scene, i) => <div key={i} hidden={present && page !== i}><Scene /></div>)}
+      {Object.entries(stations).map(([id, Scene]) => <div key={id} hidden={present && current !== id}><Scene /></div>)}
       {present && <div className="sg-deck" tabIndex={-1}>
         <div className="sg-wrap sg-row">
           <Button variant="outline" disabled={page === 0} onClick={() => navigate(page - 1)}><ArrowLeft />Previous</Button>
           <span aria-live="polite">0{page + 1} / 0{scenes.length}</span>
-          <div className="sg-keys"><kbd>←</kbd><kbd>→</kbd> Scenes <kbd>Space</kbd> {page === last ? 'Finish' : page === 4 ? 'Next' : page === 2 ? 'Choose / play' : 'Play / pause'}</div>
+          <div className="sg-keys"><kbd>←</kbd><kbd>→</kbd> Scenes <kbd>Space</kbd> {page === last ? 'Finish' : !(current in stations) ? 'Next' : current === 'decision' ? 'Choose / play' : 'Play / pause'}</div>
           <button onClick={() => navigate(page, false)}>Exit <kbd>Esc</kbd></button>
           <Button onClick={() => page === last ? navigate(page, false) : navigate(page + 1)}>
             {page === last ? 'Finish' : 'Next'}<ArrowRight />
