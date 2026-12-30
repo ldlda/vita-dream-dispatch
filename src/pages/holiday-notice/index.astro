@@ -1,0 +1,40 @@
+---
+import SiteTopBar from '@/components/SiteTopBar.astro';
+import Article, { frontmatter } from '@/projects/009-alt-holiday-notice/article.mdx';
+import { HolidayNoticeStudio } from '@/projects/009-alt-holiday-notice/HolidayNoticeStudio';
+import '@/styles/shadcn.css';
+import '@/projects/009-alt-holiday-notice/styles.css';
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{frontmatter.title}</title>
+    <meta name="description" content={frontmatter.summary} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    />
+  </head>
+  <body>
+    <SiteTopBar
+      dayLabel="Day 9 · Alt"
+      accent="#0F4C5C"
+      sections={[
+        { label: 'Studio', href: '#studio' },
+        { label: 'Ai dùng', href: '#pitch' },
+        { label: 'Workflow', href: '#workflow' },
+        { label: '3 Briefs', href: '#briefs' },
+      ]}
+    />
+    <main class="hn-main">
+      <HolidayNoticeStudio client:load />
+      <article class="hn-article">
+        <Article />
+      </article>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,124 @@
+---
+order: 103
+badge: "Day 9 · Alt"
+kind: "bonus"
+date: "2026-12-30"
+dateLabel: "Dec 30, 2026"
+status: "published"
+option: "Option 5 · Thông báo nghỉ Tết Dương lịch"
+title: "5-Second New Year Holiday Notice — 1 Unmodified Dream Template, 3 Industries"
+href: "/vita-dream-dispatch/holiday-notice/"
+summary: "A reusable 4-step Vita Dream workflow (Ask → Write → Image → Agent) that turns dense Vietnamese holiday notices into 5-second 4:5 posters with pixel-exact logos, exact hex palettes, zero Vietnamese diacritic errors, and zero Lunar New Year tropes across F&B, Healthcare, and B2B SaaS."
+artifacts:
+  - Live Vita Dream Template
+  - 3-Brand Unmodified Proof
+  - 5-Second Glance & QA Workbench
+  - Reproducible Ask Briefs
+---
+
+import { DiagramViewer } from '@/components/DiagramViewer';
+import MdxAccordion from '@/components/MdxAccordion.astro';
+import { WORKFLOW_URL, WORKFLOW_CANVAS_URL } from './data';
+
+## Ai sẽ dùng template này, và vì sao? [#pitch]
+
+> **Chủ quán/chuỗi F&B, quản lý phòng khám và marketer SME** là nhóm dùng template này nhiều nhất mỗi cuối tháng 12, khi họ có sẵn thông báo nghỉ Tết Dương lịch toàn chữ nhưng không có designer trực để dàn ảnh gấp. Thay vì tự loay hoay căn Canva hay dùng AI tạo ảnh rồi phải sửa đi sửa lại lỗi sai dấu tiếng Việt, méo logo hoặc dính nhầm hoa mai/hoa đào Tết Âm lịch, họ chỉ cần tải logo, điền 3 mã màu, năm mới và dán nguyên văn thông báo vào form `Ask` là có ngay ảnh 4:5 đọc xong trong 5 giây — năm sau chỉ cần đổi số năm là dùng lại.
+
+## Kiến trúc Hybrid 4 bước: vì sao tách `Image` và `Agent`? [#workflow]
+
+Nếu đẩy thẳng cả logo, mã màu hex và chữ tiếng Việt vào một bước `Image` (diffusion) duy nhất, mô hình ảnh sẽ thường xuyên làm sai dấu tiếng Việt (`Lặng` → `Lăng`, `Dương lịch` → `Duong lich`), làm méo chữ trong logo thương hiệu, hoặc tự vẽ nhầm hoa mai/lì xì khi gặp từ khóa *"Tết"*. Ngược lại, nếu chỉ dùng HTML/CSS thuần thì poster khô cứng, thiếu hẳn không khí chào năm mới.
+
+Template tách rạch ròi trách nhiệm thành **4 bước cố định** trên Vita Dream — giữ nguyên 100% khi chạy qua 3 ngành hàng khác nhau:
+
+<DiagramViewer
+  client:visible
+  title="Thông báo nghỉ Tết Dương lịch (5s Notice) — 4-Step Hybrid DAG"
+  caption="Chạy 3 brand (F&B, Nha khoa, B2B SaaS) trên đúng 1 bản template khóa cứng (revision 4 · 0 lỗi validate)."
+>
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#faf8f4", "primaryTextColor": "#14171a", "primaryBorderColor": "#0f4c5c", "secondaryColor": "#eef6f6", "secondaryTextColor": "#14171a", "secondaryBorderColor": "#d4a373", "lineColor": "#475569", "textColor": "#14171a", "fontFamily": "Be Vietnam Pro, system-ui, sans-serif", "fontSize": "13px"}}}%%
+flowchart LR
+  A["1. Ask (7 trường)<br/>Logo PNG · 3 mã màu · Năm<br/>Ngành hàng · Thông báo gốc<br/>Tông nền Sáng / Tối"]
+  B["2. Write (Claude Sonnet 5.5)<br/>Rút gọn ≤30 từ đọc trong 5s<br/>Khóa nguyên văn ngày & hotline<br/>Viết prompt nền không chữ"]
+  C["3. Image (Seedream 5.5)<br/>Tạo Key Visual Tết Dương lịch<br/>Cấm hoa mai, hoa đào, lì xì<br/>0 chữ · 0 logo để không lỗi dấu"]
+  D["4. Agent (HTML → PNG 4:5)<br/>Nhúng nguyên bản Logo PNG<br/>Ghép nền AI + Be Vietnam Pro<br/>Xuất 1080×1350 chuẩn dấu 100%"]
+
+  A --> B --> C --> D
+  A -. "Logo PNG gốc" .-> D
+  B -. "JSON 5 giây + Hex" .-> D
+```
+
+</DiagramViewer>
+
+<figure class="hn-canvas-figure">
+  <a href={WORKFLOW_URL} target="_blank" rel="noreferrer">
+    <img
+      src={WORKFLOW_CANVAS_URL}
+      width="1280"
+      height="800"
+      loading="lazy"
+      alt="Canvas workflow 4 bước Thông báo nghỉ Tết Dương lịch trên Vita Dream"
+    />
+  </a>
+  <figcaption>
+    <a href={WORKFLOW_URL} target="_blank" rel="noreferrer">Mở trực tiếp workflow trên Vita Dream ↗</a>
+    <span>4 bước · 0 lỗi validation · ~540–570 credits / brand</span>
+  </figcaption>
+</figure>
+
+| Tiêu chuẩn ĐẠT | Cách template đảm bảo (không sửa gì bên trong) |
+| :--- | :--- |
+| **3 brand khác ngành, 0 chỉnh sửa** | Chỉ thay đổi 7 ô trong `Ask` (có sẵn lựa chọn `Nền sáng` / `Nền tối` cho cả logo tối lẫn logo sáng). |
+| **Đúng logo & đúng màu brand** | Logo PNG tải qua `acceptsFile` được nhúng nguyên bản ở bước 4; 3 mã hex đổ thẳng vào CSS variables. |
+| **Không sai dấu, không sai ngày/số** | Bước `Image` chỉ vẽ nền không chữ; toàn bộ chữ Việt (NFC), ngày tháng và hotline render bằng `Be Vietnam Pro` + `JetBrains Mono`. |
+| **Không khí Tết Dương lịch, tránh Tết Âm** | Guardrail cấm cứng hoa mai, hoa đào, lì xì, đèn lồng đỏ ở cả bước `Write`, `Image` và `Agent`. |
+| **Năm sau đổi số năm là dùng lại** | Tham số hóa trường `year` (`2027` → `2028`), tự cập nhật badge, headline và footer. |
+
+## Brief đã dùng cho 3 brand (tái lập nguyên bản) [#briefs]
+
+<MdxAccordion
+  items={[
+    { id: 'b1', title: '1. Lặng Roastery (F&B · Specialty Coffee — Nền sáng)' },
+    { id: 'b2', title: '2. Nha khoa An Tâm (Healthcare · Dental Clinic — Nền sáng)' },
+    { id: 'b3', title: '3. Vận Tốc Cloud (B2B Logistics SaaS — Nền tối)' },
+  ]}
+>
+
+<div slot="b1">
+
+- **Tên thương hiệu:** `Lặng Roastery`
+- **Logo:** `lang-roastery-logo.png` (PNG nền trong suốt)
+- **Bộ 3 mã màu:** `#2B1D14` (nâu espresso chính), `#D4A373` (vàng kem crema nhấn), `#F6F1E9` (kem giấy yến mạch nền)
+- **Ngành hàng & phong cách:** Cà phê đặc sản thủ công (Đà Lạt & TP.HCM) — tối giản, ấm áp, sang trọng kiểu editorial
+- **Năm mới:** `2027`
+- **Tông nền poster:** `Nền sáng (logo màu tối)`
+- **Thông báo gốc:** *"Kính gửi Quý khách hàng thân mến của Lặng Roastery, nhân dịp chào đón năm mới Tết Dương lịch 2027, chúng tôi xin trân trọng thông báo lịch hoạt động như sau: Hệ thống quán cà phê Lặng Roastery tại Đà Lạt và TP.HCM vẫn mở cửa phục vụ bình thường ngày 01/01/2027 từ 08:00 đến 18:00. Riêng xưởng rang và bộ phận giao hàng cà phê hạt online sẽ tạm nghỉ từ thứ Sáu ngày 01/01/2027 đến hết Chủ nhật ngày 03/01/2027, và hoạt động giao hàng trở lại vào thứ Hai ngày 04/01/2027. Mọi đơn đặt hàng hoặc cần hỗ trợ gấp xin vui lòng liên hệ Hotline 0909 428 190 hoặc nhắn tin trực tiếp qua fanpage Lặng Roastery. Kính chúc Quý khách một năm mới 2027 an lành, nhiều năng lượng và những tách cà phê thật ngon!"*
+
+</div>
+
+<div slot="b2">
+
+- **Tên thương hiệu:** `Nha khoa An Tâm`
+- **Logo:** `nha-khoa-an-tam-logo.png` (PNG nền trong suốt)
+- **Bộ 3 mã màu:** `#0F4C5C` (xanh teal y khoa chính), `#E86A58` (cam san hô nhấn), `#E3F4F4` (xanh bạc hà dịu nền)
+- **Ngành hàng & phong cách:** Phòng khám Nha khoa tiêu chuẩn quốc tế (Hà Nội) — sạch sẽ, tin cậy, hiện đại, nhẹ nhàng
+- **Năm mới:** `2027`
+- **Tông nền poster:** `Nền sáng (logo màu tối)`
+- **Thông báo gốc:** *"Kính gửi Quý khách hàng của Hệ thống Nha khoa An Tâm Hà Nội, nhân dịp Tết Dương lịch 2027, phòng khám xin thông báo lịch nghỉ lễ như sau: Toàn hệ thống tạm nghỉ khám định kỳ trong 02 ngày từ thứ Sáu 01/01/2027 đến hết thứ Bảy 02/01/2027. Phòng khám sẽ mở cửa đón khách và hoạt động bình thường trở lại từ 08:00 Chủ nhật ngày 03/01/2027. Trong thời gian nghỉ lễ, đội ngũ bác sĩ trực cấp cứu nha khoa và tổng đài tư vấn vẫn hoạt động 24/7 qua Hotline 1900 8827 (nhánh 1). Kính chúc Quý khách và gia đình năm mới 2027 sức khỏe dồi dào và nụ cười rạng rỡ!"*
+
+</div>
+
+<div slot="b3">
+
+- **Tên thương hiệu:** `Vận Tốc Cloud`
+- **Logo:** `van-toc-cloud-logo.png` (PNG nền trong suốt)
+- **Bộ 3 mã màu:** `#2563EB` (xanh cobalt điện chính), `#38BDF8` (xanh băng cyan nhấn), `#0B132B` (xanh đêm midnight nền)
+- **Ngành hàng & phong cách:** Nền tảng B2B Logistics SaaS & hạ tầng đám mây — công nghệ cao, sắc nét, tương lai, đáng tin cậy
+- **Năm mới:** `2027`
+- **Tông nền poster:** `Nền tối (logo màu sáng)`
+- **Thông báo gốc:** *"Kính gửi Quý đối tác và Khách hàng doanh nghiệp của Vận Tốc Cloud, nhân dịp Tết Dương lịch 2027, chúng tôi trân trọng thông báo lịch nghỉ văn phòng như sau: Khối văn phòng và tư vấn kinh doanh nghỉ từ thứ Sáu ngày 01/01/2027 đến hết Chủ nhật ngày 03/01/2027, làm việc trở lại vào 08:30 thứ Hai ngày 04/01/2027. Trong suốt kỳ nghỉ, hệ thống hạ tầng Vận Tốc Cloud duy trì cam kết uptime 99.99% và đội ngũ kỹ sư trực sự cố 24/7 sẵn sàng hỗ trợ qua support@vantoc.vn hoặc Hotline kỹ thuật 1800 6627. Chúc Quý đối tác năm mới 2027 tăng trưởng bứt phá và vận hành mượt mà!"*
+
+</div>
+
+</MdxAccordion>
