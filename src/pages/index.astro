@@ -13,6 +13,19 @@ const HUB_ENTRIES = (await getCollection('projects'))
     return (a.order ?? 999) - (b.order ?? 999);
   });
 
+const DATE_FMT = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+function formatEntryDate(isoDate: string, fallback?: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+  if (!m) return fallback ?? isoDate;
+  return DATE_FMT.format(new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))));
+}
+
 const publishedEntries = HUB_ENTRIES.filter((entry) => entry.status === 'published');
 const upcomingEntries = HUB_ENTRIES.filter((entry) => entry.status === 'scheduled');
 const challengeEntries = HUB_ENTRIES.filter((entry) => entry.kind === 'challenge');
@@ -139,7 +152,7 @@ const topbarSections = [
                   <div class="hub-entry-meta">
                     <span class="hub-day-badge">{entry.badge}</span>
                     <time class="hub-entry-date" datetime={entry.date}>
-                      {entry.dateLabel}
+                      {formatEntryDate(entry.date, entry.dateLabel)}
                     </time>
                     {entry.option && <span class="hub-entry-option">{entry.option}</span>}
                   </div>
@@ -184,7 +197,7 @@ const topbarSections = [
                   <li class="hub-schedule-row">
                     <span class="hub-schedule-day">{entry.badge}</span>
                     <time class="hub-schedule-date" datetime={entry.date}>
-                      {entry.dateLabel}
+                      {formatEntryDate(entry.date, entry.dateLabel)}
                     </time>
                     <span class="hub-schedule-status">Scheduled</span>
                   </li>
