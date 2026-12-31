@@ -11,8 +11,8 @@ title: 'Zero-Edit Template Foundry: #3 Spec Comparison & #12 5-Second Notice'
 href: '/vita-dream-dispatch/template-foundry/'
 summary: 'Two live, version-locked Vita Dream workflow templates (#3 Spec & Tier Comparison Card and #12 5-Second Visual Notice) executed across 3 brands × 3 briefs each (18/18 live PNGs, zero internal edits) with pixel-exact uploaded brand logos, exact Vietnamese diacritics, and a $1,000+/yr ROI calculator.'
 artifacts:
-  - 'T03 Live Vita Dream Workflow (v3 Logo-Locked)'
-  - 'T12 Live Vita Dream Workflow (v3 Logo-Locked)'
+  - 'T03 Live Vita Dream Workflow (v4 Logo-Locked)'
+  - 'T12 Live Vita Dream Workflow (v4 Logo-Locked)'
   - '18/18 Live Vita Dream 4:5 PNG Renders (1080×1350)'
   - '6-Industry $1,000+/yr ROI Calculator'
 ---
@@ -31,11 +31,11 @@ A brand does not pay **$1,000+/year (~$84/month)** for "AI art." A brand pays $1
 
 ## Zero-Edit Architecture & Credit Economics [#architecture]
 
-Both templates share the exact same **3-node immutable Logo-Locked DAG** (`Ask [with PNG logo upload] → Write [strict JSON] → Agent [HTML→PNG 1080×1350]`), validated (`issues: []`) and published as **`v3`** on `dream.vita.day`.
+Both templates share the exact same **3-node immutable Logo-Locked DAG** (`Ask [with PNG logo upload] → Write [strict JSON] → Agent [HTML→PNG 1080×1350]`), validated (`issues: []`) and published as **`v4`** on `dream.vita.day`.
 
-> **Why `v3` (`Ask → Write → Agent HTML→PNG`) beat `v2` (pure diffusion `GPT Image 2.5 Sunburst`):** In `v2`, pure diffusion rendered clean Vietnamese text (`~259 cr/run`), but could only write plain-text brand names in the header instead of compositing a brand's official trademark file. Upgrading to `v3` lets each brand upload its real transparent PNG logo via `Ask` (`acceptsFile`), embeds it pixel-exact as a base64 data URI, renders `Be Vietnam Pro` + `JetBrains Mono` deterministically at `1080×1350`, and **cuts credit cost by ~33%** (`~154–195 cr/run`).
+> **Why `v4` (`Ask → Write → Agent HTML→PNG` with mobile-first oversized typography) beat `v2` (pure diffusion `GPT Image 2.5 Sunburst`):** In `v2`, pure diffusion rendered bold text (`~259 cr/run`), but could only write plain-text brand names in the header instead of compositing a brand's official trademark file. Upgrading to `v4` lets each brand upload its real transparent PNG logo via `Ask` (`acceptsFile`), embeds it pixel-exact as a base64 data URI, enforces mobile-feed typography (`≥24px` floor, `50–68px` headlines, `40–46px` key values) in `Be Vietnam Pro` + `JetBrains Mono` at `1080×1350`, and **cuts credit cost by ~33%** (`~152–195 cr/run`).
 
-<DiagramViewer client:visible title="Zero-Edit Logo-Locked Workflow Pipeline (T03 & T12 · Published v3)" caption="Brand logo PNGs, hex palettes, industry copy, and exact figures enter strictly through the 6-field Ask node. Zero internal prompts or nodes were edited across all 6 brands and 18 live runs.">
+<DiagramViewer client:visible title="Zero-Edit Logo-Locked Workflow Pipeline (T03 & T12 · Published v4)" caption="Brand logo PNGs, hex palettes, industry copy, and exact figures enter strictly through the 6-field Ask node. Zero internal prompts or nodes were edited across all 6 brands and 18 live runs.">
 
 ```mermaid
 flowchart LR
@@ -47,20 +47,20 @@ flowchart LR
 
 </DiagramViewer>
 
-### Measured Production Telemetry (18 Live Runs · `v3`)
+### Measured Production Telemetry (18 Live Runs · `v4`)
 
 | Metric | T03 (#3 Spec Comparison) | T12 (#12 5-Second Notice) | Combined |
 | :--- | :--- | :--- | :--- |
-| **Published Version** | `v3` (`issues: []`) | `v3` (`issues: []`) | Immutable `v3` |
+| **Published Version** | `v4` (`issues: []`) | `v4` (`issues: []`) | Immutable `v4` |
 | **Live Runs Executed** | `9 / 9` (`3 brands × 3 briefs`) | `9 / 9` (`3 brands × 3 briefs`) | **`18 / 18` (100% pass)** |
 | **Internal Edits Between Brands** | `0` | `0` | **`0`** |
 | **Brand Logo Handling** | Uploaded PNG (`acceptsFile`, pixel-exact) | Uploaded PNG (`acceptsFile`, pixel-exact) | **6/6 official PNG logos** |
-| **Measured Cost / Run** | `194.9 cr` avg (`158–235 cr`) | `153.5 cr` avg (`124–180 cr`) | **`3,135.7 cr` total** |
+| **Measured Cost / Run** | `195.4 cr` avg (`169–232 cr`) | `152.3 cr` avg (`131–193 cr`) | **`3,129.7 cr` total** |
 | **vs. Pure Diffusion (`v2`)** | `-25%` cheaper + real logo | `-41%` cheaper + real logo | **`-33%` credit savings** |
 
 ## Live Vita Dream Template Links [#live-templates]
 
 | Prompt | Template Name | Published Version | Live Vita Dream Link |
 | :--- | :--- | :--- | :--- |
-| **#3** | `T03 · Spec & Tier Comparison Card` | `v3` (`9/9 live · logo-locked`) | [Open T03 in Vita Dream ↗](https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa83/workflows/e414eec3-5934-40ce-acb1-79231be9934f) |
-| **#12** | `T12 · 5-Second Visual Notice` | `v3` (`9/9 live · logo-locked`) | [Open T12 in Vita Dream ↗](https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa83/workflows/eeec2810-f02b-4ee8-b7ec-47f730fa3fc0) |
+| **#3** | `T03 · Spec & Tier Comparison Card` | `v4` (`9/9 live · logo-locked`) | [Open T03 in Vita Dream ↗](https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa83/workflows/e414eec3-5934-40ce-acb1-79231be9934f) |
+| **#12** | `T12 · 5-Second Visual Notice` | `v4` (`9/9 live · logo-locked`) | [Open T12 in Vita Dream ↗](https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa83/workflows/eeec2810-f02b-4ee8-b7ec-47f730fa3fc0) |
