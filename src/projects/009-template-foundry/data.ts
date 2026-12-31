@@ -109,7 +109,7 @@ export interface TemplateSpec {
   brands: BrandGroup[];
 }
 
-export const DREAM_BRAND_ID = '383e44ca-9059-449a-9237-34e5ba2caa83';
+export const DREAM_BRAND_ID = '844fdf64-8c4a-4644-a868-35cfcb0a5540';
 
 export const TEMPLATES: Record<TemplateId, TemplateSpec> = {
   t03: {
@@ -119,9 +119,9 @@ export const TEMPLATES: Record<TemplateId, TemplateSpec> = {
     vietnamesePrompt:
       'Khách phân vân giữa các phiên bản xe. Làm sao tạo ảnh so sánh dễ hiểu, đúng thông số? Dùng lại cho: Bệnh viện (gói khám) · khách sạn / nghỉ dưỡng (hạng phòng).',
     reuseIndustries: 'Automotive · Private Healthcare · Luxury Hospitality',
-    workflowId: 'e414eec3-5934-40ce-acb1-79231be9934f',
+    workflowId: '42d74bf3-6b9d-4c56-9460-bec658018540',
     workflowUrl:
-      'https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa83/workflows/e414eec3-5934-40ce-acb1-79231be9934f',
+      'https://dream.vita.day/brands/844fdf64-8c4a-4644-a868-35cfcb0a5540/workflows/42d74bf3-6b9d-4c56-9460-bec658018540',
     workflowJsonUrl: `${SITE_BASE}workflows/t03-spec-comparison.json`,
     version: 4,
     accentHex: '#1E40AF',
@@ -575,9 +575,9 @@ export const TEMPLATES: Record<TemplateId, TemplateSpec> = {
     vietnamesePrompt:
       'Thông báo cư dân toàn chữ nên ít người đọc. Làm sao biến một thông báo thành ảnh đọc xong trong 5 giây? Dùng lại cho: Trường học (phụ huynh) · xe buýt (đổi tuyến).',
     reuseIndustries: 'Residential Property Mgmt · K–12 Schools · Public Transit',
-    workflowId: 'eeec2810-f02b-4ee8-b7ec-47f730fa3fc0',
+    workflowId: '017b751b-5240-4330-9cc3-ccba3290fd5c',
     workflowUrl:
-      'https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa83/workflows/eeec2810-f02b-4ee8-b7ec-47f730fa3fc0',
+      'https://dream.vita.day/brands/844fdf64-8c4a-4644-a868-35cfcb0a5540/workflows/017b751b-5240-4330-9cc3-ccba3290fd5c',
     workflowJsonUrl: `${SITE_BASE}workflows/t12-5sec-notice.json`,
     version: 4,
     accentHex: '#C2410C',
