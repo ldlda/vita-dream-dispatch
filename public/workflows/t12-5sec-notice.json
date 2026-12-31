@@ -1,0 +1,200 @@
+{
+  "kind": "pam.workflow",
+  "version": 1,
+  "exportedAt": "2026-12-31T07:26:57.413Z",
+  "workflow": {
+    "name": "T12 · 5-Second Visual Notice",
+    "description": "Prompt #12 reusable multi-brand template (v4 Logo-Locked): embeds pixel-exact uploaded brand logo PNG + deterministic HTML-to-PNG 4:5 mobile notice with 100% accurate Vietnamese diacritics, dates, codes, and hotlines.",
+    "graph": {
+      "edges": [
+        {
+          "id": "e-ask-write",
+          "source": "ask-notice",
+          "target": "write-5sec-distill"
+        },
+        {
+          "id": "e-write-agent",
+          "source": "write-5sec-distill",
+          "target": "agent-render-notice"
+        },
+        {
+          "id": "e-ask-agent",
+          "source": "ask-notice",
+          "target": "agent-render-notice"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "ask-notice",
+          "type": "ask",
+          "label": "1. Brand, Logo & Raw Notice",
+          "config": {
+            "fields": [
+              {
+                "key": "brand_name",
+                "question": "Brand / organization name (e.g. Vinhomes Grand Park, Vinschool, VinBus)",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "brand_logo",
+                "question": "Official brand logo (transparent PNG/WebP — embedded pixel-exact, never redrawn)",
+                "required": true,
+                "acceptsFile": {
+                  "formats": [
+                    "png",
+                    "jpg",
+                    "webp"
+                  ],
+                  "multiple": false
+                },
+                "allowMultiple": false
+              },
+              {
+                "key": "brand_colors",
+                "question": "Primary & accent hex colors (e.g. #0F766E primary, #D97706 accent)",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "urgency",
+                "question": "Urgency level: Info, Action Required, or Urgent",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "raw_notice",
+                "question": "Paste the full raw text-wall notice (dates, times, affected locations/routes, required action)",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "contact_cta",
+                "question": "Official hotline, support channel, and issuing department",
+                "required": true,
+                "allowMultiple": false
+              }
+            ]
+          },
+          "position": {
+            "x": 80,
+            "y": 180
+          }
+        },
+        {
+          "id": "write-5sec-distill",
+          "type": "text",
+          "label": "2. Distill 5-Second Notice (JSON)",
+          "config": {
+            "refs": [],
+            "model": "anthropic/claude-haiku-5-5",
+            "prompt": "You are an expert Vietnamese/English Operations & Crisis Information Designer. Compress a long text-wall operational notice into a 5-SECOND scannable JSON structure for mobile-first 4:5 PNG rendering.\n\nSTRICT RULES:\n1. ZERO HALLUCINATION: Keep 100% of dates, time windows, building/route codes (e.g. S1.01, E03, tuyến, cổng), fees, deadlines, and hotlines VERBATIM.\n2. VIETNAMESE DIACRITICS (Unicode NFC): Every single Vietnamese word must have 100% accurate diacritics.\n3. 5-SECOND SCANNABILITY:\n   - headline: <= 9 words, immediate action/event clarity.\n   - subline: <= 14 words context line.\n   - urgencyLevel: \"info\" | \"action\" | \"urgent\" (matched from urgency input).\n   - urgencyLabel: crisp badge text (e.g. \"THÔNG BÁO\", \"CẦN LƯU Ý\", \"KHẨN CẤP\").\n   - keyFacts: EXACTLY 3 cards:\n     * Card 1 (icon: \"clock\"): THỜI GIAN / KHI NÀO — exact time & date.\n     * Card 2 (icon: \"location\"): PHẠM VI / ĐỊA ĐIỂM — exact buildings, campuses, or routes.\n     * Card 3 (icon: \"action\"): CẦN LÀM GÌ / LƯU Ý — exact required action or alternative.\n   - extraNote: 1 short reassurance or exception line (<= 14 words, or empty string if none).\n\nINPUTS:\n- Brand: @step:ask-notice/brand_name\n- Colors: @step:ask-notice/brand_colors\n- Urgency: @step:ask-notice/urgency\n- Raw Notice: @step:ask-notice/raw_notice\n- Contact & Issuing Unit: @step:ask-notice/contact_cta",
+            "outputSchema": {
+              "type": "object",
+              "required": [
+                "brandName",
+                "primaryHex",
+                "accentHex",
+                "urgencyLevel",
+                "urgencyLabel",
+                "headline",
+                "subline",
+                "keyFacts",
+                "extraNote",
+                "hotline",
+                "issuingUnit"
+              ],
+              "properties": {
+                "hotline": {
+                  "type": "string"
+                },
+                "subline": {
+                  "type": "string"
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "keyFacts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "icon",
+                      "kicker",
+                      "value",
+                      "detail"
+                    ],
+                    "properties": {
+                      "icon": {
+                        "enum": [
+                          "clock",
+                          "location",
+                          "action"
+                        ],
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "detail": {
+                        "type": "string"
+                      },
+                      "kicker": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "accentHex": {
+                  "type": "string"
+                },
+                "brandName": {
+                  "type": "string"
+                },
+                "extraNote": {
+                  "type": "string"
+                },
+                "primaryHex": {
+                  "type": "string"
+                },
+                "issuingUnit": {
+                  "type": "string"
+                },
+                "urgencyLabel": {
+                  "type": "string"
+                },
+                "urgencyLevel": {
+                  "enum": [
+                    "info",
+                    "action",
+                    "urgent"
+                  ],
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "position": {
+            "x": 420,
+            "y": 180
+          }
+        },
+        {
+          "id": "agent-render-notice",
+          "type": "agent",
+          "label": "3. Composite Logo & 5s Notice (4:5 PNG)",
+          "config": {
+            "model": "anthropic/claude-sonnet-5-5",
+            "prompt": "You are a Senior Brand Production Designer. Render EXACTLY 1 crisp, mobile-first 4:5 PNG (1080×1350px) 5-Second Visual Notice using HTML/CSS + headless browser (Playwright or Chromium) in the sandbox.\n\nINPUTS:\n1. Official Brand Logo PNG (MUST be embedded pixel-exact as base64 data URI — NEVER redraw, trace, or distort it):\n@step:ask-notice/brand_logo\n\n2. Locked 5-Second Notice JSON (every date, time, route/building code, hotline, and Vietnamese diacritic MUST match verbatim):\n@step:write-5sec-distill\n\nCRITICAL MOBILE-FIRST TYPOGRAPHY RULE (READ CAREFULLY):\nThis 1080×1350 image is sent in Zalo/Facebook feeds and viewed on phones at 1/3 scale (~360px wide). Small desktop font sizes (15–20px) become UNREADABLE on mobile!\n- ABSOLUTE FLOOR: NO text anywhere on the 1080×1350 canvas may be smaller than 24px!\n- Fill each card generously with LARGE, bold typography instead of leaving empty white space inside cards!\n\nMANDATORY DESIGN & ENGINEERING RULES:\n1. DO NOT call generate_image. Build a self-contained HTML file and screenshot it at exactly 1080×1350px (viewport 1080×1350, deviceScaleFactor: 1 or 2).\n2. FONTS: Load Google Fonts \"Be Vietnam Pro\" (500, 600, 700, 800, 900) and \"JetBrains Mono\" (600, 700, 800) and await document.fonts.ready before screenshotting.\n3. PIXEL-EXACT BRAND LOGO HEADER:\n   - Full-bleed solid header bar (height: 122px, background: primaryHex, padding: 0 38px, flexbox space-between align-center).\n   - Left: <img src=\"data:image/png;base64,...\" style=\"max-height: 76px; max-width: 460px; width: auto; height: auto; object-fit: contain; display: block;\"> from @step:ask-notice/brand_logo.\n   - Right: high-contrast urgency pill badge (urgent: #DC2626 red; action: accentHex or #D97706 amber; info: #0284C7 sky or accentHex — crisp white text, font-size: 26px, font-weight: 800, padding: 12px 28px, uppercase, subtle status dot).\n4. 5-SECOND OVERSIZED VISUAL HIERARCHY (clean #F8FAFC canvas):\n   - Headline block (padding: 28px 40px 16px):\n     * Headline: 60–68px ExtraBold (800) Be Vietnam Pro (#0F172A, line-height 1.08).\n     * Subline: 28–30px Medium (500) (#334155, margin-top: 10px, line-height 1.3).\n   - 3 Stacked Key-Fact Cards (padding: 12px 36px 16px, gap: 20px, flex: 1, display: flex, flex-direction: column, justify-content: space-between):\n     * Each card: flex: 1, crisp white #FFFFFF background, 2px solid #CBD5E1 border, 20px radius, bold 10px left accent bar (primaryHex for cards 1–2, accentHex or urgency color for card 3), padding: 24px 30px, flexbox align-center gap: 26px.\n     * Left icon badge: 84×84px rounded-2xl badge with crisp 44px inline SVG icon (clock for \"clock\", map-pin for \"location\", check-circle / alert-triangle for \"action\").\n     * Right text stack:\n       - Kicker: 23–24px ExtraBold uppercase (#475569, letter-spacing 1.2px).\n       - Value: 40–46px ExtraBold (#0F172A, line-height 1.12, JetBrains Mono for times/dates/codes where helpful).\n       - Detail: 26–28px SemiBold (#1E293B, line-height 1.3, margin-top: 6px).\n   - Optional extraNote strip above footer (if non-empty): padding: 16px 28px, margin: 0 36px 18px, font-size: 25px, font-weight: 600, crisp tinted background.\n   - Full-bleed Footer Bar (height: 104px, background: primaryHex, color: #FFFFFF, padding: 0 40px, flexbox space-between align-center, gap: 20px):\n     * Left: bold JetBrains Mono hotline at 34–38px ExtraBold!\n     * Right: issuingUnit at 24–26px SemiBold, right-aligned.\n5. VERIFY & FINALIZE:\n   - Inspect the rendered 1080×1350 PNG to verify: EVERY piece of text is large, bold, and effortlessly readable even at phone thumbnail size (360px wide); logo is clearly visible and unclipped; zero text overflow or clipping; all Vietnamese diacritics, dates, codes, and hotlines match JSON verbatim.\n   - Finalize ONLY that single final PNG file. Never pause to ask questions."
+          },
+          "position": {
+            "x": 780,
+            "y": 180
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { releaseAssetUrl } from '@/lib/urls';
+import { SITE_BASE, releaseAssetUrl } from '@/lib/urls';
 
 export type TemplateId = 't03' | 't12';
 export type UrgencyLevel = 'info' | 'action' | 'urgent';
@@ -94,6 +94,7 @@ export interface TemplateSpec {
   reuseIndustries: string;
   workflowId: string;
   workflowUrl: string;
+  workflowJsonUrl: string;
   version: number;
   accentHex: string;
   estCreditsPerRun: number;
@@ -121,6 +122,7 @@ export const TEMPLATES: Record<TemplateId, TemplateSpec> = {
     workflowId: 'e414eec3-5934-40ce-acb1-79231be9934f',
     workflowUrl:
       'https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa83/workflows/e414eec3-5934-40ce-acb1-79231be9934f',
+    workflowJsonUrl: `${SITE_BASE}workflows/t03-spec-comparison.json`,
     version: 4,
     accentHex: '#1E40AF',
     estCreditsPerRun: 195,
@@ -576,6 +578,7 @@ export const TEMPLATES: Record<TemplateId, TemplateSpec> = {
     workflowId: 'eeec2810-f02b-4ee8-b7ec-47f730fa3fc0',
     workflowUrl:
       'https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa83/workflows/eeec2810-f02b-4ee8-b7ec-47f730fa3fc0',
+    workflowJsonUrl: `${SITE_BASE}workflows/t12-5sec-notice.json`,
     version: 4,
     accentHex: '#C2410C',
     estCreditsPerRun: 154,

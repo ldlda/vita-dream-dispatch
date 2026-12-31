@@ -1,0 +1,397 @@
+{
+  "kind": "pam.workflow",
+  "version": 1,
+  "exportedAt": "2026-12-31T07:27:05.291Z",
+  "workflow": {
+    "name": "Short film pre-production (9:16)",
+    "description": "From a premise to a final script, character references and a shot list for a 5+ minute vertical short film.",
+    "graph": {
+      "edges": [
+        {
+          "id": "ask-brief->write-bible",
+          "source": "ask-brief",
+          "target": "write-bible"
+        },
+        {
+          "id": "write-bible->write-script",
+          "source": "write-bible",
+          "target": "write-script"
+        },
+        {
+          "id": "write-script->edit-script",
+          "source": "write-script",
+          "target": "edit-script"
+        },
+        {
+          "id": "write-bible->image-character-sheet",
+          "source": "write-bible",
+          "target": "image-character-sheet"
+        },
+        {
+          "id": "c11652c5-3b33-4e2a-8604-0a6d404c9c22",
+          "source": "image-character-sheet",
+          "target": "foreach-1"
+        },
+        {
+          "id": "edit-script->write-shotlist",
+          "source": "edit-script",
+          "target": "write-shotlist"
+        },
+        {
+          "id": "write-bible->write-shotlist",
+          "source": "write-bible",
+          "target": "write-shotlist"
+        },
+        {
+          "id": "write-voice-cast->foreach-1",
+          "source": "write-voice-cast",
+          "target": "foreach-1"
+        },
+        {
+          "id": "image-keyframe->video-shot",
+          "source": "image-keyframe",
+          "target": "video-shot"
+        },
+        {
+          "id": "3b4f3257-b06d-4c5e-ae5e-3ae038570f82",
+          "source": "write-shotlist",
+          "target": "foreach-1"
+        },
+        {
+          "id": "image-character-sheet->write-shotlist",
+          "source": "image-character-sheet",
+          "target": "write-shotlist"
+        },
+        {
+          "id": "image-locations->write-shotlist",
+          "source": "image-locations",
+          "target": "write-shotlist"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "ask-brief",
+          "type": "ask",
+          "label": "Director's brief",
+          "config": {
+            "fields": [
+              {
+                "key": "premise",
+                "question": "What is the film about? Give the premise, the main character and the central conflict.",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "genre_tone",
+                "question": "Genre, tone and visual style (e.g. noir thriller, dark comedy, painterly animation).",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "language",
+                "options": [
+                  "English",
+                  "Vietnamese",
+                  "Other (type it)"
+                ],
+                "question": "Language of dialogue and narration.",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "notes",
+                "question": "Anything that must be in or out of the film (ending, characters, taboos)?",
+                "required": false,
+                "allowMultiple": false
+              }
+            ]
+          },
+          "position": {
+            "x": 29.218923746490475,
+            "y": 240.22263465624513
+          }
+        },
+        {
+          "id": "write-bible",
+          "type": "text",
+          "label": "Story bible: characters, locations, style",
+          "config": {
+            "refs": [],
+            "prompt": "You are the story developer and production designer for a 5+ minute vertical (9:16) short film.\n\nBrief:\n- Premise: @step:ask-brief/premise\n- Genre, tone, style: @step:ask-brief/genre_tone\n- Language: @step:ask-brief/language\n- Notes: @step:ask-brief/notes\n\nProduce a story bible in markdown with these sections:\n1. Logline (one sentence) and theme.\n2. Three-act outline with the key beats and the ending.\n3. Characters: for each main character give name, role, want/need, voice and speech habits, and a fixed VISUAL DESCRIPTION (age, face, hair, build, wardrobe, colours, distinguishing marks) written so an image model can reproduce them identically every time. Max 4 main characters.\n4. Locations: for each, a fixed visual description (architecture, props, time of day, light).\n5. STYLE BIBLE: palette (named colours), lens and camera language, lighting, texture/grain, rendering style. One paragraph that can be pasted into every image and video prompt.\n\nKeep it concrete and visual. No filler."
+          },
+          "position": {
+            "x": 371.7647058823529,
+            "y": 256.4705882352941
+          }
+        },
+        {
+          "id": "write-script",
+          "type": "text",
+          "label": "Script",
+          "config": {
+            "refs": [],
+            "prompt": "You are the screenwriter. Write the full screenplay for the film from this bible:\n\n@step:write-bible\n\nOriginal brief language: @step:ask-brief/language. Write all dialogue and narration in that language.\n\nRules:\n- Target runtime 5 to 6 minutes when spoken and acted (about 750-900 spoken words including narration).\n- Vertical 9:16 film: favour close-ups, single subjects and strong foreground action; avoid wide ensemble staging.\n- Use scenes with a slug line (INT./EXT. LOCATION - TIME), short action lines, and dialogue labelled with the character name. Narration is labelled NARRATOR.\n- Show, don't tell: each scene must change something for the character.\n- Use only the characters and locations in the bible; keep names and traits exactly as written.\n- Hook in the first 10 seconds, and end on the ending defined in the bible."
+          },
+          "position": {
+            "x": 734.1176470588235,
+            "y": -44.705882352941195
+          }
+        },
+        {
+          "id": "edit-script",
+          "type": "text",
+          "label": "Story editor: critique and rewrite",
+          "config": {
+            "refs": [],
+            "prompt": "You are a ruthless story editor. You did not write this script.\n\nBrief:\n- Premise: @step:ask-brief/premise\n- Genre, tone, style: @step:ask-brief/genre_tone\n- Notes: @step:ask-brief/notes\n\nBible:\n@step:write-bible\n\nScript:\n@step:write-script\n\nDo two things.\n1. EDITOR NOTES: a short list (max 10) of the real problems: weak hook, flat stakes, unmotivated turns, on-the-nose dialogue, continuity errors against the bible, scenes that cannot be filmed in 9:16 or in short clips, runtime too long or short.\n2. FINAL SCRIPT: rewrite the full script fixing those problems, same format (slug lines, action, dialogue, NARRATOR), same language, 5-6 minutes runtime.\n\nOutput the two sections under the headings EDITOR NOTES and FINAL SCRIPT."
+          },
+          "position": {
+            "x": 1028.235294117647,
+            "y": -64.70588235294119
+          }
+        },
+        {
+          "id": "image-character-sheet",
+          "type": "image",
+          "label": "Character reference sheet",
+          "config": {
+            "refs": [],
+            "count": 1,
+            "prompt": "Character reference sheet: all main characters standing side by side in a neutral three-quarter pose against a plain neutral background, full body, evenly lit, each clearly separated and identical to their description. Use exactly the visual descriptions and the style below, no extra characters, no text or labels.\n\n@step:write-bible",
+            "aspectRatio": "16:9"
+          },
+          "position": {
+            "x": 1217.6928985890077,
+            "y": 290.42982327883163
+          }
+        },
+        {
+          "id": "foreach-1",
+          "type": "foreach",
+          "label": "Repeat",
+          "config": {
+            "over": "@step:write-shotlist"
+          },
+          "position": {
+            "x": 1620.7563728375123,
+            "y": -512.0666634063795
+          }
+        },
+        {
+          "id": "write-voice-cast",
+          "type": "text",
+          "label": "Casting: voice per character",
+          "config": {
+            "refs": [],
+            "prompt": "You are the casting and voice director. Assign one TTS voice to every speaking character and to the NARRATOR.\n\nBible:\n@step:write-bible\n\nScript:\n@step:edit-script\n\nLanguage: @step:ask-brief/language\n\nUse the model google/gemini-3.8-flash-tts and ONLY these voices (name: gender, quality): Zephyr F bright; Puck M upbeat; Charon M informative; Kore F firm; Fenrir M excitable; Leda F youthful; Orus M firm; Aoede F breezy; Callirrhoe F easy-going; Autonoe F bright; Enceladus M breathy; Iapetus M clear; Umbriel M easy-going; Algieba M smooth; Despina F smooth; Erinome F clear; Algenib M gravelly; Rasalgethi M informative; Laomedeia F upbeat; Achernar F soft; Alnilam M firm; Schedar M even; Gacrux F mature; Pulcherrima F forward; Achird M friendly; Zubenelgenubi M casual; Vindemiatrix F gentle; Sadachbia M lively; Sadaltager M knowledgeable; Sulafat F warm.\n\nRules:\n- Match gender, age and personality in the bible. No two characters share a voice.\n- `delivery` is a short instruction on how to speak (tone, pace, emotion), in English, never spoken text.\n- `speed` is 0.9 to 1.1.",
+            "outputSchema": {
+              "type": "object",
+              "required": [
+                "voices"
+              ],
+              "properties": {
+                "voices": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "character",
+                      "voice",
+                      "delivery",
+                      "speed"
+                    ],
+                    "properties": {
+                      "speed": {
+                        "type": "number"
+                      },
+                      "voice": {
+                        "type": "string"
+                      },
+                      "delivery": {
+                        "type": "string"
+                      },
+                      "character": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "position": {
+            "x": 1724.3604882614652,
+            "y": 184.70588235294116
+          }
+        },
+        {
+          "id": "write-producer-plan",
+          "type": "text",
+          "label": "Producer: cost and model plan",
+          "config": {
+            "refs": [],
+            "prompt": "You are the line producer. Plan the render budget from this shot list:\n\n@step:write-shotlist\n\nStyle bible:\n@step:write-bible\n\nCompute: number of shots, total seconds, and credits for each option below (credits per second of video; add one keyframe image per shot at about 300 credits each, and speech at about 0.3 credits per second):\n- Veo 3.1 Lite (150/s, 4-8s clips, 720p/1080p, audio)\n- Gemini Omni 1.2 Flash (115.86/s, 3-15s, audio)\n- Wan 3.0 (250/s, 2-30s, references)\n- Seedance 2.5 Flash (351.54/s, 4-30s, audio, REFUSES photorealistic people as references or frames)\n- Veo 3.1 (1000/s, best quality)\n\nThen recommend ONE model for the whole film, given the style bible (if the look is photorealistic with people, exclude Seedance), and say how many shots exceed that model's maximum clip length. Finish with a short table and a one-line risk list. Be brief."
+          },
+          "position": {
+            "x": 2217.423351138988,
+            "y": 249.10074637788392
+          }
+        },
+        {
+          "id": "image-locations",
+          "type": "image",
+          "label": "Location design sheet",
+          "config": {
+            "refs": [],
+            "count": 1,
+            "prompt": "Location reference sheet: a grid of panels, one panel per location in the bible, each an empty establishing view with no people, in vertical framing, consistent with the style bible. Use exactly the location descriptions and the style below. No text or labels.\n\n@step:write-bible",
+            "aspectRatio": "16:9"
+          },
+          "position": {
+            "x": 800,
+            "y": 480
+          }
+        },
+        {
+          "id": "music-score",
+          "type": "music",
+          "label": "Composer: score",
+          "config": {
+            "refs": [
+              {
+                "ref": "@step:image-locations",
+                "caption": "Mood of the film's world"
+              }
+            ],
+            "model": "google/lyria-3-pro-preview",
+            "prompt": "Instrumental film score, no vocals, about 5 minutes, following the three acts of this story: a quiet, intriguing opening, rising tension through the middle, a climax, and a resolved ending. Genre and tone: @step:ask-brief/genre_tone. Story and act structure: @step:write-bible"
+          },
+          "position": {
+            "x": 2221.3640910045815,
+            "y": 57.71997631285069
+          }
+        },
+        {
+          "id": "write-shotlist",
+          "type": "text",
+          "label": "Shot list",
+          "config": {
+            "refs": [
+              {
+                "ref": "@step:image-character-sheet",
+                "caption": "Character look: the source of truth for how characters appear"
+              },
+              {
+                "ref": "@step:image-locations",
+                "caption": "Location look: the source of truth for how places appear"
+              }
+            ],
+            "prompt": "You are the director of photography, sound designer, script supervisor and editor in one. Break the FINAL SCRIPT section of this document into a shot list:\n\n@step:edit-script\n\nStyle bible and character descriptions (text):\n@step:write-bible\n\nRules:\n- Every shot is exactly 6 seconds (the video step renders fixed 6-second clips). Aim for 50-60 shots to reach 5-6 minutes.\n- Vertical 9:16 framing. State shot size, camera move, subject action and light in each visualPrompt.\n- CONTINUITY: look at the attached character sheet and location sheet. Where an image differs from the bible text, the IMAGE wins: describe the characters and places as they appear in the image (face, hair, build, wardrobe, colours). Every visualPrompt must be self-contained and repeat those fixed descriptions and the style essentials, because the video model sees only that one prompt. Keep each character's look identical across all shots.\n- SOUND: in `sound`, write the ambience bed and key sound effects of the shot (e.g. rain on tin roof, a door slam on second 3). Sound effects and ambience only: no speech and no music.\n- Put spoken words in `line` with the `speaker` name (NARRATOR allowed), verbatim from the script; empty if none. A line must be speakable in under 5 seconds (about 12 words).\n- Number shots in order and name the scene.\n- Plan the cuts: vary shot sizes, and note the transition into the next shot.",
+            "outputSchema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "scene",
+                  "durationSeconds",
+                  "visualPrompt",
+                  "sound",
+                  "speaker",
+                  "line",
+                  "transition"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "line": {
+                    "type": "string"
+                  },
+                  "scene": {
+                    "type": "string"
+                  },
+                  "sound": {
+                    "type": "string"
+                  },
+                  "speaker": {
+                    "type": "string"
+                  },
+                  "transition": {
+                    "type": "string"
+                  },
+                  "visualPrompt": {
+                    "type": "string"
+                  },
+                  "durationSeconds": {
+                    "type": "integer",
+                    "const": 6
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "position": {
+            "x": 1264.420552324639,
+            "y": -442.8480353031112
+          }
+        },
+        {
+          "id": "image-keyframe",
+          "type": "image",
+          "label": "Storyboard keyframe",
+          "config": {
+            "refs": [
+              {
+                "ref": "@step:image-character-sheet",
+                "caption": "Character look to preserve exactly"
+              },
+              {
+                "ref": "@step:image-locations",
+                "caption": "Location look to preserve"
+              }
+            ],
+            "count": 1,
+            "model": "openrouter/bytedance-seed/seedream-5-0-pro",
+            "prompt": "Opening keyframe of one film shot, vertical 9:16. Keep the characters exactly as in the character sheet and the location exactly as in the location sheet. No text, no captions.\n\nShot data (use its visualPrompt field): @step:item",
+            "aspectRatio": "9:16"
+          },
+          "parentId": "foreach-1",
+          "position": {
+            "x": 91.76470588235316,
+            "y": 161.1764705882353
+          }
+        },
+        {
+          "id": "video-shot",
+          "type": "video",
+          "label": "Video shot",
+          "config": {
+            "refs": [
+              {
+                "ref": "step:image-keyframe",
+                "caption": "Opening frame of this shot"
+              }
+            ],
+            "count": 1,
+            "model": "vsf-prod/vertex/veo-3.1-lite-generate-001",
+            "prompt": "Vertical 9:16 film shot, 6 seconds, starting exactly on the first frame. Keep characters and setting identical to the first frame. Audio: ambience and sound effects only as described in the shot data's sound field; no speech, no music, no on-screen text.\n\nShot data (use its visualPrompt and sound fields): @step:item",
+            "firstFrame": "step:image-keyframe",
+            "resolution": "720p",
+            "aspectRatio": "9:16",
+            "generateAudio": true,
+            "durationSeconds": 6
+          },
+          "parentId": "foreach-1",
+          "position": {
+            "x": 409.41176470588243,
+            "y": 164.7058823529412
+          }
+        }
+      ]
+    }
+  }
+}

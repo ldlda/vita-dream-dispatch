@@ -18,7 +18,7 @@ artifacts:
 
 import { DiagramViewer } from '@/components/DiagramViewer';
 import MdxAccordion from '@/components/MdxAccordion.astro';
-import { WORKFLOW_URL, WORKFLOW_CANVAS_URL } from './data';
+import { WORKFLOW_URL, WORKFLOW_JSON_URL, WORKFLOW_CANVAS_URL } from './data';
 
 ## Ai sẽ dùng template này, và vì sao? [#pitch]
 
@@ -63,6 +63,8 @@ flowchart LR
   </a>
   <figcaption>
     <a href={WORKFLOW_URL} target="_blank" rel="noreferrer">Mở trực tiếp workflow trên Vita Dream ↗</a>
+    {' · '}
+    <a href={WORKFLOW_JSON_URL} download>Tải portable JSON (Import vào Dream) ↓</a>
     <span>4 bước · 0 lỗi validation · ~540–570 credits / brand</span>
   </figcaption>
 </figure>

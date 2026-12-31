@@ -1,0 +1,162 @@
+{
+  "kind": "pam.workflow",
+  "version": 1,
+  "exportedAt": "2026-12-31T07:27:05.251Z",
+  "workflow": {
+    "name": "SGC Procedure Change to Shift Training Pack",
+    "description": "Turns one approved SGC procedure revision or English specialist note into a Vietnamese training film, spoken shift briefing, and English back-translation — paused at a mandatory specialist approval gate.",
+    "graph": {
+      "edges": [
+        {
+          "id": "e1",
+          "source": "ask-change",
+          "target": "draft-vi-script"
+        },
+        {
+          "id": "e2",
+          "source": "draft-vi-script",
+          "target": "back-translate"
+        },
+        {
+          "id": "e3",
+          "source": "draft-vi-script",
+          "target": "render-scene"
+        },
+        {
+          "id": "e4",
+          "source": "draft-vi-script",
+          "target": "render-voice"
+        },
+        {
+          "id": "e5",
+          "source": "back-translate",
+          "target": "specialist-approval"
+        },
+        {
+          "id": "e6",
+          "source": "render-scene",
+          "target": "specialist-approval"
+        },
+        {
+          "id": "e7",
+          "source": "render-voice",
+          "target": "specialist-approval"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "ask-change",
+          "type": "ask",
+          "label": "Procedure revision & specialist note",
+          "config": {
+            "fields": [
+              {
+                "key": "procedure_name",
+                "question": "Which SGC procedure changed?",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "previous_rule",
+                "question": "What did the previous version say?",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "new_rule",
+                "question": "What changed in the new version (or specialist English note)?",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "affected_yards",
+                "question": "Which casting yards or crews need this before next shift?",
+                "required": false,
+                "allowMultiple": false
+              }
+            ]
+          },
+          "position": {
+            "x": 40,
+            "y": 200
+          }
+        },
+        {
+          "id": "draft-vi-script",
+          "type": "text",
+          "label": "Vietnamese crew script (Playbook)",
+          "config": {
+            "refs": [],
+            "prompt": "Follow the SGC Girder Handover Training Playbook. Turn this procedure change into a concise Vietnamese shift briefing (under 25 seconds) and a 3-shot visual action list. Never invent steps.\n\nProcedure: @step:ask-change/procedure_name\nPrevious rule: @step:ask-change/previous_rule\nNew rule: @step:ask-change/new_rule"
+          },
+          "position": {
+            "x": 380,
+            "y": 120
+          }
+        },
+        {
+          "id": "back-translate",
+          "type": "text",
+          "label": "English back-translation for specialist",
+          "config": {
+            "refs": [],
+            "prompt": "Translate the Vietnamese crew script back into plain English word-for-word so the international specialist can verify no operational meaning was lost:\n\n@step:draft-vi-script"
+          },
+          "position": {
+            "x": 380,
+            "y": 310
+          }
+        },
+        {
+          "id": "render-scene",
+          "type": "video",
+          "label": "Updated training film (8s, native sound)",
+          "config": {
+            "refs": [],
+            "count": 1,
+            "model": "openrouter/bytedance/seedance-2.5-flash",
+            "prompt": "Photorealistic documentary clip at a Vietnamese precast concrete railway girder casting yard demonstrating the updated handover step from @step:draft-vi-script. Native yard ambience and clear shutter clicks. No speech, no music, no invented text.",
+            "resolution": "720p",
+            "aspectRatio": "16:9",
+            "generateAudio": true,
+            "durationSeconds": 8
+          },
+          "position": {
+            "x": 740,
+            "y": 100
+          }
+        },
+        {
+          "id": "render-voice",
+          "type": "speech",
+          "label": "Vietnamese shift briefing voiceover",
+          "config": {
+            "voice": "Charon",
+            "prompt": "@step:draft-vi-script"
+          },
+          "position": {
+            "x": 740,
+            "y": 300
+          }
+        },
+        {
+          "id": "specialist-approval",
+          "type": "approval",
+          "label": "Specialist & process-owner approval",
+          "config": {
+            "approvers": [
+              {
+                "email": "process-owner@company.example"
+              }
+            ],
+            "instructions": "Review the Vietnamese training film, crew script, and English back-translation before releasing to casting-yard supervisors."
+          },
+          "position": {
+            "x": 1100,
+            "y": 200
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BRAND_RUNS,
+  WORKFLOW_JSON_URL,
   WORKFLOW_URL,
   shiftYear,
   type BrandRun,
@@ -83,7 +84,20 @@ export function HolidayNoticeStudio() {
             </div>
             <h1>5-Second New Year Holiday Notice</h1>
           </div>
-          <div className="hn-head-actions">
+          <div className="hn-head-actions" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <a
+              className="hn-cta-primary"
+              href={WORKFLOW_JSON_URL}
+              download
+              style={{
+                background: 'transparent',
+                color: 'var(--hn-ink)',
+                border: '1px solid var(--hn-line)',
+              }}
+              title="Tải file pam.workflow JSON để Import trực tiếp vào bất kỳ workspace Vita Dream nào"
+            >
+              Tải JSON (Import) ↓
+            </a>
             <a
               className="hn-cta-primary"
               href={WORKFLOW_URL}

@@ -1,0 +1,234 @@
+{
+  "kind": "pam.workflow",
+  "version": 1,
+  "exportedAt": "2026-12-31T07:26:57.455Z",
+  "workflow": {
+    "name": "Thông báo nghỉ Tết Dương lịch (5s Notice)",
+    "description": "Template biến thông báo nghỉ Tết Dương lịch toàn chữ thành ảnh poster 4:5 đọc xong trong 5 giây — giữ nguyên logo, mã màu brand, chuẩn dấu tiếng Việt, đúng ngày tháng, không hoa mai/đào/lì xì, năm sau chỉ cần đổi số năm.",
+    "graph": {
+      "edges": [
+        {
+          "id": "e-1",
+          "source": "ask-brief",
+          "target": "write-distill"
+        },
+        {
+          "id": "e-2",
+          "source": "write-distill",
+          "target": "image-backdrop"
+        },
+        {
+          "id": "e-3",
+          "source": "image-backdrop",
+          "target": "agent-compose"
+        },
+        {
+          "id": "e-4",
+          "source": "ask-brief",
+          "target": "agent-compose"
+        },
+        {
+          "id": "e-5",
+          "source": "write-distill",
+          "target": "agent-compose"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "ask-brief",
+          "type": "ask",
+          "label": "1. Nhập thông tin Brand & Lịch nghỉ",
+          "config": {
+            "fields": [
+              {
+                "key": "brand_name",
+                "question": "Tên thương hiệu (VD: Lặng Roastery)",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "brand_logo",
+                "question": "Tải lên Logo thương hiệu (file PNG nền trong suốt)",
+                "required": true,
+                "acceptsFile": {
+                  "formats": [
+                    "png",
+                    "jpg",
+                    "webp"
+                  ],
+                  "multiple": false
+                },
+                "allowMultiple": false
+              },
+              {
+                "key": "brand_colors",
+                "question": "Bộ 3 mã màu thương hiệu: Màu chính, Màu nhấn, Màu nền (VD: #2B1D14, #D4A373, #F6F1E9)",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "brand_style",
+                "question": "Ngành hàng & phong cách hình ảnh (VD: Cà phê đặc sản — tối giản, ấm áp, tinh tế)",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "year",
+                "question": "Năm mới Dương lịch — năm sau chỉ cần đổi số này (VD: 2027)",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "raw_notice",
+                "question": "Dán nguyên văn thông báo nghỉ Tết Dương lịch toàn chữ (ngày nghỉ, ngày mở lại, kênh hỗ trợ)",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "surface_tone",
+                "options": [
+                  "Nền sáng (logo màu tối)",
+                  "Nền tối (logo màu sáng)"
+                ],
+                "question": "Tông nền poster phù hợp với màu logo của bạn",
+                "required": true,
+                "allowMultiple": false
+              }
+            ]
+          },
+          "position": {
+            "x": 60,
+            "y": 160
+          }
+        },
+        {
+          "id": "write-distill",
+          "type": "text",
+          "label": "2. Rút gọn 5 giây & Art Direction",
+          "config": {
+            "refs": [],
+            "model": "anthropic/claude-sonnet-5-5",
+            "prompt": "Bạn là Giám đốc Sáng tạo & Biên tập viên thông tin (Information Designer) tiếng Việt.\nNhiệm vụ: Biến một thông báo nghỉ Tết Dương lịch dài dòng thành:\n(A) Nội dung thông báo ĐỌC XONG TRONG 5 GIÂY — giữ chính xác 100% mọi ngày tháng, khung giờ, số hotline, email, và dấu tiếng Việt (Unicode NFC).\n(B) Một prompt tạo ảnh nền nghệ thuật mang không khí TẾT DƯƠNG LỊCH (Gregorian New Year) đúng chất riêng của thương hiệu.\n\nQUY TẮC BẮT BUỘC:\n1. KHÔNG SAI NGÀY THÁNG / CON SỐ: Giữ nguyên vẹn 100% mọi mốc ngày (VD: 01/01/2027), giờ mở cửa, số điện thoại, email, tỷ lệ uptime từ raw_notice. Không tự bịa thêm ngày hoặc đổi định dạng gây hiểu nhầm.\n2. CHUẨN DẤU TIẾNG VIỆT: Kiểm tra từng chữ tiếng Việt (NFC). Không viết sai chính tả hoặc thiếu dấu.\n3. ĐỌC XONG TRONG 5 GIÂY:\n   - kicker: \"THÔNG BÁO NGHỈ TẾT DƯƠNG LỊCH\" + năm (VD: \"THÔNG BÁO NGHỈ LỄ · 2027\")\n   - headline: Ngắn gọn tối đa 6 từ, rõ nghĩa ngay lập tức (VD: \"Lịch nghỉ Tết Dương lịch 2027\")\n   - cards: Đúng 3 khối thông tin ngắn gọn, tương phản cao:\n     * Khối 1: Thời gian nghỉ / Lịch phục vụ chính (label ngắn 2–4 từ, value là mốc ngày/giờ nổi bật, detail <= 10 từ)\n     * Khối 2: Thời gian hoạt động trở lại (label ngắn 2–4 từ, value là ngày/giờ mở lại, detail <= 10 từ)\n     * Khối 3: Hỗ trợ khẩn cấp / Kênh liên hệ trong kỳ nghỉ (label ngắn 2–4 từ, value là hotline/email/kênh, detail <= 10 từ)\n   - wishLine: 1 câu chúc năm mới ngắn <= 14 từ phù hợp giọng thương hiệu, có nhắc năm mới @step:ask-brief/year.\n4. CHỐNG NHẦM TẾT NGUYÊN ĐÁN (CỰC KỲ QUAN TRỌNG):\n   - TUYỆT ĐỐI CẤM: hoa mai vàng, hoa đào hồng, phong bao lì xì đỏ, bánh chưng, đèn lồng đỏ, múa lân, câu đối đỏ, pháo đỏ truyền thống.\n   - Không khí Tết Dương lịch hiện đại: ánh sáng pháo hoa tối giản / bokeh kim loại / hình học ánh sáng đón giao thừa / ly champagne tinh tế / đường nét lịch sang trọng / bầu không khí khởi đầu năm mới theo đúng ngành hàng và bảng màu thương hiệu.\n5. IMAGE BACKDROP PROMPT (backdropPrompt — viết bằng tiếng Anh):\n   - Mô tả một bức ảnh nghệ thuật 4:5 làm phần visual header/background cho poster.\n   - BẮT BUỘC: \"NO TEXT, NO LETTERS, NO NUMBERS, NO LOGOS, NO WATERMARKS, NO LUNAR NEW YEAR ELEMENTS (no yellow apricot blossoms, no pink peach blossoms, no red envelopes, no red lanterns).\"\n   - Tôn trọng tuyệt đối 3 mã màu thương hiệu và tông nền (light hay dark) từ brief.\n   - Để vùng phía dưới (bottom 55%) sạch, thoáng, ít chi tiết (clean negative space / soft gradient) để đặt chữ thông báo cực dễ đọc.\n\nDỮ LIỆU ĐẦU VÀO TỪ NGƯỜI DÙNG:\n- Thương hiệu: @step:ask-brief/brand_name\n- Mã màu thương hiệu: @step:ask-brief/brand_colors\n- Ngành hàng & phong cách: @step:ask-brief/brand_style\n- Năm mới: @step:ask-brief/year\n- Tông nền poster: @step:ask-brief/surface_tone\n- Thông báo gốc:\n@step:ask-brief/raw_notice",
+            "outputSchema": {
+              "type": "object",
+              "required": [
+                "brandName",
+                "year",
+                "surfaceMode",
+                "primaryHex",
+                "accentHex",
+                "bgHex",
+                "textHex",
+                "mutedTextHex",
+                "kicker",
+                "headline",
+                "cards",
+                "wishLine",
+                "backdropPrompt"
+              ],
+              "properties": {
+                "year": {
+                  "type": "string"
+                },
+                "bgHex": {
+                  "type": "string"
+                },
+                "cards": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "label",
+                      "value",
+                      "detail"
+                    ],
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      },
+                      "detail": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "kicker": {
+                  "type": "string"
+                },
+                "textHex": {
+                  "type": "string"
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "wishLine": {
+                  "type": "string"
+                },
+                "accentHex": {
+                  "type": "string"
+                },
+                "brandName": {
+                  "type": "string"
+                },
+                "primaryHex": {
+                  "type": "string"
+                },
+                "surfaceMode": {
+                  "enum": [
+                    "light",
+                    "dark"
+                  ],
+                  "type": "string"
+                },
+                "mutedTextHex": {
+                  "type": "string"
+                },
+                "backdropPrompt": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "position": {
+            "x": 440,
+            "y": 160
+          }
+        },
+        {
+          "id": "image-backdrop",
+          "type": "image",
+          "label": "3. Tạo Key Visual Tết Dương lịch",
+          "config": {
+            "refs": [],
+            "count": 1,
+            "model": "bytedance-seed/seedream-5-5",
+            "prompt": "Editorial brand-native Gregorian New Year's Day visual artwork following the backdropPrompt inside the JSON below. STRICTLY NO TEXT, NO LETTERS, NO NUMBERS, NO LOGOS, NO WATERMARKS. STRICTLY NO Lunar New Year motifs (no yellow apricot blossoms, no pink peach blossoms, no red envelopes, no red lanterns). Keep the lower 55% clean and uncluttered for typography overlay.\n\n@step:write-distill",
+            "aspectRatio": "4:5"
+          },
+          "position": {
+            "x": 820,
+            "y": 160
+          }
+        },
+        {
+          "id": "agent-compose",
+          "type": "agent",
+          "label": "4. Ghép Logo & Chữ chuẩn dấu (PNG 4:5)",
+          "config": {
+            "model": "anthropic/claude-sonnet-5-5",
+            "prompt": "Bạn là Senior Brand Designer. Nhiệm vụ: Xuất ĐÚNG 1 file ảnh PNG poster thông báo nghỉ Tết Dương lịch tỉ lệ 4:5 (1080x1350px) đạt chuẩn xuất bản mạng xã hội — đọc xong trong 5 giây.\n\nNGUỒN DỮ LIỆU ĐẦU VÀO:\n1. Logo gốc của thương hiệu (file ảnh PNG do người dùng tải lên — BẮT BUỘC nhúng nguyên bản, KHÔNG vẽ lại, KHÔNG bóp méo tỉ lệ):\n@step:ask-brief/brand_logo\n\n2. Key visual nền Tết Dương lịch do AI tạo riêng cho thương hiệu:\n@step:image-backdrop\n\n3. Nội dung 5 giây, bảng màu hex, và năm mới (JSON):\n@step:write-distill\n\nQUY TẮC THIẾT KẾ & KỸ THUẬT BẮT BUỘC:\n1. KHÔNG gọi generate_image. Dùng HTML/CSS + headless Chromium / Playwright hoặc công cụ render HTML-to-PNG trong sandbox để xuất đúng 1 file PNG kích thước chuẩn 1080x1350px (deviceScaleFactor: 2 nếu cần nét căng, hoặc 1080x1350 sắc nét).\n2. NHÚNG ẢNH THẬT (base64 data URI hoặc file:// tuyệt đối):\n   - Nhúng nguyên bản file logo từ @step:ask-brief/brand_logo vào vùng Header (object-fit: contain, max-height: 76px, giữ đúng tỉ lệ gốc, đảm bảo nền phía sau logo tương phản rõ với logo theo surfaceMode light/dark).\n   - Nhúng ảnh nghệ thuật từ @step:image-backdrop làm phần Hero Visual Header (chiếm ~38–42% phía trên hoặc toàn nền có gradient chuyển mượt sang bgHex ở 60% phía dưới để chữ nổi bật tuyệt đối).\n3. TYPOGRAPHY TIẾNG VIỆT CHUẨN DẤU 100%:\n   - Tải Google Fonts \"Be Vietnam Pro\" (weights 400, 600, 700, 800) và \"JetBrains Mono\" (weights 600, 700) — chờ document.fonts.ready trước khi chụp screenshot.\n   - Kiểm tra 100% chữ, dấu tiếng Việt, ngày tháng, giờ, hotline khớp nguyên văn từng ký tự với JSON của @step:write-distill.\n4. BỐ CỤC ĐỌC XONG TRONG 5 GIÂY (VISUAL HIERARCHY):\n   - Top bar: Logo thương hiệu (trái) + Badge năm mới nổi bật (phải, VD: \"NEW YEAR {{year}}\" dùng accentHex).\n   - Hero strip: Ảnh key visual Tết Dương lịch hòa mượt vào màu nền thương hiệu (bgHex), kèm kicker + Headline lớn (48–56px, bold, line-height 1.15).\n   - Body: 3 thẻ thông tin (cards) bố cục rõ ràng, có viền nhấn accentHex / primaryHex, hiển thị nổi bật Label (nhỏ, uppercase) → Value (cỡ chữ lớn 30–36px, bold, màu tương phản cao hoặc JetBrains Mono cho ngày/giờ/hotline) → Detail (1 dòng ngắn).\n   - Footer bar: Câu chúc năm mới (wishLine) tinh tế + dấu ấn năm mới {{year}}.\n5. CHỐNG TẾT NGUYÊN ĐÁN: Tuyệt đối không tự vẽ thêm hoa mai, hoa đào, lì xì, đèn lồng đỏ.\n6. KIỂM TRA CHẤT LƯỢNG TRƯỚC KHI HOÀN TẤT:\n   - Sau khi render PNG, mở/kiểm tra lại ảnh đã xuất để chắc chắn: không bị cắt chữ, không mất logo, ảnh nền đã load (không bị broken image icon), tương phản dễ đọc trong 5 giây, không lỗi font tiếng Việt.\n   - Finalize đúng 1 file PNG poster cuối cùng.\n7. KHÔNG DỪNG ĐỂ HỎI LẠI: Mọi thông tin (hotline, email, ngày tháng, giờ mở cửa) trong @step:write-distill đều là dữ liệu thật của thương hiệu. Thực thi tự động hoàn toàn và finalize thẳng 1 file PNG cuối cùng."
+          },
+          "position": {
+            "x": 1200,
+            "y": 160
+          }
+        }
+      ]
+    }
+  }
+}

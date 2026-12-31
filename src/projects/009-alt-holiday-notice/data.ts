@@ -1,9 +1,11 @@
-import { releaseAssetUrl } from '@/lib/urls';
+import { SITE_BASE, releaseAssetUrl } from '@/lib/urls';
 
 export const RELEASE_TAG = 'day-9-alt-holiday-notice-assets';
 
 export const WORKFLOW_URL =
   'https://dream.vita.day/brands/383e44ca-9059-449a-9237-34e5ba2caa83/workflows/9c720823-6b30-468f-af58-16562ff2d835';
+
+export const WORKFLOW_JSON_URL = `${SITE_BASE}workflows/holiday-notice-2027.json`;
 
 export const WORKFLOW_CANVAS_URL = releaseAssetUrl(RELEASE_TAG, 'workflow-canvas.png');
 

@@ -1,0 +1,217 @@
+{
+  "kind": "pam.workflow",
+  "version": 1,
+  "exportedAt": "2026-12-31T07:26:57.370Z",
+  "workflow": {
+    "name": "T03 · Spec & Tier Comparison Card",
+    "description": "Prompt #3 reusable multi-brand template (v4 Logo-Locked): embeds pixel-exact uploaded brand logo PNG + deterministic HTML-to-PNG 4:5 comparison table with 100% accurate Vietnamese diacritics, prices, and brand hex tokens.",
+    "graph": {
+      "edges": [
+        {
+          "id": "e-ask-write",
+          "source": "ask-brief",
+          "target": "write-spec-sheet"
+        },
+        {
+          "id": "e-write-agent",
+          "source": "write-spec-sheet",
+          "target": "agent-render-card"
+        },
+        {
+          "id": "e-ask-agent",
+          "source": "ask-brief",
+          "target": "agent-render-card"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "ask-brief",
+          "type": "ask",
+          "label": "1. Brand, Logo & Spec Brief",
+          "config": {
+            "fields": [
+              {
+                "key": "brand_name",
+                "question": "Brand name (shown in header fallback & footer)",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "brand_logo",
+                "question": "Official brand logo (transparent PNG/WebP — embedded pixel-exact, never redrawn)",
+                "required": true,
+                "acceptsFile": {
+                  "formats": [
+                    "png",
+                    "jpg",
+                    "webp"
+                  ],
+                  "multiple": false
+                },
+                "allowMultiple": false
+              },
+              {
+                "key": "brand_colors",
+                "question": "Primary & accent hex colors + surface tone (e.g. #1D4ED8 primary, #F59E0B accent, light)",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "headline_audience",
+                "question": "Comparison title & target audience (1 line)",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "tiers_and_specs",
+                "question": "2–3 tiers/packages with exact names, prices, 4–6 spec rows, and which tier is Recommended",
+                "required": true,
+                "allowMultiple": false
+              },
+              {
+                "key": "footer_cta",
+                "question": "Validity note, disclaimer, and hotline/CTA",
+                "required": true,
+                "allowMultiple": false
+              }
+            ]
+          },
+          "position": {
+            "x": 80,
+            "y": 180
+          }
+        },
+        {
+          "id": "write-spec-sheet",
+          "type": "text",
+          "label": "2. Lock Specs & Brand Tokens (JSON)",
+          "config": {
+            "refs": [],
+            "model": "anthropic/claude-haiku-5-5",
+            "prompt": "You are a precision Vietnamese/English Information Designer. Convert the brand brief into a strict JSON spec-comparison structure for deterministic HTML-to-PNG rendering.\n\nSTRICT RULES:\n1. ZERO HALLUCINATION: Copy every single number, price, currency (VNĐ), unit (km, HP, inch, m², ngày), hotline, and tier name VERBATIM from the brief.\n2. VIETNAMESE DIACRITICS (Unicode NFC): Verify every Vietnamese word has 100% accurate diacritics.\n3. EXACT HEX COLORS: Parse primaryHex and accentHex exactly from brand_colors (e.g. #143C8A). Choose a clean light tint (accentTintHex) for the recommended column highlight.\n4. CONCISE SCANNING: Keep headline <= 12 words, subtitle <= 14 words, each spec cell crisp and scannable. Mark exactly 1 tier with recommended: true (with a short Vietnamese badge like \"PHỔ BIẾN NHẤT\" or \"KHUYẾN NGHỊ\").\n\nINPUTS:\n- Brand: @step:ask-brief/brand_name\n- Colors & Surface: @step:ask-brief/brand_colors\n- Headline & Audience: @step:ask-brief/headline_audience\n- Tiers & Specs: @step:ask-brief/tiers_and_specs\n- Footer & CTA: @step:ask-brief/footer_cta",
+            "outputSchema": {
+              "type": "object",
+              "required": [
+                "brandName",
+                "primaryHex",
+                "accentHex",
+                "surface",
+                "kicker",
+                "headline",
+                "subtitle",
+                "tiers",
+                "rows",
+                "footerNote",
+                "cta"
+              ],
+              "properties": {
+                "cta": {
+                  "type": "string"
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "label",
+                      "values"
+                    ],
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "values": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "tiers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "price",
+                      "tagline",
+                      "recommended",
+                      "badge"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "badge": {
+                        "type": "string"
+                      },
+                      "price": {
+                        "type": "string"
+                      },
+                      "tagline": {
+                        "type": "string"
+                      },
+                      "recommended": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "kicker": {
+                  "type": "string"
+                },
+                "surface": {
+                  "enum": [
+                    "light",
+                    "dark"
+                  ],
+                  "type": "string"
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "subtitle": {
+                  "type": "string"
+                },
+                "accentHex": {
+                  "type": "string"
+                },
+                "brandName": {
+                  "type": "string"
+                },
+                "footerNote": {
+                  "type": "string"
+                },
+                "primaryHex": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "position": {
+            "x": 420,
+            "y": 180
+          }
+        },
+        {
+          "id": "agent-render-card",
+          "type": "agent",
+          "label": "3. Composite Logo & Spec Card (4:5 PNG)",
+          "config": {
+            "model": "anthropic/claude-sonnet-5-5",
+            "prompt": "You are a Senior Brand Production Designer. Render EXACTLY 1 crisp, publication-ready 4:5 PNG (1080×1350px) Spec & Tier Comparison Card using HTML/CSS + headless browser (Playwright or Chromium) in the sandbox.\n\nINPUTS:\n1. Official Brand Logo PNG (MUST be embedded pixel-exact as base64 data URI — NEVER redraw, trace, or distort it):\n@step:ask-brief/brand_logo\n\n2. Locked Spec Comparison JSON (every price, number, unit, hotline, and Vietnamese diacritic MUST match verbatim):\n@step:write-spec-sheet\n\nCRITICAL MOBILE-FIRST TYPOGRAPHY RULE (READ CAREFULLY):\nThis 1080×1350 image is viewed on phones at 1/3 scale (~360px wide). Small desktop font sizes (14–20px) become UNREADABLE on mobile!\n- ABSOLUTE FLOOR: NO text anywhere on the 1080×1350 canvas may be smaller than 22px (24px+ strongly preferred).\n- Use tight outer margins (padding: 0 32px) so the comparison table fills ~94% of the canvas width — zero wasted whitespace!\n\nMANDATORY DESIGN & ENGINEERING RULES:\n1. DO NOT call generate_image. Build a self-contained HTML file and screenshot it at exactly 1080×1350px (viewport 1080×1350, deviceScaleFactor: 1 or 2).\n2. FONTS: Load Google Fonts \"Be Vietnam Pro\" (500, 600, 700, 800, 900) and \"JetBrains Mono\" (600, 700, 800) and await document.fonts.ready before screenshotting.\n3. PIXEL-EXACT BRAND LOGO HEADER:\n   - Full-bleed solid header bar (height: 118px, background: primaryHex, padding: 0 36px, flexbox space-between align-center).\n   - Left: <img src=\"data:image/png;base64,...\" style=\"max-height: 74px; max-width: 440px; width: auto; height: auto; object-fit: contain; display: block;\"> from @step:ask-brief/brand_logo.\n   - Right: crisp uppercase kicker pill (font-size: 22px, font-weight: 700, padding: 10px 22px, border-radius: 999px) with subtle translucent border & accentHex dot.\n4. OVERSIZED EDITORIAL HIERARCHY (clean #FFFFFF / #F8FAFC canvas):\n   - Headline block (padding: 26px 36px 16px):\n     * Headline: 50–56px ExtraBold (800) Be Vietnam Pro in primaryHex, tight line-height 1.1.\n     * Subtitle: 25–27px Medium (500) in #334155, margin-top 8px.\n   - Comparison Matrix (margin: 6px 32px 18px, flex: 1, display: flex, flex-direction: column):\n     * Column widths: Label column 27–30%, equal tier columns filling remaining 70–73%.\n     * Recommended tier column: elevated card border (3px solid accentHex), soft accent tint background, floating pill badge at top (font-size: 21px, font-weight: 800, padding: 7px 18px, high-contrast text on accentHex).\n     * Tier Name: 32px Bold (2 tiers) or 27px Bold (3 tiers), color #0F172A.\n     * Tier Price: 42–46px ExtraBold (2 tiers) or 34–38px ExtraBold (3 tiers), color primaryHex, tight tracking.\n     * Tier Tagline: 22–24px Medium (2 tiers) or 20–22px (3 tiers), color #334155.\n     * Spec Rows (distribute evenly to fill full height cleanly, subtle zebra tint & crisp 1.5px dividers):\n       - Left spec label: 25–27px Bold (#0F172A), left-aligned, padding: 14px 16px.\n       - Tier values: 28–31px Bold (2 tiers) or 24–26px Bold (3 tiers), centered, high-contrast #0F172A (recommended column in primaryHex Bold).\n   - Full-bleed Footer Bar (height: 98px, background: primaryHex, color: #FFFFFF, padding: 0 36px, flexbox space-between align-center, gap: 20px):\n     * Left: footerNote at 22–24px SemiBold (line-height 1.25).\n     * Right: bold JetBrains Mono hotline/CTA pill at 25–27px ExtraBold (padding: 12px 24px, high-contrast background).\n5. VERIFY & FINALIZE:\n   - Inspect the rendered 1080×1350 PNG to verify: EVERY piece of text is large, bold, and effortlessly readable even when zoomed out to phone width (360px); logo is clearly visible and unclipped; zero text overflow, overlap, or truncation; all Vietnamese diacritics and numbers match JSON verbatim.\n   - Finalize ONLY that single final PNG file. Never pause to ask questions."
+          },
+          "position": {
+            "x": 780,
+            "y": 180
+          }
+        }
+      ]
+    }
+  }
+}

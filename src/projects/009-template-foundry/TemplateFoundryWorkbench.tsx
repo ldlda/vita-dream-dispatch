@@ -219,6 +219,19 @@ export function TemplateFoundryWorkbench() {
             v{tpl.version} · Zero-Edit Lock · {liveCount}/9 live PNGs
           </span>
           <a
+            href={tpl.workflowJsonUrl}
+            download
+            className="tf-live-link"
+            style={{
+              backgroundColor: 'transparent',
+              color: 'var(--tf-ink)',
+              border: '1px solid var(--tf-line-strong)',
+            }}
+            title="Download portable pam.workflow JSON (Import JSON in any Vita Dream workspace)"
+          >
+            Download JSON ↓
+          </a>
+          <a
             href={tpl.workflowUrl}
             target="_blank"
             rel="noopener noreferrer"
